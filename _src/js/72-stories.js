@@ -2,6 +2,7 @@
 var stories = { groups: [], urls: {}, cur: null, idx: 0, timer: null, file: null };
 var storyInput = document.createElement("input"); storyInput.type = "file"; storyInput.accept = "image/*"; storyInput.hidden = true; document.body.appendChild(storyInput);
 var STORY_MS = 5000;
+var storyVideoIn = document.createElement("input"); storyVideoIn.type = "file"; storyVideoIn.accept = "video/mp4,video/webm,video/quicktime"; storyVideoIn.hidden = true; document.body.appendChild(storyVideoIn);
 
 function groupStories(rows){
   var by = {}, order = [];
@@ -10,20 +11,25 @@ function groupStories(rows){
   order.sort(function(a, b){ return a.user_id === uid() ? -1 : b.user_id === uid() ? 1 : (a.last < b.last ? 1 : -1); });
   return order;
 }
+function storyMidia(s){ var o = s._orig || s; return { foto: o.foto, video: o.video, elementos: o.elementos || s.elementos }; }
 function signStories(rows){
-  var paths = rows.map(function(s){ return s.foto; }).filter(function(f){ return f && !stories.urls[f]; });
+  var paths = []; rows.forEach(function(s){ var o = s._orig || s; [o.foto, o.video].forEach(function(f){ if (f && !stories.urls[f] && paths.indexOf(f) < 0) paths.push(f); }); });
   if (!paths.length || !sb) return Promise.resolve();
   return sb.storage.from("mural").createSignedUrls(paths, 3600).then(function(r){ (r.data || []).forEach(function(x){ if (x.signedUrl && x.path) stories.urls[x.path] = x.signedUrl; }); }, function(){});
 }
 function loadStories(){
   if (!sb || !auth.user) return;
-  sb.from("stories").select("id,user_id,nome,foto,legenda,criado_em").order("criado_em", { ascending: true }).limit(120).then(function(r){
+  var base = "id,user_id,nome,foto,legenda,criado_em";
+  function consulta(cols){ return sb.from("stories").select(cols).order("criado_em", { ascending: true }).limit(120); }
+  consulta(base + ",video,elementos,origem").then(function(r){ return r.error ? consulta(base) : r; }).then(function(r){
     if (!r.data) return;
-    var vivos = [], limite = Date.now() - 86400000;
+    var vivos = [], limite = Date.now() - 86400000, porId = {};
     r.data.forEach(function(x){
-      if (new Date(x.criado_em).getTime() > limite) vivos.push(x);
-      else if (x.user_id === uid()) { sb.storage.from("mural").remove([x.foto]).then(function(){ return sb.from("stories").delete().eq("id", x.id).then(function(){}); }); }
+      if (new Date(x.criado_em).getTime() > limite) { vivos.push(x); porId[x.id] = x; }
+      else if (x.user_id === uid()) { var arq = [x.foto, x.video].filter(Boolean); (arq.length ? sb.storage.from("mural").remove(arq) : Promise.resolve()).then(function(){ return sb.from("stories").delete().eq("id", x.id).then(function(){}); }); }
     });
+    vivos.forEach(function(x){ if (x.origem && porId[x.origem]) x._orig = porId[x.origem]; });
+    vivos = vivos.filter(function(x){ return x.foto || x.video || x._orig; });   // compartilhado cujo original saiu do ar não aparece
     signStories(vivos).then(function(){ stories.groups = groupStories(vivos); renderStories(); });
   });
 }
@@ -36,7 +42,7 @@ function tile(label, letter, cls, onClick, badge, userId){
 function renderStories(){
   var row = $("storiesRow"); if (!row) return; row.innerHTML = "";
   var mine = stories.groups.filter(function(g){ return g.user_id === uid(); })[0];
-  row.appendChild(tile("Seu story", initial(auth.name()), mine ? "" : "me", function(){ if (mine) openStory(mine); else storyInput.click(); }, true, uid()));
+  row.appendChild(tile("Seu story", initial(auth.name()), mine ? "" : "me", function(){ if (mine) openStory(mine); else storyEscolher(); }, true, uid()));
   stories.groups.forEach(function(g){
     if (g.user_id === uid()) return;
     row.appendChild(tile(g.nome || "Alguém", initial(g.nome), "", function(){ openStory(g); }, false, g.user_id));
@@ -44,25 +50,17 @@ function renderStories(){
 
 }
 
-/* ---------- Novo story ---------- */
+/* ---------- Novo story: escolhe a mídia e abre o editor ---------- */
+function storyEscolher(){
+  $("storyEscVideoTx").textContent = auth.vip ? "Vídeo (até 1 minuto)" : "Vídeo (até 15 segundos)"; $("storyEscolha").showModal();
+}
 storyInput.addEventListener("change", function(){
   var f = storyInput.files && storyInput.files[0]; storyInput.value = ""; if (!f) return;
-  shrinkPhoto(f).then(function(blob){
-    stories.file = blob; $("storyNewImg").src = URL.createObjectURL(blob); $("storyCap").value = ""; $("storyNew").showModal();
-  }, function(e){ if (e && e.message === "nsfw") return; toast("Não consegui usar essa foto."); });
+  shrinkPhoto(f).then(function(blob){ sedAbrir({ blob: blob, url: URL.createObjectURL(blob), kind: "foto" }); }, function(e){ if (e && e.message === "nsfw") return; toast("Não consegui usar essa foto."); });
 });
-$("storyNewClose").addEventListener("click", function(){ $("storyNew").close(); stories.file = null; });
-$("storyPost").addEventListener("click", function(){
-  if (!stories.file || !sb || !auth.user) return;
-  var btn = $("storyPost"); btn.disabled = true;
-  var path = uid() + "/" + newUuid() + ".jpg";
-  sb.storage.from("mural").upload(path, stories.file, { contentType: "image/jpeg", upsert: false }).then(function(u){
-    if (u && u.error) throw new Error("foto");
-    return sb.from("stories").insert({ foto: path, legenda: $("storyCap").value.trim() || null }).select("id");
-  }).then(function(r){
-    if (r.error) { sb.storage.from("mural").remove([path]); throw new Error(String(r.error.message || "").indexOf("muito_rapido") > -1 ? "rapido" : "story"); }
-    $("storyNew").close(); stories.file = null; toast("Story publicado. Some em 24 horas."); loadStories();
-  }).catch(function(err){ toast(err.message === "rapido" ? "Calma! Muitos stories hoje." : "Não foi possível publicar o story."); }).then(function(){ btn.disabled = false; });
+storyVideoIn.addEventListener("change", function(){
+  var f = storyVideoIn.files && storyVideoIn.files[0]; storyVideoIn.value = ""; if (!f) return;
+  videoCheck(f, auth.vip ? 60 : 15).then(function(r){ if (r.erro) return toast(r.erro); sedAbrir({ blob: f, url: URL.createObjectURL(f), kind: "video", ext: r.ext, tipo: r.tipo }); });
 });
 
 /* ---------- Ver story (tela cheia no celular) ---------- */
@@ -72,21 +70,42 @@ function showStory(){
   var bars = $("storyBars"); bars.innerHTML = "";
   g.items.forEach(function(x, i){ var bar = h("span", "bar" + (i < stories.idx ? " done" : i === stories.idx ? " run" : "")); bar.appendChild(h("i")); bars.appendChild(bar); });
   $("storyAv").textContent = initial(g.nome); avTag($("storyAv"), g.user_id); $("storyNm").textContent = g.user_id === uid() ? "Você" : g.nome; $("storyTm").textContent = ago(s.criado_em);
-  $("storyImg").src = stories.urls[s.foto] || ""; $("storyCapView").textContent = s.legenda || ""; $("storyCapView").hidden = !s.legenda;
+  var md = storyMidia(s), vid = $("storyVid"), img = $("storyImg");
+  if (md.video) { img.hidden = true; img.removeAttribute("src"); vid.hidden = false; vid.src = stories.urls[md.video] || ""; vid.currentTime = 0; }
+  else { vid.hidden = true; vid.pause(); vid.removeAttribute("src"); img.hidden = false; img.src = stories.urls[md.foto] || ""; }
+  $("storyCapView").textContent = s.origem ? "↻ Compartilhado de um story" : (s.legenda || ""); $("storyCapView").hidden = !(s.origem || s.legenda);
+  storyOverlay(s, md);
   var acts = $("storyActs"); acts.innerHTML = "";
   if (g.user_id === uid()) {
-    var add = h("button", "btn btn-ghost btn-sm", "Adicionar outro"); add.type = "button"; add.addEventListener("click", function(){ closeStory(); storyInput.click(); });
+    var add = h("button", "btn btn-ghost btn-sm", "Adicionar outro"); add.type = "button"; add.addEventListener("click", function(){ closeStory(); storyEscolher(); });
     var del = h("button", "btn btn-ghost btn-sm", "Apagar"); del.type = "button";
-    del.addEventListener("click", function(){ if (!confirm("Apagar este story?")) return; sb.storage.from("mural").remove([s.foto]); sb.from("stories").delete().eq("id", s.id).then(function(){ closeStory(); loadStories(); toast("Story apagado."); }); });
+    del.addEventListener("click", function(){ if (!confirm("Apagar este story?")) return; var arq = [s.foto, s.video].filter(Boolean); if (arq.length) sb.storage.from("mural").remove(arq); sb.from("stories").delete().eq("id", s.id).then(function(){ closeStory(); loadStories(); toast("Story apagado."); }); });
     acts.append(add, del);
   } else {
     var dmb = h("button", "btn btn-terra btn-sm", "Responder no privado"); dmb.type = "button"; dmb.addEventListener("click", function(){ closeStory(); openDm(g.user_id, g.nome); });
     acts.appendChild(dmb);
   }
   likeBtn(s, acts, g.user_id === uid());
+  var av = h("button", "story-share"); av.type = "button"; av.setAttribute("aria-label", "Compartilhar story"); av.appendChild(icon("i-send"));
+  av.addEventListener("click", function(){ pauseStory(true); storyCompartilhar(g, s); });
+  acts.appendChild(av);
+  var eu = (s.elementos || []).some(function(e){ return e.t === "mencao" && e.id === uid(); });
+  if (eu && g.user_id !== uid() && !s.origem) {
+    var rs = h("button", "btn btn-terra btn-sm", "Adicionar ao meu story"); rs.type = "button";
+    rs.addEventListener("click", function(){
+      rs.disabled = true;
+      sb.from("stories").insert({ origem: s.id }).select("id").then(function(r){ rs.disabled = false; if (r.error) return toast(String(r.error.message || "").indexOf("muito_rapido") > -1 ? "Calma! Muitos stories hoje." : "Não foi possível adicionar agora."); toast("Adicionado ao seu story."); rs.hidden = true; loadStories(); });
+    });
+    acts.insertBefore(rs, acts.firstChild);
+  }
   if (!dlg.open) dlg.showModal();
   stories.left = STORY_MS; stories.paused = false; dlg.classList.remove("paused"); setPauseIcon(false);
-  stories.t0 = Date.now(); stories.timer = setTimeout(nextStory, STORY_MS);
+  stories.t0 = Date.now();
+  if (md.video) {   // vídeo: dura o tempo do vídeo (até 1 minuto)
+    vid.onloadedmetadata = function(){ var ms = Math.min(61000, Math.max(1500, (vid.duration || 5) * 1000)); stories.left = ms; stories.t0 = Date.now(); clearTimeout(stories.timer); if (!stories.paused) stories.timer = setTimeout(nextStory, ms); var br = document.querySelector("#storyBars .bar.run i"); if (br) br.style.animationDuration = ms + "ms"; };
+    vid.play().catch(function(){});
+    stories.timer = setTimeout(nextStory, 61000);
+  } else stories.timer = setTimeout(nextStory, STORY_MS);
 }
 function openStory(g){ stories.cur = g; stories.idx = 0; showStory(); }
 function nextStory(){
@@ -96,7 +115,7 @@ function nextStory(){
   if (nx && nx.user_id !== uid()) { openStory(nx); } else closeStory();
 }
 function prevStory(){ if (stories.idx > 0) { stories.idx--; showStory(); } else showStory(); }
-function closeStory(){ clearTimeout(stories.timer); stories.cur = null; var d = $("storyView"); if (d.open) d.close(); }
+function closeStory(){ clearTimeout(stories.timer); stories.cur = null; try { $("storyVid").pause(); } catch(e){} var d = $("storyView"); if (d.open) d.close(); }
 var swiped = false;
 $("storyNext").addEventListener("click", function(){ if (!swiped) nextStory(); });
 $("storyPrev").addEventListener("click", function(){ if (!swiped) prevStory(); });
@@ -118,6 +137,7 @@ function pauseStory(on){
   stories.paused = on; dlg.classList.toggle("paused", on);
   if (on) { clearTimeout(stories.timer); stories.left = Math.max(300, stories.left - (Date.now() - stories.t0)); }
   else { stories.t0 = Date.now(); stories.timer = setTimeout(nextStory, stories.left); }
+  var vv = $("storyVid"); if (vv && !vv.hidden) { if (on) vv.pause(); else vv.play().catch(function(){}); }
   setPauseIcon(on);
 }
 $("storyPause").addEventListener("click", function(){ pauseStory(!stories.paused); });
@@ -152,3 +172,18 @@ function likeBtn(story, acts, dono){
   });
   wrap.addEventListener("pointercancel", function(){ down = false; });
 })();
+
+// Abre um story pelo id (aviso de menção); se ainda não carregou, carrega primeiro
+function storyAbrirPorId(id, tentativa){
+  tentativa = tentativa || 0;
+  for (var i = 0; i < stories.groups.length; i++) { var g = stories.groups[i]; for (var k = 0; k < g.items.length; k++) if (g.items[k].id === id) { stories.cur = g; stories.idx = k; showStory(); return; } }
+  if (tentativa === 0) { loadStories(); }
+  if (tentativa < 6) setTimeout(function(){ storyAbrirPorId(id, tentativa + 1); }, 700); else toast("Esse story já saiu do ar.");
+}
+
+// Avião: compartilha o story como link (quem recebe vê pelo site). Só se a pessoa quiser.
+function storyCompartilhar(g, s){
+  var dono = g.user_id === uid() ? "Meu story" : "Story de " + g.nome, texto = "Olha esse story no Café, Graça & Fralda: " + dono;
+  if (navigator.share) { navigator.share({ title: "Café, Graça & Fralda", text: texto, url: SITE_URL + "#mesa" }).catch(function(){}); return; }
+  copyText(texto + " " + SITE_URL + "#mesa", "Texto e link copiados.");
+}

@@ -34,7 +34,7 @@ function newUuid(){ return window.crypto && crypto.randomUUID ? crypto.randomUUI
 // Publicar (estilo Instagram): foto -> legenda -> Compartilhar. Também dá para só escrever, ou só colocar um link.
 var postDlg = $("postDlg");
 var MAX_FOTOS = 3;
-feed.photos = []; feed.pdf = null;   // fotos: [{ blob, url }]; pdf: { file, name } (só administração)
+feed.photos = []; feed.pdf = null; feed.video = null;   // fotos: [{ blob, url }]; pdf: { file, name } (só administração)
 function pdVer(){
   var box = $("pdPhotos"); box.innerHTML = ""; box.hidden = !feed.photos.length;
   feed.photos.forEach(function(it, i){
@@ -45,9 +45,9 @@ function pdVer(){
   });
   $("pdAddFoto").hidden = feed.photos.length >= MAX_FOTOS;
   $("pdAddFotoTx").textContent = feed.photos.length ? "Adicionar outra foto (" + feed.photos.length + "/" + MAX_FOTOS + ")" : "Adicionar foto (até " + MAX_FOTOS + ")";
-  $("pdLinkRow").hidden = !auth.admin; $("pdAddPdf").hidden = !auth.admin; $("pdAddPdfTx").textContent = feed.pdf ? "PDF: " + feed.pdf.name + " (trocar)" : "Anexar PDF (só administração)";
+  $("pdLinkRow").hidden = !auth.admin; $("pdAddPdf").hidden = !auth.admin; $("pdAddVideo").hidden = !auth.vip; $("pdAddVideoTx").textContent = feed.video ? "Vídeo: " + feed.video.name + " (trocar)" : "Adicionar vídeo (até 1 minuto)"; $("pdAddPdfTx").textContent = feed.pdf ? "PDF: " + feed.pdf.name + " (trocar)" : "Anexar PDF (só administração)";
 }
-function clearPhoto(){ feed.photos.forEach(function(it){ URL.revokeObjectURL(it.url); }); feed.photos = []; feed.pdf = null; $("pdLink").value = ""; pdVer(); }
+function clearPhoto(){ feed.photos.forEach(function(it){ URL.revokeObjectURL(it.url); }); feed.photos = []; feed.pdf = null; feed.video = null; $("pdLink").value = ""; pdVer(); }
 function abrirPost(opts){
   opts = opts || {};
   $("pdAv").textContent = initial(auth.name()); avTag($("pdAv"), uid());
@@ -65,6 +65,11 @@ auth.on(mesaAdmin); mesaAdmin();
 $("postLinkBtn").addEventListener("click", function(){ abrirPost({ foto: true }); $("pdLinkRow").hidden = false; $("pdLink").focus(); });
 $("postPdfBtn").addEventListener("click", function(){ abrirPost({ foto: true }); $("postPdf").click(); });
 $("pdAddPdf").addEventListener("click", function(){ $("postPdf").click(); });
+$("pdAddVideo").addEventListener("click", function(){ $("postVideo").click(); });
+$("postVideo").addEventListener("change", function(){
+  var f = this.files && this.files[0]; this.value = ""; if (!f) return;
+  videoCheck(f).then(function(r){ if (r.erro) return toast(r.erro); feed.video = { file: f, name: String(f.name || "video").replace(/\.[^.]+$/, "").slice(0, 24), ext: r.ext, tipo: r.tipo }; pdVer(); });
+});
 $("postPdf").addEventListener("change", function(){
   var f = this.files && this.files[0]; this.value = "";
   if (!f) return;
@@ -73,7 +78,7 @@ $("postPdf").addEventListener("change", function(){
   feed.pdf = { file: f, name: String(f.name || "documento.pdf").replace(/\.pdf$/i, "").slice(0, 100) + ".pdf" }; pdVer();
 });
 $("pdClose").addEventListener("click", function(){ postDlg.close(); });
-$("hdrNew").addEventListener("click", function(){ if (!auth.user) return; abrirPost({}); });
+$("hdrNew").addEventListener("click", function(){ if (!auth.user) return; if (isShown("inicio") && !$("casaForm").hidden) return casaAbrir(); abrirPost({}); });
 $("postFile").addEventListener("change", function(){
   var fs = Array.prototype.slice.call(this.files || [], 0, Math.max(0, MAX_FOTOS - feed.photos.length)); this.value = "";
   if (!fs.length) { if (feed.photos.length >= MAX_FOTOS) toast("Máximo de " + MAX_FOTOS + " fotos por post."); return; }
@@ -92,17 +97,18 @@ function semLink(t, st){ if (TEM_LINK.test(t)) { setStatus(st, "Links são exclu
 function publicar(texto, st, done){
   if (!sb || !auth.user || feed.busy) return;
   feed.busy = true; $("postSend").disabled = true; $("pdEnviar").disabled = true;
-  var fotos = feed.photos.map(function(x){ return x.blob; }), pdf = feed.pdf, paths = [], pdfPath = null, todos = [], lk = auth.admin ? $("pdLink").value.trim() : "";
+  var fotos = feed.photos.map(function(x){ return x.blob; }), pdf = feed.pdf, vid = auth.vip ? feed.video : null, paths = [], pdfPath = null, vidPath = null, todos = [], lk = auth.admin ? $("pdLink").value.trim() : "";
   function limpar(){ if (todos.length) sb.storage.from("mural").remove(todos); }
   var ups = fotos.map(function(blob){
     var path = uid() + "/" + newUuid() + ".jpg"; todos.push(path);
     return sb.storage.from("mural").upload(path, blob, { contentType: "image/jpeg", upsert: false }).then(function(u){ if (u && u.error) { var ef = new Error("foto"); ef.detail = u.error.message || ""; throw ef; } paths.push(path); });
   });
   if (pdf && auth.admin) { pdfPath = uid() + "/" + newUuid() + ".pdf"; todos.push(pdfPath); ups.push(sb.storage.from("mural").upload(pdfPath, pdf.file, { contentType: "application/pdf", upsert: false }).then(function(u){ if (u && u.error) { var ef = new Error("foto"); ef.detail = u.error.message || ""; throw ef; } })); }
+  if (vid) { vidPath = uid() + "/" + newUuid() + "." + vid.ext; todos.push(vidPath); ups.push(sb.storage.from("mural").upload(vidPath, vid.file, { contentType: vid.tipo, upsert: false }).then(function(u){ if (u && u.error) { var ef = new Error("foto"); ef.detail = u.error.message || ""; throw ef; } })); }
   Promise.all(ups).then(function(){
-    var row = { tipo: "conversa", texto: texto }, novo = paths.length > 1 || !!pdfPath || !!lk, cols = "id,user_id,nome,tipo,texto,foto,criado_em,editado_em";
+    var row = { tipo: "conversa", texto: texto }, novo = paths.length > 1 || !!pdfPath || !!lk || !!vidPath, cols = "id,user_id,nome,tipo,texto,foto,criado_em,editado_em";
     if (paths.length) row.foto = paths[0];
-    if (novo) { if (paths.length) row.fotos = paths; if (pdfPath) { row.anexo = pdfPath; row.anexo_nome = pdf.name; } if (lk) row.link = lk; cols += ",fotos,anexo,anexo_nome,link"; }
+    if (novo) { if (paths.length) row.fotos = paths; if (pdfPath) { row.anexo = pdfPath; row.anexo_nome = pdf.name; } if (lk) row.link = lk; if (vidPath) row.video = vidPath; cols += ",fotos,anexo,anexo_nome,link,video"; }
     return sb.from("posts").insert(row).select(cols).then(function(r){
       if (r.error || !r.data || !r.data.length) {
         limpar();
@@ -129,14 +135,14 @@ $("postForm").addEventListener("submit", function(e){
 $("pdEnviar").addEventListener("click", function(){
   var t = $("pdTexto").value.trim(), st = $("pdStatus"), lk = auth.admin ? $("pdLink").value.trim() : "";
   if (lk && !/^https:\/\/[^\s]+\.[^\s]+$/.test(lk)) return setStatus(st, "O link precisa começar com https://", "err");
-  if (!t && !feed.photos.length && !lk && !feed.pdf) return setStatus(st, "Escreva uma legenda, escolha uma foto, um PDF ou um link.", "err");
+  if (!t && !feed.photos.length && !lk && !feed.pdf && !feed.video) return setStatus(st, "Escreva uma legenda, escolha uma foto, um PDF ou um link.", "err");
   if (!auth.admin && !semLink(t, st)) return;
   publicar(t || "📷", st);
 });
 
 // Carregar a Mesa
 function signPhotos(posts){
-  var paths = []; posts.forEach(function(p){ [p.foto].concat(p.fotos || [], [p.anexo]).forEach(function(f){ if (f && !feed.urls[f] && paths.indexOf(f) < 0) paths.push(f); }); });
+  var paths = []; posts.forEach(function(p){ [p.foto].concat(p.fotos || [], [p.anexo, p.video]).forEach(function(f){ if (f && !feed.urls[f] && paths.indexOf(f) < 0) paths.push(f); }); });
   if (!paths.length) return Promise.resolve();
   return sb.storage.from("mural").createSignedUrls(paths, 3600).then(function(r){
     (r.data || []).forEach(function(x){ if (x.signedUrl && x.path) feed.urls[x.path] = x.signedUrl; });
@@ -153,7 +159,7 @@ function loadFeed(reset){
     if (feed.filtro !== "all") q = q.eq("tipo", feed.filtro);
     return q;
   }
-  consulta(COLS + ",fotos,anexo,anexo_nome,link").then(function(r){ return r.error ? consulta(COLS + ",fotos,anexo,anexo_nome") : r; }).then(function(r){ return r.error ? consulta(COLS) : r; }).then(function(r){
+  consulta(COLS + ",fotos,anexo,anexo_nome,link,video").then(function(r){ return r.error ? consulta(COLS + ",fotos,anexo,anexo_nome,link") : r; }).then(function(r){ return r.error ? consulta(COLS + ",fotos,anexo,anexo_nome") : r; }).then(function(r){ return r.error ? consulta(COLS) : r; }).then(function(r){
     if (!r.data || tok !== feed.tok) return;
     var fresh = r.data, ids = fresh.map(function(p){ return p.id; });
     feed.more = fresh.length === PAGE;
@@ -225,32 +231,50 @@ function renderPost(p){
   if (!mine) { var rep = h("button", null, "Denunciar"); rep.type = "button"; rep.addEventListener("click", function(){ menu.hidden = true; reportPost(p); }); menu.appendChild(rep); }
   mb.addEventListener("click", function(e){ e.stopPropagation(); var open = menu.hidden; $$(".pmenu").forEach(function(m2){ m2.hidden = true; }); menu.hidden = !open; });
   mw.append(mb, menu); top.appendChild(mw);
-  var ptx = h("p", "post-text"); ptx.appendChild(richText(p.texto)); el.append(top, ptx);
-  if (String(p.texto || "").length > 260) { ptx.style.cssText = "display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden"; var vm = h("button", "post-more", "ver mais"); vm.type = "button"; vm.style.margin = "-6px 16px 10px"; vm.addEventListener("click", function(){ ptx.style.cssText = ""; vm.remove(); }); el.appendChild(vm); }
+  var ptx = h("p", "post-text"); ptx.appendChild(richText(p.texto)); el.appendChild(top); var midia = [], cartoes = [], vm = null;
+  if (String(p.texto || "").length > 260) { ptx.style.cssText = "display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden"; vm = h("button", "post-more", "ver mais"); vm.type = "button"; vm.style.margin = "-6px 16px 10px"; vm.addEventListener("click", function(){ ptx.style.cssText = ""; vm.remove(); }); }
   var fl = p.fotos && p.fotos.length ? p.fotos : (p.foto ? [p.foto] : []);
-  if (fl.length) el.appendChild(galeria(fl.map(function(f){ return feed.urls[f] || ""; }), "Foto publicada por " + p.nome, function(){ if ((feed.likes[p.id] || []).indexOf(uid()) < 0) toggleLike(p); }));
+  if (fl.length) midia.push(galeria(fl.map(function(f){ return feed.urls[f] || ""; }), "Foto publicada por " + p.nome, function(){ if ((feed.likes[p.id] || []).indexOf(uid()) < 0) toggleLike(p); }));
+  if (p.video && feed.urls[p.video]) midia.push(videoEl(feed.urls[p.video], "post-video"));
   if (p.anexo && feed.urls[p.anexo]) {
     var an = h("a", "post-anexo"); an.href = feed.urls[p.anexo]; an.target = "_blank"; an.rel = "noopener noreferrer";
     var at = h("div"); at.append(h("b", null, p.anexo_nome || "Documento em PDF"), h("small", null, "Toque para abrir o PDF"));
-    an.append(h("span", null, "📄"), at); el.appendChild(an);
+    an.append(h("span", null, "📄"), at); cartoes.push(an);
   }
   if (p.link && /^https:\/\//.test(p.link)) {
-    var lc = h("a", "post-anexo"); lc.href = p.link; lc.target = "_blank"; lc.rel = "noopener noreferrer nofollow"; var lt = h("div"); lt.append(h("b", null, p.link.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "").slice(0, 50)), h("small", null, "Toque para abrir o link")); lc.append(h("span", null, "🔗"), lt); el.appendChild(lc);
+    var lc = h("a", "post-anexo"); lc.href = p.link; lc.target = "_blank"; lc.rel = "noopener noreferrer nofollow"; var lt = h("div"); lt.append(h("b", null, p.link.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "").slice(0, 50)), h("small", null, "Toque para abrir o link")); lc.append(h("span", null, "🔗"), lt); cartoes.push(lc);
   }
   var likes = feed.likes[p.id] || [], liked = likes.indexOf(uid()) > -1, cm = feed.cmts[p.id] || [];
+  var comMidia = midia.length > 0;
   var cnt = h("div", "post-count");
-  cnt.append(h("span", null, likes.length ? "♥ " + likes.length + (likes.length === 1 ? " curtida" : " curtidas") : ""));
-  var cb = h("button", null, cm.length ? cm.length + (cm.length === 1 ? " comentário" : " comentários") : ""); cb.type = "button"; cb.addEventListener("click", function(){ feed.open[p.id] = !feed.open[p.id]; renderFeed(); });
-  cnt.appendChild(cb);
-  if (likes.length || cm.length) el.appendChild(cnt);
+  if (comMidia) cnt.append(h("b", null, likes.length ? likes.length + (likes.length === 1 ? " curtida" : " curtidas") : "Seja a primeira pessoa a curtir"));
+  if (comMidia && cm.length) { var cb2 = h("button", null, cm.length + (cm.length === 1 ? " comentário" : " comentários")); cb2.type = "button"; cb2.addEventListener("click", function(){ feed.open[p.id] = !feed.open[p.id]; renderFeed(); }); cnt.appendChild(cb2); }
+
+  else {
+    cnt.append(h("span", null, likes.length ? "♥ " + likes.length + (likes.length === 1 ? " curtida" : " curtidas") : ""));
+    var cb = h("button", null, cm.length ? cm.length + (cm.length === 1 ? " comentário" : " comentários") : ""); cb.type = "button"; cb.addEventListener("click", function(){ feed.open[p.id] = !feed.open[p.id]; renderFeed(); });
+    cnt.appendChild(cb);
+  }
   var acts = h("div", "post-acts");
   var lk = actBtn(liked ? "Curtiu" : "Curtir", "i-heart", function(){ toggleLike(p); }, liked ? "liked" : ""); lk.setAttribute("aria-pressed", liked); lk.setAttribute("aria-label", liked ? "Descurtir" : "Curtir");
   acts.append(lk, actBtn("Comentar", "i-chat", function(){ feed.open[p.id] = !feed.open[p.id]; renderFeed(); }));
   if (!mine) acts.appendChild(actBtn("Mensagem", "i-send", function(){ openDm(p.user_id, p.nome); }));
   var sh = actBtn("Compartilhar", "i-share", function(){ var tx = "Olha o que a " + (mine ? "gente" : firstName(p.nome)) + " compartilhou na Café, Graça & Fralda:\n\n" + String(p.texto || "").slice(0, 300) + "\n\nVem para a mesa: https://cafegracaefralda.com.br/"; window.open(waLink(tx, ""), "_blank", "noopener"); });
   sh.classList.add("sh-b"); sh.setAttribute("aria-label", "Compartilhar no WhatsApp"); sh.title = "Compartilhar no WhatsApp"; acts.append(igBtn({ tag: "Mesa", title: "", body: String(p.texto || "").slice(0, 280) }, "ig-b"), sh);
-  el.appendChild(acts);
-  if (feed.open[p.id] || cm.length) el.appendChild(renderCmts(p, cm, !!feed.open[p.id]));
+  var cmts = (feed.open[p.id] || cm.length) ? renderCmts(p, cm, !!feed.open[p.id]) : null;
+  if (comMidia) {   // estilo Instagram: foto, ações, curtidas, legenda com o nome, comentários
+    midia.forEach(function(x){ el.appendChild(x); }); el.appendChild(acts); el.appendChild(cnt);
+    ptx.classList.add("legenda"); ptx.insertBefore(document.createTextNode(" "), ptx.firstChild); ptx.insertBefore(nameLink(mine ? "Você" : p.nome, p.user_id), ptx.firstChild);
+    el.appendChild(ptx); if (vm) el.appendChild(vm);
+    cartoes.forEach(function(x){ el.appendChild(x); });
+  } else {
+    el.appendChild(ptx); if (vm) el.appendChild(vm);
+    cartoes.forEach(function(x){ el.appendChild(x); });
+    if (likes.length || cm.length) el.appendChild(cnt);
+    el.appendChild(acts);
+  }
+  if (cmts) el.appendChild(cmts);
+  el.appendChild(h("time", "post-quando", ago(p.criado_em)));
   return el;
 }
 function renderCmts(p, cm, open){
@@ -289,7 +313,7 @@ function toggleLike(p){
   else { l.push(uid()); renderFeed(); sb.from("post_curtidas").insert({ post_id: p.id }).then(function(r){ if (r.error) { var j = l.indexOf(uid()); if (j > -1) l.splice(j, 1); renderFeed(); } }); }
 }
 function deletePost(p){
-  var arqs = [p.foto].concat(p.fotos || [], [p.anexo]).filter(function(f, k, arr){ return f && arr.indexOf(f) === k; });
+  var arqs = [p.foto].concat(p.fotos || [], [p.anexo, p.video]).filter(function(f, k, arr){ return f && arr.indexOf(f) === k; });
   var rm = arqs.length ? sb.storage.from("mural").remove(arqs) : Promise.resolve();
   Promise.resolve(rm).then(function(){ return sb.from("posts").delete().eq("id", p.id); }).then(function(r){
     if (r && r.error) return toast("Não foi possível apagar.");

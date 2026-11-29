@@ -115,12 +115,12 @@ function fetchPubs(st, reset, soOficial){
   var tok = ++st.tok, base = reset ? [] : st.items;
   if (reset) { st.items = []; st.loaded = false; }
   var cols = "id,autor,oficial,tipo,titulo,texto,arquivo,arquivo_nome,youtube,link,link_texto,fixado,aprovado,criado_em,editado_em" + (auth.user ? ",user_id" : "");
-  function consulta(cs){
+  function consulta(cs, vip){
     var q = sb.from("pubs").select(cs).order("fixado", { ascending: false }).order("criado_em", { ascending: false }).range(base.length, base.length + PUB_PAGE - 1);
-    if (soOficial) q = q.eq("oficial", true);
+    if (soOficial) q = vip ? q.or("oficial.eq.true,vip.eq.true") : q.eq("oficial", true);
     return q;
   }
-  consulta(cols + ",fotos,videos,docs,docs_nomes").then(function(r){ return r.error ? consulta(cols) : r; }).then(function(r){
+  consulta(cols + ",fotos,videos,docs,docs_nomes,vip", true).then(function(r){ return r.error ? consulta(cols + ",fotos,videos,docs,docs_nomes") : r; }).then(function(r){ return r.error ? consulta(cols) : r; }).then(function(r){
     if (!r.data || tok !== st.tok) return;
     var fresh = r.data, ids = fresh.map(function(x){ return x.id; });
     st.more = fresh.length === PUB_PAGE;
@@ -234,7 +234,7 @@ function renderPubs(){
 }
 function renderPub(p, prefix){
   var mine = auth.user && p.user_id === uid(), el = h("article", "post" + (p.oficial ? " oficial" : "")); el.id = (prefix || "") + "pub-" + p.id;
-  var sub = ago(p.criado_em) + " · " + (p.oficial ? (TIPO_OF[p.tipo] || "📣 Aviso") : (TIPO_PUB[p.tipo] || "Publicação")) + (p.fixado ? " · 📌" : "") + (p.aprovado === false ? " · oculto" : "");
+  var sub = ago(p.criado_em) + " · " + (p.oficial ? (TIPO_OF[p.tipo] || "📣 Aviso") : p.vip ? "✨ VIP" : (TIPO_PUB[p.tipo] || "Publicação")) + (p.fixado ? " · 📌" : "") + (p.aprovado === false ? " · oculto" : "");
   var top;
   if (p.oficial) top = casaHead(sub); else { top = h("div", "post-top"); var who = h("div", "grow"); who.append(nameLink(mine ? "Você" : p.autor, p.user_id), h("small", null, sub)); top.append(avLink(p.user_id, p.autor), who); }
   // menu ⋯

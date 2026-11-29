@@ -22,3 +22,12 @@
 $("year").textContent = new Date().getFullYear();
 applyAuthUI();
 renderRoute();
+
+// Altura real da barra de baixo (muda de iPhone para iPhone e com o giro da tela): o resto do site se ajusta a ela
+(function(){
+  var tb = document.getElementById("tabbar"); if (!tb) return;
+  function mede(){ var hh = Math.round(tb.getBoundingClientRect().height); if (hh > 0) document.documentElement.style.setProperty("--tabh", hh + "px"); }
+  mede(); window.addEventListener("resize", mede); window.addEventListener("orientationchange", function(){ setTimeout(mede, 250); });
+  if (window.ResizeObserver) new ResizeObserver(mede).observe(tb);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", mede);
+})();

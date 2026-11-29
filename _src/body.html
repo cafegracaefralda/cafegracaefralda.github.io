@@ -25,6 +25,7 @@
   <symbol id="i-diaper" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 6h15.2l-.5 4c-.5 3.6-2.4 5.9-5 7.2-1 .5-1.7 1.3-1.9 2.3h-2.4c-.2-1-.9-1.8-1.9-2.3-2.6-1.3-4.5-3.6-5-7.2L4.4 6Z"/><path d="M4.4 6H2.6a.9.9 0 0 0-.9.9v2.2a.9.9 0 0 0 .9.9h2M19.6 6h1.8a.9.9 0 0 1 .9.9v2.2a.9.9 0 0 1-.9.9h-2"/></g></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></g></symbol>
+  <symbol id="i-poll" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="5" rx="2"/><rect x="4" y="14" width="10" height="5" rx="2"/></g></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/></g></symbol>
@@ -110,7 +111,7 @@
         <div class="compose-top"><span class="avatar" id="casaAv">A</span>
           <div class="cbox">
             <input id="casaTitulo" class="cbox-title" maxlength="120" placeholder="Título (opcional)" aria-label="Título">
-            <textarea id="casaTexto" maxlength="2000" rows="3" placeholder="Escreva a postagem da Casa…" aria-label="Postagem da Casa"></textarea>
+            <textarea id="casaTexto" maxlength="2000" rows="1" placeholder="Escreva a postagem da Casa…" aria-label="Postagem da Casa"></textarea>
             <div class="casa-anexos" id="casaAnexos"></div>
             <div class="pd-link" id="casaLinkRow" hidden><svg><use href="#i-link"/></svg><input id="casaLink" maxlength="300" placeholder="Link ou YouTube (https://…)" aria-label="Link"><button class="link" type="button" id="casaLinkDel">Remover</button></div>
             <div class="cbox-bar">
@@ -543,28 +544,63 @@
           <button type="button" role="tab" data-sub="anunciantes" aria-selected="false">Anunciantes</button>
           <button type="button" role="tab" data-sub="ofertas" aria-selected="false">Ofertas</button>
           <button type="button" role="tab" data-sub="membros" aria-selected="false">Membros</button>
-          <button type="button" role="tab" data-sub="moderacao" aria-selected="false">Indicações enviadas</button>
+          <button type="button" role="tab" data-sub="moderacao" aria-selected="false">Indicações<span class="badge-n" id="indN" hidden></span></button>
+          <button type="button" role="tab" data-sub="vips" aria-selected="false">VIPs</button>
         </div>
         <div data-sub-panel="inscritos" class="on">
           <div class="cols-title"><span class="label" id="pSubCount">Inscritos</span><span style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm" type="button" id="copyMails">Copiar e-mails</button><button class="btn btn-ghost btn-sm" type="button" id="copyPhones">Copiar WhatsApps</button></span></div>
           <div class="scroll-x"><table class="table"><thead><tr><th>Nome</th><th>E-mail</th><th>WhatsApp</th><th>Desde</th></tr></thead><tbody id="pSubs"></tbody></table></div>
         </div>
         <div data-sub-panel="alertas"><div class="cols-title"><span class="label">Linguagem ofensiva (palavrão publica e avisa; ofensa grave fica escondida)</span></div><div class="mod-list" id="pAlertas"></div></div>
-        <div data-sub-panel="anunciantes"><div class="cols-title"><span class="label">Quem pediu para anunciar</span></div><div class="mod-list" id="pAnunc"></div></div>
+        <div data-sub-panel="anunciantes">
+          <div class="card anun-link"><b>Link de anúncio (uso único)</b><p class="hint">Gere um link e envie ao parceiro. Ele preenche o anúncio uma vez, o anúncio já é aprovado e vai ao ar, e o link deixa de funcionar.</p>
+            <div class="anun-row"><input id="convMarca" maxlength="80" placeholder="Nome da marca (opcional)" aria-label="Nome da marca"><button class="btn btn-terra btn-sm" type="button" id="convGerar">Gerar link</button></div>
+            <div id="convSaida" hidden><input id="convUrl" readonly aria-label="Link gerado"><div class="anun-row"><button class="btn btn-ghost btn-sm" type="button" id="convCopiar">Copiar</button><a class="btn btn-wa btn-sm" id="convZap" target="_blank" rel="noopener">Enviar pelo WhatsApp</a></div></div>
+          </div>
+          <div class="cols-title"><span class="label">Quem pediu para anunciar</span></div><div class="mod-list" id="pAnunc"></div></div>
         <div data-sub-panel="ofertas"><div class="cols-title"><span class="label">Ofertas (pendentes primeiro)</span></div><div class="mod-list" id="pOfertas"></div></div>
         <div data-sub-panel="membros">
           <div class="cols-title"><span class="label" id="pMemCount">Membros</span><span style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm" type="button" id="copyMemMails">Copiar e-mails</button><button class="btn btn-ghost btn-sm" type="button" id="copyMemPhones">Copiar WhatsApps</button></span></div>
           <div class="scroll-x"><table class="table"><thead><tr><th>Nome</th><th>E-mail</th><th>WhatsApp</th><th>Desde</th></tr></thead><tbody id="pMembers"></tbody></table></div>
         </div>
         <div data-sub-panel="moderacao">
-          <div class="cols-title"><span class="label">Indicações enviadas (toque em Mostrar para publicar)</span></div>
-          <div class="mod-list" id="pModInds"></div>
+          <div class="cols-title"><span class="label">Indicações dos membros</span></div>
+          <div class="ind-filtros" id="indFiltros" role="group" aria-label="Filtrar indicações"><button class="chip" type="button" aria-pressed="true" data-f="espera">Aguardando</button><button class="chip" type="button" aria-pressed="false" data-f="pub">Publicadas</button><button class="chip" type="button" aria-pressed="false" data-f="todas">Todas</button></div>
+          <div class="ind-lista" id="pModInds"></div>
+        </div>
+        <div data-sub-panel="vips">
+          <div class="cols-title"><span class="label" id="vipCount">VIPs</span></div>
+          <p class="hint">Pessoas de confiança que podem publicar em A Casa (Novidades) e colocar vídeo de até 1 minuto na Mesa e nos stories. No máximo 20.</p>
+          <div class="find-box vip-busca"><input id="vipBusca" type="search" placeholder="Buscar pessoa pelo nome para convidar" maxlength="40" autocomplete="off" aria-label="Buscar pessoa"><div id="vipRes" class="find-list"></div></div>
+          <div class="mod-list" id="vipLista"></div>
+        </div>
         </div>
       </div>
     </div>
   </section>
 
   
+<dialog class="sheet-dlg" id="storyEscolha" aria-label="Novo story"><div class="sheet-box">
+  <button class="story-x sheet-x" type="button" id="storyEscolhaX" aria-label="Fechar">×</button>
+  <h3>Novo story</h3>
+  <button class="btn btn-ghost btn-block" type="button" id="storyEscFoto"><svg><use href="#i-photo"/></svg>Foto</button>
+  <button class="btn btn-ghost btn-block" type="button" id="storyEscVideo"><svg><use href="#i-video"/></svg><span id="storyEscVideoTx">Vídeo (até 15 segundos)</span></button>
+</div></dialog>
+<dialog class="story-dlg sed-dlg" id="storyEd" aria-label="Novo story"><div class="sed-box">
+  <div class="sed-top">
+    <button class="sed-x" type="button" id="sedClose" aria-label="Cancelar">✕</button>
+    <div class="sed-tools" role="toolbar" aria-label="Ferramentas do story">
+      <button type="button" data-tool="texto" aria-label="Texto"><b>Aa</b></button>
+      <button type="button" data-tool="mencao" aria-label="Mencionar pessoa"><b>@</b></button>
+      <button type="button" data-tool="enquete" aria-label="Enquete"><svg><use href="#i-poll"/></svg></button>
+      <button type="button" data-tool="fig" aria-label="Figurinha"><span>😀</span></button>
+    </div>
+    <button class="sed-post" type="button" id="sedPost">Compartilhar</button>
+  </div>
+  <div class="sed-stage" id="sedStage"><img alt="Prévia do story" id="sedImg"><video id="sedVid" muted loop playsinline hidden></video><div class="sed-over" id="sedOver"></div><div class="sed-trash" id="sedTrash" hidden aria-hidden="true">🗑</div></div>
+  <p class="sed-dica" id="sedDica">Toque nas ferramentas para colocar texto, mencionar alguém, criar uma enquete ou uma figurinha. Arraste para mover; arraste até a lixeira para apagar.</p>
+  <div class="sed-panel" id="sedPanel" hidden></div>
+</div></dialog>
 <dialog class="story-dlg" id="storyNew" aria-label="Novo story"><div class="story-box">
   <button class="story-x" type="button" id="storyNewClose" aria-label="Fechar">×</button>
   <h3>Novo story</h3>
@@ -575,7 +611,7 @@
 <dialog class="story-dlg" id="storyView" aria-label="Story"><div class="story-box story-view">
   <div class="story-bars" id="storyBars"></div>
   <div class="story-head"><span class="avatar" id="storyAv"></span><b id="storyNm"></b><time id="storyTm"></time><button class="story-pause" type="button" id="storyPause" aria-label="Pausar story"></button><button class="story-x" type="button" id="storyViewClose" aria-label="Fechar">×</button></div>
-  <div class="story-img-wrap"><img alt="Story" id="storyImg"><button class="story-nav prev" type="button" id="storyPrev" aria-label="Anterior"></button><button class="story-nav next" type="button" id="storyNext" aria-label="Próximo"></button></div>
+  <div class="story-img-wrap"><div class="sv-stage" id="svStage"><img alt="Story" id="storyImg"><video id="storyVid" playsinline hidden></video><div class="sed-over" id="storyOver"></div></div><button class="story-nav prev" type="button" id="storyPrev" aria-label="Anterior"></button><button class="story-nav next" type="button" id="storyNext" aria-label="Próximo"></button></div>
   <p class="story-cap" id="storyCapView"></p>
   <div class="story-acts" id="storyActs"></div>
 </div></dialog>
@@ -596,6 +632,37 @@
     </div>
   </div>
 </div>
+<dialog class="sheet-dlg" id="cvDlg" aria-labelledby="cvTitle"><div class="sheet-box">
+  <button class="story-x sheet-x" type="button" id="cvClose" aria-label="Fechar">×</button>
+  <span class="label">Parceiro</span>
+  <h3 id="cvTitle">Cadastre o seu anúncio</h3>
+  <p class="hint" id="cvIntro">Preencha uma vez. O anúncio já vai ao ar em Novidades.</p>
+  <form class="form" id="cvForm" novalidate>
+    <div class="row2">
+      <div class="field"><label for="cv-marca">Nome ou marca</label><input id="cv-marca" maxlength="80" placeholder="Como quer aparecer"></div>
+      <div class="field"><label for="cv-zap">WhatsApp</label><input id="cv-zap" type="tel" inputmode="tel" maxlength="20" placeholder="(81) 90000-0000"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="cv-ig">Instagram (opcional)</label><input id="cv-ig" maxlength="60" placeholder="@seuperfil"></div>
+      <div class="field"><label for="cv-cidade">Cidade e estado</label><input id="cv-cidade" maxlength="60" placeholder="Ex.: Recife, PE"></div>
+    </div>
+    <div class="field"><label for="cv-titulo">Título do anúncio</label><input id="cv-titulo" maxlength="100" placeholder="Ex.: Kit mamadeiras com 20% off"></div>
+    <div class="field"><label for="cv-desc">Descrição</label><textarea id="cv-desc" maxlength="400" placeholder="O que é e por que vale a pena."></textarea></div>
+    <div class="row2">
+      <div class="field"><label for="cv-preco">Preço ou desconto</label><input id="cv-preco" maxlength="40" placeholder="De R$ 99 por R$ 79"></div>
+      <div class="field"><label for="cv-cupom">Cupom (opcional)</label><input id="cv-cupom" maxlength="30" placeholder="CAFE10"></div>
+    </div>
+    <div class="field"><label for="cv-link">Link do anúncio (começa com https://)</label><input id="cv-link" type="url" inputmode="url" maxlength="400" placeholder="https://"></div>
+    <div class="row2">
+      <div class="field"><label for="cv-cat">Categoria</label><select id="cv-cat"><option>Bebê e criança</option><option>Casa</option><option>Mamãe</option><option>Educação</option><option>Livros e fé</option><option>Serviços</option><option>Outros</option></select></div>
+      <div class="field"><label for="cv-dias">Fica no ar por</label><select id="cv-dias"><option value="7">7 dias</option><option value="15">15 dias</option><option value="30" selected>30 dias</option><option value="60">60 dias</option></select></div>
+    </div>
+    <div class="post-bar"><label class="cbtn" for="cv-foto"><svg><use href="#i-photo"/></svg><span>Foto do produto</span></label><input type="file" id="cv-foto" accept="image/*" hidden><span id="cv-foto-nome" class="hint"></span></div>
+    <div class="pt-opt"><b>Não pode ser anunciado</b><p>Bebida alcoólica, cigarro e vape, apostas, emagrecedores "milagrosos", anabolizantes, medicamentos e qualquer produto que faça mal à saúde.</p></div>
+    <button class="btn btn-terra btn-block" type="submit" id="cvSend">Publicar anúncio</button>
+    <p class="status" id="cvStatus" role="status"></p>
+  </form>
+</div></dialog>
 <dialog class="sheet-dlg" id="anDlg" aria-labelledby="anTitle"><div class="sheet-box">
   <button class="story-x sheet-x" type="button" id="anClose" aria-label="Fechar">×</button>
   <span class="label">Parceiros</span>
@@ -656,10 +723,12 @@
     <div class="pd-photos" id="pdPhotos" hidden></div>
     <div class="pd-rows">
       <button class="pd-row" type="button" id="pdAddFoto"><svg><use href="#i-photo"/></svg><span id="pdAddFotoTx">Adicionar foto (até 3)</span></button>
+      <button class="pd-row" type="button" id="pdAddVideo" hidden><svg><use href="#i-video"/></svg><span id="pdAddVideoTx">Adicionar vídeo (até 1 minuto)</span></button>
       <button class="pd-row" type="button" id="pdAddPdf" hidden><svg><use href="#i-file"/></svg><span id="pdAddPdfTx">Anexar PDF (só administração)</span></button>
       <div class="pd-link pd-row" id="pdLinkRow" hidden><svg><use href="#i-link"/></svg><input id="pdLink" type="url" inputmode="url" maxlength="400" placeholder="Link (https://…)" aria-label="Link"></div>
     </div>
     <input type="file" id="postPdf" accept="application/pdf" hidden>
+    <input type="file" id="postVideo" accept="video/mp4,video/webm,video/quicktime" hidden>
     <p class="status" id="pdStatus" role="status"></p>
   </div>
 </div></dialog>

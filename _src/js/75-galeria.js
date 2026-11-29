@@ -20,6 +20,7 @@ function galeria(srcs, alt, onDouble){
   srcs.forEach(function(src, k){
     var im = h("img", "post-img"); im.alt = alt + (n > 1 ? " " + (k + 1) + " de " + n : ""); im.loading = "lazy"; im.draggable = false;
     if (src) im.src = src; else im.hidden = true;
+    im.addEventListener("error", function(){ im.classList.add("erro"); if (!wrap.querySelector(".gal-erro")) wrap.appendChild(h("span", "gal-erro", "Não foi possível carregar a foto.")); });
     im.addEventListener("click", function(){
       var agora = Date.now();
       if (onDouble && agora - tap < 300) { clearTimeout(timer); tap = 0; heart.classList.remove("pop"); void heart.offsetWidth; heart.classList.add("pop"); onDouble(); return; }
@@ -43,4 +44,25 @@ function galeria(srcs, alt, onDouble){
     wrap.append(cnt, prev, next, dots);
   }
   return wrap;
+}
+
+// Vídeo de até 1 minuto e 30 MB (conferido no aparelho). Devolve { ok, ext, tipo, segundos } ou { erro }.
+var VIDEO_MAX_S = 60, VIDEO_MAX_MB = 30;
+function videoCheck(file, maxS){
+  maxS = maxS || VIDEO_MAX_S;
+  return new Promise(function(resolve){
+    var tipo = String(file.type || "").toLowerCase(), ext = /webm/.test(tipo) ? "webm" : /quicktime|mov/.test(tipo) || /\.mov$/i.test(file.name || "") ? "mov" : /mp4|m4v/.test(tipo) || /\.(mp4|m4v)$/i.test(file.name || "") ? "mp4" : "";
+    if (!ext) return resolve({ erro: "Use um vídeo MP4, MOV ou WebM." });
+    if (file.size > VIDEO_MAX_MB * 1024 * 1024) return resolve({ erro: "O vídeo passa de " + VIDEO_MAX_MB + " MB. Escolha um mais curto ou mais leve." });
+    var v = document.createElement("video"), url = URL.createObjectURL(file), fim = false;
+    function sai(r){ if (fim) return; fim = true; URL.revokeObjectURL(url); resolve(r); }
+    v.preload = "metadata"; v.muted = true;
+    v.onloadedmetadata = function(){ var d = v.duration; if (isFinite(d) && d > maxS + 0.5) sai({ erro: "O vídeo passa de " + (maxS >= 60 ? "1 minuto" : maxS + " segundos") + " (" + Math.round(d) + " s). Corte e tente de novo." }); else sai({ ok: true, ext: ext, tipo: ext === "mov" ? "video/quicktime" : ext === "webm" ? "video/webm" : "video/mp4", segundos: isFinite(d) ? d : 0 }); };
+    v.onerror = function(){ sai({ ok: true, ext: ext, tipo: ext === "mov" ? "video/quicktime" : ext === "webm" ? "video/webm" : "video/mp4", segundos: 0 }); };   // sem leitura de duração (ex.: HEVC): vale o limite de tamanho
+    setTimeout(function(){ sai({ ok: true, ext: ext, tipo: ext === "mov" ? "video/quicktime" : ext === "webm" ? "video/webm" : "video/mp4", segundos: 0 }); }, 4000);
+    v.src = url;
+  });
+}
+function videoEl(src, cls){
+  var v = h("video", cls || "post-video"); v.controls = true; v.preload = "metadata"; v.setAttribute("playsinline", ""); if (src) v.src = src; return v;
 }

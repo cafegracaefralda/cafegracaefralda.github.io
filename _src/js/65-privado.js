@@ -90,7 +90,7 @@ function renderDmMsgs(force){
   dm.msgs.forEach(function(m){
     var mine = m.de === me(), row = h("div", "msg" + (mine ? " me" : "")), bub = h("div", "bubble"), top = h("div", "bubble-top");
     row.appendChild(avSpan(mine ? me() : m.de, mine ? auth.name() : dmName(m.de)));
-    top.append(h("b", null, mine ? "Você" : dmName(m.de)), h("time", null, ago(m.criado_em) + (m.editado_em ? " · editado" : "")));
+    top.append(mine ? h("b", null, "Você") : nameLink(dmName(m.de), m.de), h("time", null, ago(m.criado_em) + (m.editado_em ? " · editado" : "")));
     bub.appendChild(top);
     if (m.arquivo) bub.appendChild(fileView(m));
     var mtx = null; if (m.texto) { mtx = h("p", null, m.texto); bub.appendChild(mtx); }

@@ -112,3 +112,49 @@ function anunciarHash(){
 }
 window.addEventListener("hashchange", function(){ if (/^#anunciar/.test(location.hash)) { anQ = true; anunciarHash(); } });
 auth.on(function(){ setTimeout(anunciarHash, 600); });
+
+// --- Link único de anúncio: https://.../#anuncio/<código>. Quem recebe preenche uma vez; o anúncio é aprovado e vai ao ar.
+var CV_RX = /^#anuncio\/([0-9a-f-]{36})/i, cv = { tok: "", file: null, busy: false };
+try { var salvo = sessionStorage.getItem("cgf-anuncio"); if (salvo) cv.tok = salvo; } catch(e){}
+(function(){ var m = CV_RX.exec(location.hash); if (m) { cv.tok = m[1]; try { sessionStorage.setItem("cgf-anuncio", cv.tok); } catch(e){} } })();
+function cvAbrir(){
+  if (!cv.tok || !auth.user || !sb) return;
+  var tok = cv.tok;
+  sb.rpc("anuncio_convite_info", { p_token: tok }).then(function(r){
+    var d = r.data && r.data[0];
+    if (!d || !d.valido) { cv.tok = ""; try { sessionStorage.removeItem("cgf-anuncio"); } catch(e){} if (location.hash.indexOf("#anuncio") === 0) go("inicio"); return anInfo(d ? "Este link já foi usado. Cada link de anúncio funciona uma única vez." : "Este link de anúncio não é válido. Peça um novo para a equipe."); }
+    if (location.hash.indexOf("#anuncio") === 0) go("inicio");
+    $("cvForm").reset(); cv.file = null; $("cv-foto-nome").textContent = ""; $("cv-marca").value = d.marca || ""; setStatus($("cvStatus"), ""); $("cvDlg").showModal();
+  });
+}
+window.addEventListener("hashchange", function(){ var m = CV_RX.exec(location.hash); if (m) { cv.tok = m[1]; try { sessionStorage.setItem("cgf-anuncio", cv.tok); } catch(e){} cvAbrir(); } });
+auth.on(function(){ if (auth.user && cv.tok) setTimeout(cvAbrir, 700); });
+$("cvClose").addEventListener("click", function(){ $("cvDlg").close(); });
+$("cv-zap").addEventListener("input", maskPhone);
+$("cv-foto").addEventListener("change", function(){
+  var f = this.files && this.files[0]; this.value = ""; if (!f) return;
+  shrinkPhoto(f).then(function(b){ cv.file = b; $("cv-foto-nome").textContent = "📷 Foto pronta"; }, function(e){ cv.file = null; if (!e || e.message !== "nsfw") toast("Não consegui usar essa foto."); });
+});
+$("cvForm").addEventListener("submit", function(e){
+  e.preventDefault(); if (cv.busy || !cv.tok) return;
+  var st = $("cvStatus"), marca = val("cv-marca"), raw = $("cv-zap").value.trim(), d = raw.replace(/\D/g, ""); if (d.length === 10 || d.length === 11) d = "55" + d;
+  var titulo = val("cv-titulo"), link = val("cv-link");
+  if (marca.length < 2) return setStatus(st, "Informe o nome ou a marca.", "err");
+  if (!/^55[0-9]{10,11}$/.test(d)) return setStatus(st, "Informe o WhatsApp com DDD, por exemplo (81) 99999-9999.", "err");
+  if (titulo.length < 3) return setStatus(st, "Escreva o título do anúncio.", "err");
+  if (!/^https:\/\/[^\s]+\.[^\s]+$/.test(link)) return setStatus(st, "O link precisa começar com https://", "err");
+  cv.busy = true; $("cvSend").disabled = true; setStatus(st, "Publicando…");
+  var path = null, up = Promise.resolve({});
+  if (cv.file) { path = uid() + "/" + newUuid() + ".jpg"; up = sb.storage.from("mural").upload(path, cv.file, { contentType: "image/jpeg", upsert: false }); }
+  up.then(function(u){
+    if (u && u.error) throw new Error("foto");
+    return sb.rpc("anuncio_convite_usar", { p_token: cv.tok, p_marca: marca, p_whatsapp: d, p_instagram: val("cv-ig"), p_cidade: val("cv-cidade"), p_titulo: titulo, p_descricao: val("cv-desc"), p_preco: val("cv-preco"), p_cupom: val("cv-cupom"), p_link: link, p_categoria: $("cv-cat").value, p_dias: parseInt($("cv-dias").value, 10), p_foto: path || "" });
+  }).then(function(r){
+    if (r.error) { if (path) sb.storage.from("mural").remove([path]); throw new Error(String(r.error.message || "")); }
+    cv.tok = ""; try { sessionStorage.removeItem("cgf-anuncio"); } catch(e){}
+    $("cvDlg").close(); toast("Anúncio no ar! Ele aparece em Novidades."); go("inicio"); if (typeof loadOfertas === "function") loadOfertas();
+  }).catch(function(err){
+    var m = err.message || "";
+    setStatus(st, m === "foto" ? "Não foi possível enviar a foto." : m.indexOf("convite_invalido") > -1 ? "Este link já foi usado." : m.indexOf("produto_proibido") > -1 ? "Esse tipo de produto não pode ser anunciado na comunidade." : m.indexOf("conteudo_improprio") > -1 ? "Escolha palavras respeitosas para o anúncio." : "Não foi possível publicar agora. Tente de novo.", "err");
+  }).then(function(){ cv.busy = false; $("cvSend").disabled = false; });
+});

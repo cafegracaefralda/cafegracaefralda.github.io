@@ -38,16 +38,82 @@ function modItem(table, it, extra){
   if (it.cartao) { var cb = h("button", "btn btn-wa btn-sm", "Cartão + WhatsApp"); cb.type = "button"; cb.addEventListener("click", function(){ abrirCartao(it.cartao); }); act.insertBefore(cb, act.firstChild); }
   el.append(body, act); return el;
 }
+var indFiltro = "espera", indDados = [];
+function indChip(txt, cls){ return h("span", "ind-chip " + cls, txt); }
+function indCard(x){
+  var el = h("article", "ind-card" + (x.aprovado ? "" : " espera"));
+  var topo = h("div", "ind-topo"); topo.append(h("h3", null, x.nome), indChip(x.aprovado ? "Publicada" : "Aguardando", x.aprovado ? "ok" : "wait")); el.appendChild(topo);
+  el.appendChild(h("p", "ind-sub", [x.especialidade, x.categoria].filter(Boolean).join(" · ")));
+  var dl = h("dl", "ind-dados");
+  function lin(k, v){ if (!v) return; var dt = h("dt", null, k), dd = h("dd"); if (v.nodeType) dd.appendChild(v); else dd.textContent = v; dl.append(dt, dd); }
+  lin("Onde", x.onde); lin("Atendimento", x.atendimento); lin("Como conheceu", x.como_conheceu);
+  lin("Plano", x.plano === "plano" ? "Aceita: " + (x.planos || "plano de saúde") : "Particular");
+  if (x.contato) { var d = String(x.contato).replace(/\D/g, ""), a = h("a", "link", x.contato); a.target = "_blank"; a.rel = "noopener noreferrer"; a.href = d.length >= 10 && String(x.contato).charAt(0) !== "@" ? "https://wa.me/" + (d.length <= 11 ? "55" + d : d) : (String(x.contato).charAt(0) === "@" ? "https://instagram.com/" + String(x.contato).slice(1) : "#"); lin("Contato", a); }
+  lin("Indicado por", x.autor + " · " + ago(x.criado_em));
+  el.appendChild(dl);
+  if (x.porque) el.appendChild(h("blockquote", "ind-porque", "“" + x.porque + "”"));
+  var ac = h("div", "ind-acoes");
+  var principal = btnAct(x.aprovado ? "Ocultar" : "Aprovar e publicar", function(){ sb.from("indicacoes_membros").update({ aprovado: !x.aprovado }).eq("id", x.id).then(function(r){ if (r.error) return toast("Não foi possível agora."); loadMod(); }); }, x.aprovado ? "" : "btn-terra");
+  var cartao = btnAct("Cartão + WhatsApp", function(){ abrirCartao(x); }, "btn-wa");
+  var del = btnAct("Excluir", function(){ del.textContent = "Confirmar?"; del.onclick = function(){ sb.from("indicacoes_membros").delete().eq("id", x.id).then(loadMod); }; });
+  ac.append(principal, cartao, del); el.appendChild(ac);
+  return el;
+}
+function indRender(){
+  var box = $("pModInds"); box.innerHTML = "";
+  var lista = indDados.filter(function(x){ return indFiltro === "todas" || (indFiltro === "espera" ? !x.aprovado : x.aprovado); });
+  lista.forEach(function(x){ box.appendChild(indCard(x)); });
+  if (!lista.length) box.appendChild(h("p", "muted", indFiltro === "espera" ? "Nenhuma indicação aguardando. 🎉" : "Nada por aqui ainda."));
+  var n = indDados.filter(function(x){ return !x.aprovado; }).length;
+  $("indN").textContent = n ? String(n) : ""; $("indN").hidden = !n;
+}
+$$("#indFiltros .chip").forEach(function(c){ c.addEventListener("click", function(){ indFiltro = c.getAttribute("data-f"); $$("#indFiltros .chip").forEach(function(x){ x.setAttribute("aria-pressed", x === c); }); indRender(); }); });
 function loadMod(){
-  sb.from("indicacoes_membros").select("id,autor,nome,especialidade,onde,plano,planos,como_conheceu,porque,contato,aprovado,criado_em").order("criado_em", { ascending: false }).limit(40).then(function(r){
-    var c3 = $("pModInds"); c3.innerHTML = "";
-    (r.data || []).forEach(function(x){
-      c3.appendChild(modItem("indicacoes_membros", { cartao: x, id: x.id, aprovado: x.aprovado, criado_em: x.criado_em, nome: x.nome + " (por " + x.autor + ")",
-        texto: x.especialidade + " · " + x.onde + " · " + (x.plano === "plano" ? "Plano: " + x.planos : "Particular") + " · Conheceu: " + x.como_conheceu + " — " + x.porque + (x.contato ? " · Contato: " + x.contato : "") }, x.aprovado ? "publicada" : "AGUARDANDO"));
-    });
-    if (!c3.childNodes.length) c3.appendChild(h("p", "muted", "Nenhuma indicação enviada ainda."));
+  sb.from("indicacoes_membros").select("id,autor,nome,categoria,especialidade,onde,atendimento,plano,planos,como_conheceu,porque,contato,aprovado,criado_em").order("criado_em", { ascending: false }).limit(100).then(function(r){
+    indDados = r.data || []; indRender();
   });
 }
+// --- VIPs (até 20): publicam em A Casa e colocam vídeo de até 1 minuto
+function loadVips(){
+  sb.from("vips").select("user_id,criado_em").order("criado_em", { ascending: true }).then(function(r){
+    var ids = (r.data || []).map(function(x){ return x.user_id; }), box = $("vipLista"); box.innerHTML = "";
+    $("vipCount").textContent = "VIPs · " + ids.length + " de 20";
+    if (!ids.length) { box.appendChild(h("p", "muted", "Ninguém ainda. Busque uma pessoa acima.")); return; }
+    sb.from("perfis").select("user_id,nome,apelido").in("user_id", ids).then(function(p){
+      (p.data || []).forEach(function(x){
+        var nome = x.apelido || x.nome || "Alguém", el = h("div", "mod-item"), body = h("div"), act = h("div", "confirm");
+        body.append(h("small", null, "VIP"), h("p", null, nome));
+        var rm = btnAct("Remover", function(){ rm.textContent = "Confirmar?"; rm.onclick = function(){ sb.rpc("vip_remover", { p_user: x.user_id }).then(loadVips); }; });
+        act.appendChild(rm); el.append(avSpan(x.user_id, nome), body, act); box.appendChild(el);
+      });
+    });
+  });
+}
+var vipT = null;
+$("vipBusca").addEventListener("input", function(){
+  clearTimeout(vipT); var q = this.value.trim(); var box = $("vipRes"); if (q.length < 2) { box.innerHTML = ""; return; }
+  vipT = setTimeout(function(){
+    sb.from("perfis").select("user_id,nome,apelido").or("nome.ilike.%" + q.replace(/[%,()]/g, "") + "%,apelido.ilike.%" + q.replace(/[%,()]/g, "") + "%").limit(8).then(function(r){
+      box.innerHTML = ""; (r.data || []).forEach(function(x){
+        var nome = x.apelido || x.nome || "Alguém", b = h("button", "side-person"); b.type = "button"; var tx = h("span"); tx.append(h("b", null, nome), h("small", null, "Convidar como VIP")); b.append(avSpan(x.user_id, nome), tx);
+        b.addEventListener("click", function(){ sb.rpc("vip_adicionar", { p_user: x.user_id }).then(function(rr){ if (rr.error) return toast(String(rr.error.message || "").indexOf("limite_vips") > -1 ? "Já são 20 VIPs. Remova alguém antes." : "Não foi possível agora."); $("vipBusca").value = ""; box.innerHTML = ""; toast(nome + " agora é VIP."); loadVips(); }); });
+        box.appendChild(b);
+      });
+      if (!box.childNodes.length) box.appendChild(h("p", "hint", "Ninguém com esse nome."));
+    });
+  }, 250);
+});
+// --- link único de anúncio
+$("convGerar").addEventListener("click", function(){
+  var btn = $("convGerar"); btn.disabled = true;
+  sb.rpc("anuncio_convite_criar", { p_marca: $("convMarca").value.trim() }).then(function(r){
+    btn.disabled = false;
+    if (r.error || !r.data) return toast("Não foi possível gerar o link. Rode o SQL v23 no Supabase.");
+    var url = SITE_URL + "#anuncio/" + r.data; $("convUrl").value = url; $("convSaida").hidden = false;
+    $("convZap").href = waLink("Olá! Aqui está o seu link para cadastrar o anúncio na *Café, Graça & Fralda*. Ele funciona uma única vez; é só entrar, preencher e o anúncio já vai ao ar:\\n" + url, "");
+  });
+});
+$("convCopiar").addEventListener("click", function(){ copyText($("convUrl").value, "Link copiado"); });
 $("copyMails").addEventListener("click", function(){ copyText(panel.subs.map(function(s){ return s.email; }).join(", "), "E-mails copiados"); });
 $("copyPhones").addEventListener("click", function(){ copyText(panel.subs.map(function(s){ return s.whatsapp; }).join("\n"), "WhatsApps copiados"); });
 
@@ -116,7 +182,8 @@ viewHooks.painel = function(sub){
   if (!auth.admin) { note.textContent = auth.name() ? "Esta área é só para a administração." : "Verificando o seu acesso…"; $("panelApp").hidden = true; return; }
   note.textContent = "Inscritos nos devocionais, membros com WhatsApp e indicações enviadas. As publicações você modera direto na Casa e na Mesa.";
   $("panelApp").hidden = false;
-  if (sub === "moderacao") loadMod(); else if (sub === "membros") loadMembros(); else if (sub === "alertas") loadAlertas(); else if (sub === "anunciantes") loadAnunc(); else if (sub === "ofertas") loadOfertasAdm(); else loadSubs();
+  if (sub === "moderacao") loadMod(); else if (sub === "membros") loadMembros(); else if (sub === "alertas") loadAlertas(); else if (sub === "anunciantes") loadAnunc(); else if (sub === "ofertas") loadOfertasAdm(); else if (sub === "vips") loadVips(); else loadSubs();
+  if (sub !== "moderacao") sb.from("indicacoes_membros").select("id", { count: "exact", head: true }).eq("aprovado", false).then(function(c){ var n = $("indN"); n.textContent = c.count ? String(c.count) : ""; n.hidden = !c.count; });
   if (sub !== "alertas") sb.from("alertas").select("id", { count: "exact", head: true }).eq("status", "aberto").then(function(c){ var n = $("alertaN"); n.textContent = c.count ? String(c.count) : ""; n.hidden = !c.count; });
 };
 auth.on(function(){ if (route.view === "painel") viewHooks.painel(route.sub); });

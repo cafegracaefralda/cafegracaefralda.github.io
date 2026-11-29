@@ -2,7 +2,7 @@
 var casa = { fotos: [], videos: [], docs: [], busy: false };
 var CASA_MAX = { fotos: 6, videos: 2, docs: 3 }, CASA_MB = 30;
 function casaSync(){
-  var on = !!(auth.user && auth.admin); $("casaForm").hidden = !on;
+  var on = !!(auth.user && (auth.admin || auth.vip)); $("casaForm").hidden = !on; $("casaTipo").parentNode.hidden = !auth.admin;
   if (on) { $("casaAv").textContent = initial(auth.name()); avTag($("casaAv"), uid()); }
 }
 auth.on(casaSync); casaSync();
@@ -41,12 +41,18 @@ function casaArquivos(inp, tipo, rx, chave, msg){
   });
   casaChips();
 }
-$("casaVideoIn").addEventListener("change", function(){ casaArquivos(this, "video", /^video\/(mp4|webm)$/, "videos", "Use vídeo MP4 ou WebM."); });
+$("casaVideoIn").addEventListener("change", function(){
+  var fs = Array.prototype.slice.call(this.files || []); this.value = "";
+  fs.forEach(function(f){
+    if (casa.videos.length >= CASA_MAX.videos) return toast("Máximo de " + CASA_MAX.videos + " vídeos por postagem.");
+    videoCheck(f).then(function(r){ if (r.erro) return toast(r.erro); casa.videos.push({ blob: f, name: String(f.name || "video").slice(0, 110), ext: r.ext, tipo: r.tipo }); casaChips(); });
+  });
+});
 $("casaPdfIn").addEventListener("change", function(){ casaArquivos(this, "pdf", /^application\/pdf$/, "docs", "Escolha um arquivo PDF."); });
 
 $("casaForm").addEventListener("submit", function(e){
   e.preventDefault();
-  if (!sb || !auth.user || !auth.admin || casa.busy) return;
+  if (!sb || !auth.user || !(auth.admin || auth.vip) || casa.busy) return;
   var st = $("casaStatus"), titulo = $("casaTitulo").value.trim(), texto = $("casaTexto").value.trim(), link = $("casaLink").value.trim();
   var yt = link ? ytId(link) : "";
   if (link && !yt && !/^https:\/\/[^\s]+\.[^\s]+$/i.test(link)) return setStatus(st, "O link precisa começar com https://", "err");
@@ -58,11 +64,11 @@ $("casaForm").addEventListener("submit", function(e){
     return sb.storage.from("prateleira").upload(path, it.blob, { contentType: tipo, upsert: false }).then(function(u){ if (u && u.error) throw new Error("arquivo"); return path; });
   }
   var pf = Promise.all(casa.fotos.map(function(it){ return sobe(it, "jpg", "image/jpeg"); }));
-  var pv = Promise.all(casa.videos.map(function(it){ return sobe(it, /webm/.test(it.blob.type) ? "webm" : "mp4", it.blob.type); }));
+  var pv = Promise.all(casa.videos.map(function(it){ return sobe(it, it.ext || "mp4", it.tipo || it.blob.type); }));
   var pd = Promise.all(casa.docs.map(function(it){ return sobe(it, "pdf", "application/pdf"); }));
   Promise.all([pf, pv, pd]).then(function(r){
     var fotos = r[0], videos = r[1], docs = r[2], total = fotos.length + videos.length + docs.length;
-    var row = { tipo: $("casaTipo").value, oficial: true, fixado: $("casaFixar").checked, titulo: titulo || null, texto: texto, youtube: yt || null, link: link && !yt ? link : null, link_texto: link && !yt ? "Abrir link" : null };
+    var row = { tipo: auth.admin ? $("casaTipo").value : "texto", oficial: !!auth.admin, fixado: auth.admin && $("casaFixar").checked, titulo: titulo || null, texto: texto, youtube: yt || null, link: link && !yt ? link : null, link_texto: link && !yt ? "Abrir link" : null };
     var cols = "id,user_id,autor,oficial,tipo,titulo,texto,arquivo,arquivo_nome,youtube,link,link_texto,fixado,aprovado,criado_em,editado_em";
     if (total === 1) {   // um arquivo só: formato simples (funciona mesmo antes do v22)
       row.arquivo = (fotos[0] || videos[0] || docs[0]); row.arquivo_nome = (casa.fotos[0] || casa.videos[0] || casa.docs[0]).name.slice(0, 120);
@@ -76,7 +82,7 @@ $("casaForm").addEventListener("submit", function(e){
       return x.data[0];
     });
   }).then(function(p){
-    casaLimpar(); setStatus(st, ""); toast("Publicado em A Casa.");
+    casaLimpar(); $("casaForm").classList.remove("open"); $("casaTexto").rows = 1; setStatus(st, ""); toast("Publicado em A Casa.");
     pub.items.unshift(p); if (p.oficial) home.items.unshift(p); pub.likes[p.id] = []; pub.cmts[p.id] = []; renderPubs();
   }).catch(function(err){
     if (enviados.length && err.message === "arquivo") sb.storage.from("prateleira").remove(enviados);
@@ -84,3 +90,7 @@ $("casaForm").addEventListener("submit", function(e){
     setStatus(st, m, "err"); toast(m);
   }).then(function(){ casa.busy = false; $("casaSend").disabled = false; });
 });
+
+// Compositor enxuto: uma linha; abre inteiro ao tocar (ou no + do topo)
+function casaAbrir(){ $("casaForm").classList.add("open"); $("casaTexto").rows = 3; $("casaTexto").focus(); $("casaForm").scrollIntoView({ behavior: "smooth", block: "center" }); }
+$("casaForm").addEventListener("focusin", function(){ if (!$("casaForm").classList.contains("open")) { $("casaForm").classList.add("open"); $("casaTexto").rows = 3; } });

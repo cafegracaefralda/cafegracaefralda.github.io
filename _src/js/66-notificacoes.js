@@ -9,6 +9,7 @@ function notifText(n){
   if (n.tipo === "pub_curtida") return [n.de_nome + " curtiu a sua publicação", ""];
   if (n.tipo === "seguir") return [n.de_nome + " começou a seguir você", ""];
   if (n.tipo === "story_curtida") return [n.de_nome + " curtiu o seu story", ""];
+  if (n.tipo === "story_mencao") return [n.de_nome + " mencionou você no story", "Toque para ver e adicionar ao seu story"];
   if (n.tipo === "casa") return ["📣 Novidade da Casa", n.resumo || ""];
   if (n.tipo === "pedido") return ["🤝 Parceria", n.resumo];
   if (n.tipo === "mencao") return [n.de_nome + " mencionou você", n.resumo ? "“" + n.resumo + "”" : ""];
@@ -33,7 +34,8 @@ function renderBell(){
 }
 function loadNotifs(){
   if (!sb || !auth.user) return;
-  sb.from("notificacoes").select("id,tipo,de_nome,post_id,pub_id,conversa_id,resumo,lida,criado_em").order("criado_em", { ascending: false }).limit(30).then(function(r){
+  function consulta(cols){ return sb.from("notificacoes").select(cols).order("criado_em", { ascending: false }).limit(30); }
+  consulta("id,tipo,de_nome,post_id,pub_id,conversa_id,story_id,resumo,lida,criado_em").then(function(r){ return r.error ? consulta("id,tipo,de_nome,post_id,pub_id,conversa_id,resumo,lida,criado_em") : r; }).then(function(r){
     if (!r.data) return;
     var fresh = r.data.filter(function(n){ return !n.lida && !notif.seenIds[n.id]; });
     r.data.forEach(function(n){ notif.seenIds[n.id] = true; });
@@ -66,7 +68,8 @@ function pushBtn(){ $("bellPush").hidden = !("Notification" in window) || Notifi
 function openNotif(n){
   setPanel(false);
   markRead([n.id]);
-  if (n.tipo === "casa") { go("inicio"); home.focus = n.pub_id; loadHome(true); }
+  if (n.tipo === "story_mencao" && n.story_id) { go("mesa"); storyAbrirPorId(n.story_id); }
+  else if (n.tipo === "casa") { go("inicio"); home.focus = n.pub_id; loadHome(true); }
   else if (n.tipo === "pedido") { go("painel", /^Oferta/.test(n.resumo) ? "ofertas" : "anunciantes"); }
   else if (n.tipo === "alerta") { go("painel", "alertas"); }
   else if (n.tipo === "dm" && n.conversa_id) {
