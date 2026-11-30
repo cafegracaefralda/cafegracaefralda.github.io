@@ -1659,11 +1659,6 @@ html{background:#F6EEE3}
 body,body[data-view]{background:#F6EEE3!important}
 .hdr,header.top,.topbar,#topbar{background:rgba(250,245,238,.92);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid rgba(60,40,25,.08);box-shadow:none}
 .view-head{background:none!important;border:0!important;box-shadow:none!important}
-/* stories: faixa limpa, sem caixa pesada */
-.stories{background:none!important;border:0!important;border-radius:0!important;padding:10px 12px 8px!important;gap:14px}
-.stories .person.me .ring{background:none;border:2px dashed #CDB9A4;padding:3px}
-.stories .person.me .ring>span:first-child{border:0}
-.stories .person small{font-size:11.5px;color:var(--muted)}
 /* posts: cartão limpo, linhas finas em vez de blocos de cor */
 .post{border:1px solid rgba(60,40,25,.09)!important;border-radius:16px!important;background:#fff!important}
 .post .avatar{box-shadow:none!important}
@@ -1703,7 +1698,6 @@ body,body[data-view]{background:#F6EEE3!important}
 }
 
 .post-acts .ig-b .lb,.post-acts button[aria-label*="Instagram"] .lb{display:none}
-.mesa-main,.stories-wrap,#storiesRow{background:transparent!important}
 #v-mesa,#v-inicio,.view{background:transparent!important}
 /* itens do story proporcionais ao palco (mesmo tamanho no editor e na visualização) */
 .sed-stage,.sv-stage{--u:3.9px}
@@ -1733,3 +1727,27 @@ body,body[data-view]{background:#F6EEE3!important}
 #casaForm:before,#casaForm:after{display:none!important}
 #casaForm textarea,#casaForm input[type=text]{box-shadow:none!important;outline:0}
 #casaForm textarea:focus{box-shadow:none!important}
+
+/* ========== Curtir, comentar e companhia: com a personalidade da Casa ========== */
+.post-acts{gap:6px!important;padding:6px 12px 8px!important}
+.post-acts button,.post-acts a{border:1px solid rgba(60,40,25,.10)!important;background:#FBF6EE!important;border-radius:999px!important;padding:7px 13px!important;font-weight:600!important;color:#5a4a3f!important;transition:transform .15s,background .2s,border-color .2s}
+.post-acts button:active,.post-acts a:active{transform:scale(.94)}
+.post-acts button:hover,.post-acts a:hover{background:#F3E4D3!important;border-color:rgba(182,91,58,.35)!important}
+.post-acts button svg{color:#B65B3A}
+.post-acts button:nth-child(2) svg{color:#4C7A9B}
+.post-acts button:nth-child(3) svg{color:#8E4A6E}
+.post-acts .liked{background:#F9E1D6!important;border-color:rgba(182,91,58,.45)!important;color:#A24A2B!important}
+.post-acts .liked svg{color:#C9482B}
+.post-acts .liked.pop svg{animation:lpop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes lpop{0%{transform:scale(.6)}55%{transform:scale(1.45) rotate(-8deg)}100%{transform:scale(1)}}
+.post-acts>.sh-b,.post-acts>.ig-b,.post-acts button[aria-label*="Instagram"]{width:40px;padding:8px!important;justify-content:center}
+.post-count{font-family:var(--serif);font-style:italic;font-size:15px!important;color:#6b5a4d!important}
+.post-count b{font-family:var(--serif);font-style:italic;font-size:16px!important;font-weight:600!important;color:#3a2c22}
+.post-count span:first-child{color:#B65B3A}
+.post .legenda>a.name-link{font-weight:700}
+.post-quando{font-family:var(--mono);font-size:10.5px!important;letter-spacing:.08em}
+.post-more{color:#B65B3A!important;font-weight:600}
+@media (max-width:520px){
+  .post-acts button:nth-child(n+3){padding:8px 11px!important}
+  .post-acts{gap:5px!important}
+}

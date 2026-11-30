@@ -320,7 +320,7 @@ function toggleLike(p){
   if (!sb || !auth.user) return;
   var l = feed.likes[p.id] = feed.likes[p.id] || [], i = l.indexOf(uid());
   if (i > -1) { l.splice(i, 1); updatePost(p); sb.from("post_curtidas").delete().eq("post_id", p.id).eq("user_id", uid()).then(function(r){ if (r.error) { l.push(uid()); updatePost(p); } }); }
-  else { l.push(uid()); updatePost(p); sb.from("post_curtidas").insert({ post_id: p.id }).then(function(r){ if (r.error) { var j = l.indexOf(uid()); if (j > -1) l.splice(j, 1); updatePost(p); } }); }
+  else { l.push(uid()); updatePost(p); var lb2 = document.querySelector("#post-" + p.id + " .post-acts .liked"); if (lb2) lb2.classList.add("pop"); sb.from("post_curtidas").insert({ post_id: p.id }).then(function(r){ if (r.error) { var j = l.indexOf(uid()); if (j > -1) l.splice(j, 1); updatePost(p); } }); }
 }
 function deletePost(p){
   var arqs = [p.foto].concat(p.fotos || [], [p.anexo, p.video]).filter(function(f, k, arr){ return f && arr.indexOf(f) === k; });

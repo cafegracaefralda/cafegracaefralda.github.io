@@ -306,7 +306,7 @@ function togglePubLike(p){
   if (!auth.user) return needLogin("Entre com o Google para curtir.");
   var l = pub.likes[p.id] = pub.likes[p.id] || [], i = l.indexOf(uid());
   if (i > -1) { l.splice(i, 1); updatePub(p); sb.from("pub_curtidas").delete().eq("pub_id", p.id).eq("user_id", uid()).then(function(r){ if (r.error) { l.push(uid()); updatePub(p); } }); }
-  else { l.push(uid()); updatePub(p); sb.from("pub_curtidas").insert({ pub_id: p.id }).then(function(r){ if (r.error) { var j = l.indexOf(uid()); if (j > -1) l.splice(j, 1); updatePub(p); } }); }
+  else { l.push(uid()); updatePub(p); document.querySelectorAll("#pub-" + p.id + " .post-acts .liked, #home-pub-" + p.id + " .post-acts .liked").forEach(function(x){ x.classList.add("pop"); }); sb.from("pub_curtidas").insert({ pub_id: p.id }).then(function(r){ if (r.error) { var j = l.indexOf(uid()); if (j > -1) l.splice(j, 1); updatePub(p); } }); }
 }
 function deletePub(p){
   var arqs = [p.arquivo].concat(p.fotos || [], p.videos || [], p.docs || []).filter(function(f, k, arr){ return f && arr.indexOf(f) === k; });
