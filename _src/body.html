@@ -108,6 +108,7 @@
       <div class="view-head home-head" hidden><h2 id="homeOi">Bom ter você aqui ☕</h2><p class="home-sub">Um café, um versículo e a conversa da semana.</p><a class="btn btn-terra btn-sm" id="homePublicar" href="#inicio" hidden>Publicar na Casa</a></div>
       <div class="prat-wrap home-feed">
         <form class="card compose" id="casaForm" autocomplete="off" hidden>
+        <div class="pd-dest" role="group" aria-label="Onde publicar"><button type="button" id="casaDestMesa" aria-pressed="false">Na Mesa</button><button type="button" class="on" aria-pressed="true">Em A Casa</button></div>
         <div class="compose-top"><span class="avatar" id="casaAv">A</span>
           <div class="cbox">
             <input id="casaTitulo" class="cbox-title" maxlength="120" placeholder="Título (opcional)" aria-label="Título">
@@ -717,7 +718,8 @@
   <div class="pf-list" id="pfListBox"></div>
 </div></dialog>
 <dialog class="sheet-dlg pd-dlg" id="postDlg" aria-labelledby="pdTitle"><div class="sheet-box pd-box">
-  <div class="pd-head"><button class="pd-x" type="button" id="pdClose" aria-label="Cancelar">✕</button><h3 id="pdTitle">Nova publicação</h3><button class="pd-go" type="button" id="pdEnviar">Compartilhar</button></div>
+  <div class="pd-head"><button class="pd-x" type="button" id="pdClose" aria-label="Cancelar">✕</button><h3 id="pdTitle">Publicar na Mesa</h3><button class="pd-go" type="button" id="pdEnviar">Compartilhar</button></div>
+  <div class="pd-dest" id="pdDest" hidden role="group" aria-label="Onde publicar"><button type="button" class="on" aria-pressed="true">Na Mesa</button><button type="button" id="pdDestCasa" aria-pressed="false">Em A Casa</button></div>
   <div class="pd-body">
     <div class="pd-cap"><span class="avatar" id="pdAv">A</span><textarea id="pdTexto" maxlength="1400" rows="3" placeholder="Escreva uma legenda…" aria-label="Legenda"></textarea></div>
     <div class="pd-photos" id="pdPhotos" hidden></div>

@@ -1,6 +1,6 @@
 // Service worker do Café, Graça & Fralda: faz o site abrir como app e funcionar sem internet.
 // Gerado por _src/build.py; a versão muda a cada publicação para os celulares baixarem a novidade.
-const CACHE = "cgf-05b88cc98c";
+const CACHE = "cgf-f3f40fb683";
 const CORE = [
   "./",
   "index.html",

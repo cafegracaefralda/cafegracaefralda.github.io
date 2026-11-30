@@ -142,6 +142,7 @@ function loadHome(reset){ fetchPubs(home, reset, true); if (reset !== false) loa
 // Posts da administração com PDF (ex.: lançamentos) também aparecem em A Casa, com as fotos e o PDF
 var homeMesaTok = 0;
 function loadHomeMesa(){
+  var hm = $("homeMesa"); if (hm) hm.innerHTML = ""; return;   // A Casa só mostra o que é da Casa; posts da Mesa ficam na Mesa
   if (!sb || !auth.user) return;
   var tok = ++homeMesaTok;
   sb.from("posts").select("id,nome,texto,foto,fotos,anexo,anexo_nome,link,criado_em").or("anexo.not.is.null,link.not.is.null").order("criado_em", { ascending: false }).limit(2).then(function(r){ return r.error ? sb.from("posts").select("id,nome,texto,foto,fotos,anexo,anexo_nome,criado_em").not("anexo", "is", null).order("criado_em", { ascending: false }).limit(2) : r; }).then(function(r){

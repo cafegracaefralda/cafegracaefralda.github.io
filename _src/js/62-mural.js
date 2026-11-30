@@ -53,6 +53,7 @@ function abrirPost(opts){
   $("pdAv").textContent = initial(auth.name()); avTag($("pdAv"), uid());
   var t = $("postText").value.trim(); if (t && !$("pdTexto").value) $("pdTexto").value = t;
   pdVer(); setStatus($("pdStatus"), "");
+  $("pdDest").hidden = !(auth.admin || auth.vip);
   if (!postDlg.open) postDlg.showModal();
   if (!opts.foto) $("pdTexto").focus();
 }
@@ -368,3 +369,7 @@ $("hdrSearch").addEventListener("click", function(e){
 });
 document.addEventListener("click", function(e){ var sp = $("searchPop"); if (!sp.hidden && !sp.contains(e.target) && e.target.id !== "hdrSearch" && !$("hdrSearch").contains(e.target)) { sp.hidden = true; $("hdrSearch").setAttribute("aria-expanded", "false"); } });
 window.addEventListener("hashchange", function(){ $("searchPop").hidden = true; });
+
+// Mesa e A Casa são lugares separados: quem pode publicar nos dois escolhe onde, e cada publicação fica só no seu lugar
+$("pdDestCasa").addEventListener("click", function(){ postDlg.close(); if (!isShown("inicio")) go("inicio"); setTimeout(function(){ casaAbrir(); }, 350); });
+$("casaDestMesa").addEventListener("click", function(){ abrirPost({}); });

@@ -1787,6 +1787,13 @@ body,body[data-view]{background:#F6EEE3!important}
   .post-acts{gap:5px!important}
 }
 
+/* escolha de onde publicar: Mesa ou A Casa */
+.pd-dest{display:flex;gap:4px;margin:10px 16px 0;padding:4px;background:var(--sand);border-radius:999px;width:max-content;max-width:calc(100% - 32px)}
+.pd-dest[hidden]{display:none}
+.pd-dest button{border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--muted);padding:8px 16px;border-radius:999px;min-height:36px;cursor:pointer}
+.pd-dest button.on{background:var(--terra);color:#fff}
+#casaForm .pd-dest{margin:12px 12px 0}
+
 </style>
 </head>
 <body>
@@ -1904,6 +1911,7 @@ body,body[data-view]{background:#F6EEE3!important}
       <div class="view-head home-head" hidden><h2 id="homeOi">Bom ter você aqui ☕</h2><p class="home-sub">Um café, um versículo e a conversa da semana.</p><a class="btn btn-terra btn-sm" id="homePublicar" href="#inicio" hidden>Publicar na Casa</a></div>
       <div class="prat-wrap home-feed">
         <form class="card compose" id="casaForm" autocomplete="off" hidden>
+        <div class="pd-dest" role="group" aria-label="Onde publicar"><button type="button" id="casaDestMesa" aria-pressed="false">Na Mesa</button><button type="button" class="on" aria-pressed="true">Em A Casa</button></div>
         <div class="compose-top"><span class="avatar" id="casaAv">A</span>
           <div class="cbox">
             <input id="casaTitulo" class="cbox-title" maxlength="120" placeholder="Título (opcional)" aria-label="Título">
@@ -2513,7 +2521,8 @@ body,body[data-view]{background:#F6EEE3!important}
   <div class="pf-list" id="pfListBox"></div>
 </div></dialog>
 <dialog class="sheet-dlg pd-dlg" id="postDlg" aria-labelledby="pdTitle"><div class="sheet-box pd-box">
-  <div class="pd-head"><button class="pd-x" type="button" id="pdClose" aria-label="Cancelar">✕</button><h3 id="pdTitle">Nova publicação</h3><button class="pd-go" type="button" id="pdEnviar">Compartilhar</button></div>
+  <div class="pd-head"><button class="pd-x" type="button" id="pdClose" aria-label="Cancelar">✕</button><h3 id="pdTitle">Publicar na Mesa</h3><button class="pd-go" type="button" id="pdEnviar">Compartilhar</button></div>
+  <div class="pd-dest" id="pdDest" hidden role="group" aria-label="Onde publicar"><button type="button" class="on" aria-pressed="true">Na Mesa</button><button type="button" id="pdDestCasa" aria-pressed="false">Em A Casa</button></div>
   <div class="pd-body">
     <div class="pd-cap"><span class="avatar" id="pdAv">A</span><textarea id="pdTexto" maxlength="1400" rows="3" placeholder="Escreva uma legenda…" aria-label="Legenda"></textarea></div>
     <div class="pd-photos" id="pdPhotos" hidden></div>
@@ -4127,6 +4136,7 @@ function abrirPost(opts){
   $("pdAv").textContent = initial(auth.name()); avTag($("pdAv"), uid());
   var t = $("postText").value.trim(); if (t && !$("pdTexto").value) $("pdTexto").value = t;
   pdVer(); setStatus($("pdStatus"), "");
+  $("pdDest").hidden = !(auth.admin || auth.vip);
   if (!postDlg.open) postDlg.showModal();
   if (!opts.foto) $("pdTexto").focus();
 }
@@ -4442,6 +4452,10 @@ $("hdrSearch").addEventListener("click", function(e){
 });
 document.addEventListener("click", function(e){ var sp = $("searchPop"); if (!sp.hidden && !sp.contains(e.target) && e.target.id !== "hdrSearch" && !$("hdrSearch").contains(e.target)) { sp.hidden = true; $("hdrSearch").setAttribute("aria-expanded", "false"); } });
 window.addEventListener("hashchange", function(){ $("searchPop").hidden = true; });
+
+// Mesa e A Casa são lugares separados: quem pode publicar nos dois escolhe onde, e cada publicação fica só no seu lugar
+$("pdDestCasa").addEventListener("click", function(){ postDlg.close(); if (!isShown("inicio")) go("inicio"); setTimeout(function(){ casaAbrir(); }, 350); });
+$("casaDestMesa").addEventListener("click", function(){ abrirPost({}); });
 
 
 // Indicar um profissional (membros logados). A indicação só aparece no site depois que a equipe aprova.
@@ -5083,6 +5097,7 @@ function loadHome(reset){ fetchPubs(home, reset, true); if (reset !== false) loa
 // Posts da administração com PDF (ex.: lançamentos) também aparecem em A Casa, com as fotos e o PDF
 var homeMesaTok = 0;
 function loadHomeMesa(){
+  var hm = $("homeMesa"); if (hm) hm.innerHTML = ""; return;   // A Casa só mostra o que é da Casa; posts da Mesa ficam na Mesa
   if (!sb || !auth.user) return;
   var tok = ++homeMesaTok;
   sb.from("posts").select("id,nome,texto,foto,fotos,anexo,anexo_nome,link,criado_em").or("anexo.not.is.null,link.not.is.null").order("criado_em", { ascending: false }).limit(2).then(function(r){ return r.error ? sb.from("posts").select("id,nome,texto,foto,fotos,anexo,anexo_nome,criado_em").not("anexo", "is", null).order("criado_em", { ascending: false }).limit(2) : r; }).then(function(r){

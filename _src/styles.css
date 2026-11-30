@@ -1751,3 +1751,10 @@ body,body[data-view]{background:#F6EEE3!important}
   .post-acts button:nth-child(n+3){padding:8px 11px!important}
   .post-acts{gap:5px!important}
 }
+
+/* escolha de onde publicar: Mesa ou A Casa */
+.pd-dest{display:flex;gap:4px;margin:10px 16px 0;padding:4px;background:var(--sand);border-radius:999px;width:max-content;max-width:calc(100% - 32px)}
+.pd-dest[hidden]{display:none}
+.pd-dest button{border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--muted);padding:8px 16px;border-radius:999px;min-height:36px;cursor:pointer}
+.pd-dest button.on{background:var(--terra);color:#fff}
+#casaForm .pd-dest{margin:12px 12px 0}
