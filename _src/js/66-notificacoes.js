@@ -108,9 +108,11 @@ auth.on(function(){
 var pedidoAviso = false;
 auth.on(function(){
   if (!auth.user || pedidoAviso || !("Notification" in window) || Notification.permission !== "default") return;
+  var ultAv = Number(lsGet("cgf-aviso-visto") || 0); if (ultAv && Date.now() - ultAv < 7 * 864e5) return;   // no máximo 1 vez por semana
   pedidoAviso = true;
   setTimeout(function(){
     if (Notification.permission !== "default" || !auth.user) return;
+    lsSet("cgf-aviso-visto", String(Date.now()));
     var bar = h("div", "aviso-bar"); bar.append(h("span", null, "🔔 Receber avisos da Casa e quando te mencionarem?"));
     var yes = h("button", "btn btn-terra btn-sm", "Ativar"), no = h("button", "link", "Agora não"); yes.type = no.type = "button";
     yes.addEventListener("click", function(){ bar.remove(); try { Notification.requestPermission().then(function(r){ pushBtn(); if (r === "granted") toast("Avisos ligados."); }); } catch(e){} });

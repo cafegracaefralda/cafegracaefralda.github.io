@@ -1856,3 +1856,11 @@ dialog.ig-sheet::backdrop{background:rgba(20,12,8,.55)}
 .sel-link-chip svg{width:18px;height:18px;flex:none}
 .sv-stage .sel-link-chip{pointer-events:auto;cursor:pointer}
 .sv-stage .sel-link{z-index:3;pointer-events:auto}
+
+/* Anunciar na comunidade: caminho curto, com o link à vista */
+.an-quick{display:grid;gap:10px;margin:4px 0 6px}
+.an-quick[hidden]{display:none}
+.an-colar{display:flex;gap:8px}
+.an-colar input{flex:1;min-width:0;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px}
+.an-colar .btn{min-height:48px;flex:none}
+.an-ou{text-align:center;margin:2px 0 0}

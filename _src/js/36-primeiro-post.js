@@ -5,6 +5,7 @@ function pmTentar(tentativa){
   if (navigator.webdriver && !window.__forcaPrimeiroPost) return;  // testes automáticos não são interrompidos
   if ($("contatoDlg").open || $("pfDlg").open) { if (tentativa < 12) setTimeout(function(){ pmTentar(tentativa + 1); }, 2500); return; }
   pmFeito = true;
+  var ult = Number(lsGet("cgf-pm-visto") || 0); if (ult && Date.now() - ult < 7 * 864e5) return;   // o convite aparece no máximo 1 vez por semana
   Promise.all([
     sb.from("posts").select("id", { count: "exact", head: true }).eq("user_id", auth.user.id),
     sb.from("pubs").select("id", { count: "exact", head: true }).eq("user_id", auth.user.id).eq("oficial", false)
@@ -12,7 +13,7 @@ function pmTentar(tentativa){
     if ((r[0].count || 0) + (r[1].count || 0) > 0 || r[0].error) return;
     var nome = firstName(auth.name());
     $("pmTexto").value = "Oi, eu sou " + nome + " e estou feliz em estar aqui. ☕"; $("pmTitle").textContent = "Que bom ter você aqui, " + nome + "!";
-    setStatus($("pmStatus"), ""); $("primeiroDlg").showModal();
+    lsSet("cgf-pm-visto", String(Date.now())); setStatus($("pmStatus"), ""); $("primeiroDlg").showModal();
   });
 }
 auth.on(function(){ if (auth.user) setTimeout(function(){ pmTentar(0); }, 3500); else pmFeito = false; });

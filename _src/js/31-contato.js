@@ -20,7 +20,10 @@ auth.on(function(){
     return sb.from("contatos").select("whatsapp").eq("user_id", auth.user.id).maybeSingle().then(function(r){
       if (r.error) { ct.checked = ""; return; }
       ct.temContato = !!r.data;
-      if ((!temNome || !r.data) && !ctDlg.open) {
+      // o nome é necessário; o WhatsApp (opcional) só é pedido uma vez por aparelho, para ninguém ser incomodado a cada visita
+      var pedirZap = !r.data && !lsGet("cgf-zap-visto");
+      if ((!temNome || pedirZap) && !ctDlg.open) {
+        lsSet("cgf-zap-visto", "1");
         ct.temNome = temNome;
         $("ct-nome").value = (p.data && p.data.apelido) || googleFirstName();
         $("ct-zap").value = ""; setStatus($("ctStatus"), "");

@@ -25,7 +25,7 @@ auth.signIn = function(){
   lsSet("cgf-after", !location.hash || location.hash === "#inicio" ? "#mesa" : location.hash);
   sb.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: "select_account" } }
+    options: { redirectTo: location.origin + location.pathname }
   }).then(function(r){ if (r && r.error) toast("Não foi possível entrar com o Google agora."); });
 };
 $("lwGoogle").addEventListener("click", auth.signIn);
@@ -79,3 +79,39 @@ if (sb) {
   auth.ready = true;
   emitAuth();
 }
+
+
+// ----- Entrada fácil -----
+// "Google com um toque": quem já está com a conta Google no aparelho entra sem digitar nada (e sem senha). Precisa do ID de cliente do Google (público).
+var GOOGLE_CLIENT_ID = "";   // preenchido com o ID de cliente do Google (termina em .apps.googleusercontent.com)
+function sha256hex(txt){ return crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt)).then(function(b){ return Array.prototype.map.call(new Uint8Array(b), function(x){ return ("0" + x.toString(16)).slice(-2); }).join(""); }); }
+var oneTap = { pronto: false };
+function oneTapIniciar(){
+  if (!GOOGLE_CLIENT_ID || !sb || auth.user || oneTap.pronto || !window.crypto || !crypto.subtle) return;
+  oneTap.pronto = true;
+  var sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.async = true;
+  sc.onload = function(){
+    try {
+      var cru = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(16)), function(x){ return ("0" + x.toString(16)).slice(-2); }).join("");
+      sha256hex(cru).then(function(hash){
+        google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID, nonce: hash, auto_select: true, cancel_on_tap_outside: false, use_fedcm_for_prompt: true, itp_support: true,
+          callback: function(resp){
+            if (!resp || !resp.credential) return;
+            lsSet("cgf-after", !location.hash || location.hash === "#inicio" ? "#mesa" : location.hash);
+            sb.auth.signInWithIdToken({ provider: "google", token: resp.credential, nonce: cru }).then(function(r){ if (r && r.error) toast("Não foi possível entrar agora. Use o botão Entrar com o Google."); });
+          }
+        });
+        google.accounts.id.prompt();
+      });
+    } catch(e){ oneTap.pronto = false; }
+  };
+  document.head.appendChild(sc);
+}
+auth.on(function(){ if (!auth.user && auth.ready) oneTapIniciar(); });
+
+// Voltar para o app (celular acordando, aba reaberta): renova a sessão na hora, para ninguém ter que entrar de novo
+function renovaSessao(){ if (!sb || !auth.user) return; sb.auth.getSession().then(function(r){ if (r && r.data && r.data.session && r.data.session.expires_at && r.data.session.expires_at * 1000 - Date.now() < 10 * 60000) sb.auth.refreshSession(); }); }
+document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "visible") renovaSessao(); });
+window.addEventListener("pageshow", renovaSessao);
+window.addEventListener("online", renovaSessao);

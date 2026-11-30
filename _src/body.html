@@ -671,7 +671,13 @@
   <button class="story-x sheet-x" type="button" id="anClose" aria-label="Fechar">×</button>
   <span class="label">Parceiros</span>
   <h3 id="anTitle">Quero anunciar na comunidade</h3>
-  <p class="hint">Primeiro um pedido simples. Quando a equipe aprovar, você recebe um link para cadastrar o seu anúncio (foto, link e o que quiser).</p>
+  <p class="hint">A equipe te envia um <b>link de uso único</b> para cadastrar o seu anúncio (foto, link e o que quiser). O anúncio já entra no ar na hora.</p>
+  <div class="an-quick" id="anQuick">
+    <a class="btn btn-wa btn-block" id="anPedirZap" href="#" target="_blank" rel="noopener noreferrer">Pedir meu link pelo WhatsApp</a>
+    <div class="an-colar"><input id="anColar" type="url" inputmode="url" placeholder="Já recebi o link: cole aqui" aria-label="Link de anúncio recebido"><button class="btn btn-terra" type="button" id="anColarGo">Abrir</button></div>
+    <p class="status" id="anColarStatus" role="status"></p>
+    <p class="hint an-ou">ou, se preferir, envie o pedido pelo site:</p>
+  </div>
   <form class="form" id="anForm" novalidate>
     <div class="row2">
       <div class="field"><label for="an-marca">Nome ou marca</label><input id="an-marca" maxlength="80" placeholder="Como quer aparecer"></div>

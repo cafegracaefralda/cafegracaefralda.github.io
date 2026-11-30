@@ -158,3 +158,13 @@ $("cvForm").addEventListener("submit", function(e){
     setStatus(st, m === "foto" ? "Não foi possível enviar a foto." : m.indexOf("convite_invalido") > -1 ? "Este link já foi usado." : m.indexOf("produto_proibido") > -1 ? "Esse tipo de produto não pode ser anunciado na comunidade." : m.indexOf("conteudo_improprio") > -1 ? "Escolha palavras respeitosas para o anúncio." : "Não foi possível publicar agora. Tente de novo.", "err");
   }).then(function(){ cv.busy = false; $("cvSend").disabled = false; });
 });
+
+// "Anunciar na comunidade": pedir o link pelo WhatsApp da equipe, ou colar o link que a equipe enviou
+function anPedirAtualiza(){ var eu = typeof firstName === "function" && auth.user ? firstName(auth.name()) : ""; $("anPedirZap").href = waLink("Oi! Aqui é " + (eu || "um membro") + ". Quero anunciar na comunidade Café, Graça & Fralda. Pode me enviar o link de anúncio?", ""); }
+$("ofAnunciar").addEventListener("click", function(){ setTimeout(function(){ anPedirAtualiza(); $("anQuick").hidden = $("anForm").hidden && !$("anInfo").hidden; $("anColar").value = ""; setStatus($("anColarStatus"), ""); }, 450); });
+$("anColarGo").addEventListener("click", function(){
+  var v = $("anColar").value.trim(), m = /#anuncio\/([0-9a-f-]{36})/i.exec(v) || /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(v);
+  if (!m) return setStatus($("anColarStatus"), "Não reconheci o link. Cole o endereço completo que a equipe enviou.", "err");
+  cv.tok = m[1]; try { sessionStorage.setItem("cgf-anuncio", cv.tok); } catch(e){}
+  anDlg.close(); cvAbrir();
+});

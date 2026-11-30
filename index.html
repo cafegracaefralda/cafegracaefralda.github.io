@@ -1892,6 +1892,14 @@ dialog.ig-sheet::backdrop{background:rgba(20,12,8,.55)}
 .sv-stage .sel-link-chip{pointer-events:auto;cursor:pointer}
 .sv-stage .sel-link{z-index:3;pointer-events:auto}
 
+/* Anunciar na comunidade: caminho curto, com o link à vista */
+.an-quick{display:grid;gap:10px;margin:4px 0 6px}
+.an-quick[hidden]{display:none}
+.an-colar{display:flex;gap:8px}
+.an-colar input{flex:1;min-width:0;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px}
+.an-colar .btn{min-height:48px;flex:none}
+.an-ou{text-align:center;margin:2px 0 0}
+
 </style>
 </head>
 <body>
@@ -2572,7 +2580,13 @@ dialog.ig-sheet::backdrop{background:rgba(20,12,8,.55)}
   <button class="story-x sheet-x" type="button" id="anClose" aria-label="Fechar">×</button>
   <span class="label">Parceiros</span>
   <h3 id="anTitle">Quero anunciar na comunidade</h3>
-  <p class="hint">Primeiro um pedido simples. Quando a equipe aprovar, você recebe um link para cadastrar o seu anúncio (foto, link e o que quiser).</p>
+  <p class="hint">A equipe te envia um <b>link de uso único</b> para cadastrar o seu anúncio (foto, link e o que quiser). O anúncio já entra no ar na hora.</p>
+  <div class="an-quick" id="anQuick">
+    <a class="btn btn-wa btn-block" id="anPedirZap" href="#" target="_blank" rel="noopener noreferrer">Pedir meu link pelo WhatsApp</a>
+    <div class="an-colar"><input id="anColar" type="url" inputmode="url" placeholder="Já recebi o link: cole aqui" aria-label="Link de anúncio recebido"><button class="btn btn-terra" type="button" id="anColarGo">Abrir</button></div>
+    <p class="status" id="anColarStatus" role="status"></p>
+    <p class="hint an-ou">ou, se preferir, envie o pedido pelo site:</p>
+  </div>
   <form class="form" id="anForm" novalidate>
     <div class="row2">
       <div class="field"><label for="an-marca">Nome ou marca</label><input id="an-marca" maxlength="80" placeholder="Como quer aparecer"></div>
@@ -3179,7 +3193,7 @@ auth.signIn = function(){
   lsSet("cgf-after", !location.hash || location.hash === "#inicio" ? "#mesa" : location.hash);
   sb.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: "select_account" } }
+    options: { redirectTo: location.origin + location.pathname }
   }).then(function(r){ if (r && r.error) toast("Não foi possível entrar com o Google agora."); });
 };
 $("lwGoogle").addEventListener("click", auth.signIn);
@@ -3235,6 +3249,42 @@ if (sb) {
 }
 
 
+// ----- Entrada fácil -----
+// "Google com um toque": quem já está com a conta Google no aparelho entra sem digitar nada (e sem senha). Precisa do ID de cliente do Google (público).
+var GOOGLE_CLIENT_ID = "";   // preenchido com o ID de cliente do Google (termina em .apps.googleusercontent.com)
+function sha256hex(txt){ return crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt)).then(function(b){ return Array.prototype.map.call(new Uint8Array(b), function(x){ return ("0" + x.toString(16)).slice(-2); }).join(""); }); }
+var oneTap = { pronto: false };
+function oneTapIniciar(){
+  if (!GOOGLE_CLIENT_ID || !sb || auth.user || oneTap.pronto || !window.crypto || !crypto.subtle) return;
+  oneTap.pronto = true;
+  var sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.async = true;
+  sc.onload = function(){
+    try {
+      var cru = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(16)), function(x){ return ("0" + x.toString(16)).slice(-2); }).join("");
+      sha256hex(cru).then(function(hash){
+        google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID, nonce: hash, auto_select: true, cancel_on_tap_outside: false, use_fedcm_for_prompt: true, itp_support: true,
+          callback: function(resp){
+            if (!resp || !resp.credential) return;
+            lsSet("cgf-after", !location.hash || location.hash === "#inicio" ? "#mesa" : location.hash);
+            sb.auth.signInWithIdToken({ provider: "google", token: resp.credential, nonce: cru }).then(function(r){ if (r && r.error) toast("Não foi possível entrar agora. Use o botão Entrar com o Google."); });
+          }
+        });
+        google.accounts.id.prompt();
+      });
+    } catch(e){ oneTap.pronto = false; }
+  };
+  document.head.appendChild(sc);
+}
+auth.on(function(){ if (!auth.user && auth.ready) oneTapIniciar(); });
+
+// Voltar para o app (celular acordando, aba reaberta): renova a sessão na hora, para ninguém ter que entrar de novo
+function renovaSessao(){ if (!sb || !auth.user) return; sb.auth.getSession().then(function(r){ if (r && r.data && r.data.session && r.data.session.expires_at && r.data.session.expires_at * 1000 - Date.now() < 10 * 60000) sb.auth.refreshSession(); }); }
+document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "visible") renovaSessao(); });
+window.addEventListener("pageshow", renovaSessao);
+window.addEventListener("online", renovaSessao);
+
+
 // Primeiro login: a pessoa escolhe o nome que a comunidade vai ver (obrigatório) e, se quiser, deixa o WhatsApp.
 // Só a própria pessoa e a administração veem o WhatsApp.
 var ct = { checked: "" };
@@ -3257,7 +3307,10 @@ auth.on(function(){
     return sb.from("contatos").select("whatsapp").eq("user_id", auth.user.id).maybeSingle().then(function(r){
       if (r.error) { ct.checked = ""; return; }
       ct.temContato = !!r.data;
-      if ((!temNome || !r.data) && !ctDlg.open) {
+      // o nome é necessário; o WhatsApp (opcional) só é pedido uma vez por aparelho, para ninguém ser incomodado a cada visita
+      var pedirZap = !r.data && !lsGet("cgf-zap-visto");
+      if ((!temNome || pedirZap) && !ctDlg.open) {
+        lsSet("cgf-zap-visto", "1");
         ct.temNome = temNome;
         $("ct-nome").value = (p.data && p.data.apelido) || googleFirstName();
         $("ct-zap").value = ""; setStatus($("ctStatus"), "");
@@ -3600,6 +3653,7 @@ function pmTentar(tentativa){
   if (navigator.webdriver && !window.__forcaPrimeiroPost) return;  // testes automáticos não são interrompidos
   if ($("contatoDlg").open || $("pfDlg").open) { if (tentativa < 12) setTimeout(function(){ pmTentar(tentativa + 1); }, 2500); return; }
   pmFeito = true;
+  var ult = Number(lsGet("cgf-pm-visto") || 0); if (ult && Date.now() - ult < 7 * 864e5) return;   // o convite aparece no máximo 1 vez por semana
   Promise.all([
     sb.from("posts").select("id", { count: "exact", head: true }).eq("user_id", auth.user.id),
     sb.from("pubs").select("id", { count: "exact", head: true }).eq("user_id", auth.user.id).eq("oficial", false)
@@ -3607,7 +3661,7 @@ function pmTentar(tentativa){
     if ((r[0].count || 0) + (r[1].count || 0) > 0 || r[0].error) return;
     var nome = firstName(auth.name());
     $("pmTexto").value = "Oi, eu sou " + nome + " e estou feliz em estar aqui. ☕"; $("pmTitle").textContent = "Que bom ter você aqui, " + nome + "!";
-    setStatus($("pmStatus"), ""); $("primeiroDlg").showModal();
+    lsSet("cgf-pm-visto", String(Date.now())); setStatus($("pmStatus"), ""); $("primeiroDlg").showModal();
   });
 }
 auth.on(function(){ if (auth.user) setTimeout(function(){ pmTentar(0); }, 3500); else pmFeito = false; });
@@ -4044,6 +4098,16 @@ $("cvForm").addEventListener("submit", function(e){
     var m = err.message || "";
     setStatus(st, m === "foto" ? "Não foi possível enviar a foto." : m.indexOf("convite_invalido") > -1 ? "Este link já foi usado." : m.indexOf("produto_proibido") > -1 ? "Esse tipo de produto não pode ser anunciado na comunidade." : m.indexOf("conteudo_improprio") > -1 ? "Escolha palavras respeitosas para o anúncio." : "Não foi possível publicar agora. Tente de novo.", "err");
   }).then(function(){ cv.busy = false; $("cvSend").disabled = false; });
+});
+
+// "Anunciar na comunidade": pedir o link pelo WhatsApp da equipe, ou colar o link que a equipe enviou
+function anPedirAtualiza(){ var eu = typeof firstName === "function" && auth.user ? firstName(auth.name()) : ""; $("anPedirZap").href = waLink("Oi! Aqui é " + (eu || "um membro") + ". Quero anunciar na comunidade Café, Graça & Fralda. Pode me enviar o link de anúncio?", ""); }
+$("ofAnunciar").addEventListener("click", function(){ setTimeout(function(){ anPedirAtualiza(); $("anQuick").hidden = $("anForm").hidden && !$("anInfo").hidden; $("anColar").value = ""; setStatus($("anColarStatus"), ""); }, 450); });
+$("anColarGo").addEventListener("click", function(){
+  var v = $("anColar").value.trim(), m = /#anuncio\/([0-9a-f-]{36})/i.exec(v) || /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(v);
+  if (!m) return setStatus($("anColarStatus"), "Não reconheci o link. Cole o endereço completo que a equipe enviou.", "err");
+  cv.tok = m[1]; try { sessionStorage.setItem("cgf-anuncio", cv.tok); } catch(e){}
+  anDlg.close(); cvAbrir();
 });
 
 
@@ -5054,9 +5118,11 @@ auth.on(function(){
 var pedidoAviso = false;
 auth.on(function(){
   if (!auth.user || pedidoAviso || !("Notification" in window) || Notification.permission !== "default") return;
+  var ultAv = Number(lsGet("cgf-aviso-visto") || 0); if (ultAv && Date.now() - ultAv < 7 * 864e5) return;   // no máximo 1 vez por semana
   pedidoAviso = true;
   setTimeout(function(){
     if (Notification.permission !== "default" || !auth.user) return;
+    lsSet("cgf-aviso-visto", String(Date.now()));
     var bar = h("div", "aviso-bar"); bar.append(h("span", null, "🔔 Receber avisos da Casa e quando te mencionarem?"));
     var yes = h("button", "btn btn-terra btn-sm", "Ativar"), no = h("button", "link", "Agora não"); yes.type = no.type = "button";
     yes.addEventListener("click", function(){ bar.remove(); try { Notification.requestPermission().then(function(r){ pushBtn(); if (r === "granted") toast("Avisos ligados."); }); } catch(e){} });
