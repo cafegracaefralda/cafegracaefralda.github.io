@@ -1840,3 +1840,6 @@ dialog.ig-sheet::backdrop{background:rgba(20,12,8,.55)}
 }
 #postForm .cbox{background:transparent!important;border:0!important;box-shadow:none!important}
 #postForm .cbox-bar{padding-left:4px}
+#homeFixados:empty{display:none}
+#homeFixados{display:grid;gap:0}
+@media (min-width:761px){#homeFixados{gap:12px;margin-bottom:12px}}

@@ -1875,6 +1875,9 @@ dialog.ig-sheet::backdrop{background:rgba(20,12,8,.55)}
 }
 #postForm .cbox{background:transparent!important;border:0!important;box-shadow:none!important}
 #postForm .cbox-bar{padding-left:4px}
+#homeFixados:empty{display:none}
+#homeFixados{display:grid;gap:0}
+@media (min-width:761px){#homeFixados{gap:12px;margin-bottom:12px}}
 
 </style>
 </head>
@@ -2017,6 +2020,7 @@ dialog.ig-sheet::backdrop{background:rgba(20,12,8,.55)}
         <p class="status" id="casaStatus" role="status"></p>
       </form>
       <div id="homeMesa"></div>
+        <div class="feed-list" id="homeFixados" aria-live="polite"></div>
         <article class="post oficial destaque" id="homeDevo"></article>
         <div class="feed-list" id="homeList" aria-live="polite"></div>
         <button class="btn btn-ghost feed-more" type="button" id="homeMore" hidden>Ver mais</button>
@@ -5172,7 +5176,7 @@ function fetchPubs(st, reset, soOficial){
     if (soOficial) q = vip ? q.or("oficial.eq.true,vip.eq.true") : q.eq("oficial", true);
     return q;
   }
-  consulta(cols + ",fotos,videos,docs,docs_nomes,vip", true).then(function(r){ return r.error ? consulta(cols + ",fotos,videos,docs,docs_nomes") : r; }).then(function(r){ return r.error ? consulta(cols) : r; }).then(function(r){
+  consulta(cols + ",topo_em,fotos,videos,docs,docs_nomes,vip", true).then(function(r){ return r.error ? consulta(cols + ",fotos,videos,docs,docs_nomes,vip", true) : r; }).then(function(r){ return r.error ? consulta(cols + ",fotos,videos,docs,docs_nomes") : r; }).then(function(r){ return r.error ? consulta(cols) : r; }).then(function(r){
     if (!r.data || tok !== st.tok) return;
     var fresh = r.data, ids = fresh.map(function(x){ return x.id; });
     st.more = fresh.length === PUB_PAGE;
@@ -5282,10 +5286,10 @@ function renderPubs(){
   var vis = { items: pub.items.filter(function(p){ return pubFiltro === "all" || p.tipo === pubFiltro || (pubFiltro === "link" && p.tipo === "youtube"); }), loaded: pub.loaded };
   renderList($("pubList"), vis, "", ["Nada por aqui ainda", ""]);
   // Novidades: postagens da Casa e anúncios aprovados, juntos (fixados primeiro, depois do mais novo para o mais antigo)
-  var hb = $("homeList"); hb.innerHTML = "";
-  var mix = home.items.map(function(p){ return { t: p.criado_em, f: p.fixado ? 1 : 0, pub: p }; }).concat((typeof of !== "undefined" ? of.items : []).map(function(o){ return { t: o.criado_em, f: 0, of: o }; }));
+  var hb = $("homeList"), hf = $("homeFixados"); hb.innerHTML = ""; hf.innerHTML = "";
+  var mix = home.items.map(function(p){ return { t: p.fixado ? (p.topo_em || p.criado_em) : p.criado_em, f: p.fixado ? 1 : 0, pub: p }; }).concat((typeof of !== "undefined" ? of.items : []).map(function(o){ return { t: o.criado_em, f: 0, of: o }; }));
   mix.sort(function(a2, b2){ return (b2.f - a2.f) || (a2.t < b2.t ? 1 : a2.t > b2.t ? -1 : 0); });
-  mix.forEach(function(x){ hb.appendChild(x.pub ? renderPub(x.pub, "home-") : ofCard(x.of)); });
+  mix.forEach(function(x){ (x.f ? hf : hb).appendChild(x.pub ? renderPub(x.pub, "home-") : ofCard(x.of)); });   // fixadas ficam acima do devocional da semana
   if (home.focus) { var he = $("home-pub-" + home.focus); if (he) { home.focus = ""; he.classList.add("focus"); he.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(function(){ he.classList.remove("focus"); }, 2500); } }
   if (pub.focus) { var fe = $("pub-" + pub.focus); if (fe) { pub.focus = ""; fe.classList.add("focus"); fe.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(function(){ fe.classList.remove("focus"); }, 2400); } }
 }
@@ -5300,7 +5304,10 @@ function renderPub(p, prefix){
   function mi(label, fn){ var b = h("button", null, label); b.type = "button"; b.addEventListener("click", function(){ menu.hidden = true; fn(); }); menu.appendChild(b); }
   if (mine && !p.oficial && p.texto && podeEditar(p.criado_em)) mi("Editar", function(){ var alvo = el.querySelector(".post-text"); if (alvo) editarInline(alvo, p.texto, 2000, function(v){ return salvarTexto("pubs", p.id, v, function(n){ p.texto = n.texto; p.editado_em = n.editado_em; renderPubs(); }); }); });
   if (mine || auth.admin) mi("Apagar", function(){ if (confirm("Apagar esta publicação?")) deletePub(p); });
-  if (auth.admin) { mi(p.fixado ? "Desafixar" : "Fixar no topo", function(){ sb.from("pubs").update({ fixado: !p.fixado }).eq("id", p.id).then(reloadPubs); }); if (p.aprovado === false) mi("Mostrar de novo", function(){ sb.from("pubs").update({ aprovado: true }).eq("id", p.id).then(reloadPubs); }); }
+  if (auth.admin) {
+    mi(p.fixado ? "Desafixar" : "Fixar no topo", function(){ var row = p.fixado ? { fixado: false } : { fixado: true, topo_em: new Date().toISOString() }; sb.from("pubs").update(row).eq("id", p.id).then(function(r){ if (r.error && row.topo_em) return sb.from("pubs").update({ fixado: true }).eq("id", p.id).then(reloadPubs); reloadPubs(); }); });
+    if (p.fixado) mi("Subir ao topo", function(){ sb.from("pubs").update({ topo_em: new Date().toISOString() }).eq("id", p.id).then(function(r){ if (r.error) return toast("Falta rodar a atualização v25 no banco."); toast("Subiu ao topo."); reloadPubs(); }); });
+     if (p.aprovado === false) mi("Mostrar de novo", function(){ sb.from("pubs").update({ aprovado: true }).eq("id", p.id).then(reloadPubs); }); }
   if (!mine && auth.user) mi("Denunciar", function(){ reportPub(p); });
   if (menu.childNodes.length) { mb.addEventListener("click", function(e){ e.stopPropagation(); var open = menu.hidden; $$(".pmenu").forEach(function(m2){ m2.hidden = true; }); menu.hidden = !open; }); mw.append(mb, menu); top.appendChild(mw); }
   el.appendChild(top);
