@@ -46,14 +46,27 @@ function galeria(srcs, alt, onDouble){
   return wrap;
 }
 
-// Vídeo: sobe qualquer vídeo, sem olhar tamanho nem duração. Só garante que é um vídeo e escolhe o rótulo (mp4, mov ou webm) que o servidor aceita.
-function videoCheck(file){
+// Vídeo: sobe qualquer vídeo, rápido e sem comprimir. O único limite é o do servidor (50 MB por arquivo): se passar, o aviso diz
+// quantos segundos cabem nessa qualidade. Em geral: 1080p ~ 40 s, 4K ~ 8 a 15 s (depende do aparelho).
+var VIDEO_LIMITE_MB = 49;
+function videoCheck(file, maxS){
   return new Promise(function(resolve){
     var tipo = String(file.type || "").toLowerCase(), nome = String(file.name || "");
     var ehVideo = /^video\//.test(tipo) || /\.(mp4|m4v|mov|webm|3gp|3g2|mkv|avi|mpg|mpeg|hevc|ts)$/i.test(nome);
     if (!ehVideo) return resolve({ erro: "Escolha um arquivo de vídeo." });
     var ext = /webm/.test(tipo) || /\.webm$/i.test(nome) ? "webm" : /quicktime/.test(tipo) || /\.mov$/i.test(nome) ? "mov" : "mp4";
-    resolve({ ok: true, ext: ext, tipo: ext === "mov" ? "video/quicktime" : ext === "webm" ? "video/webm" : "video/mp4", segundos: 0 });
+    var ok = { ok: true, ext: ext, tipo: ext === "mov" ? "video/quicktime" : ext === "webm" ? "video/webm" : "video/mp4", segundos: 0 };
+    var mb = file.size / 1048576;
+    if (mb <= VIDEO_LIMITE_MB && !maxS) return resolve(ok);
+    var v = document.createElement("video"), url = URL.createObjectURL(file), fim = false;
+    function sai(d){
+      if (fim) return; fim = true; URL.revokeObjectURL(url);
+      if (mb <= VIDEO_LIMITE_MB) return resolve(maxS && isFinite(d) && d > maxS + 0.5 ? { erro: "O vídeo do story pode ter até " + maxS + " segundos (este tem " + Math.round(d) + "). Corte e tente de novo." } : ok);
+      var cabe = isFinite(d) && d > 0 ? Math.max(1, Math.floor(d * VIDEO_LIMITE_MB / mb)) : 0;
+      resolve({ erro: "Este vídeo tem " + Math.round(mb) + " MB e o limite é 50 MB." + (cabe ? " Nessa qualidade cabem cerca de " + cabe + " segundos: corte e tente de novo." : " Corte o vídeo e tente de novo.") });
+    }
+    v.preload = "metadata"; v.muted = true; v.onloadedmetadata = function(){ sai(v.duration); }; v.onerror = function(){ sai(0); };
+    setTimeout(function(){ sai(0); }, 3000); v.src = url;
   });
 }
 function videoEl(src, cls){

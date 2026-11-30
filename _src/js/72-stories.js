@@ -51,8 +51,9 @@ function renderStories(){
 }
 
 /* ---------- Novo story: escolhe a mídia e abre o editor ---------- */
+var STORY_VIDEO_S = 25;   // vídeo de story: até 25 segundos, para todos
 function storyEscolher(){
-  $("storyEscVideoTx").textContent = "Vídeo"; $("storyEscolha").showModal();
+  $("storyEscVideoTx").textContent = "Vídeo (até " + STORY_VIDEO_S + " segundos)"; $("storyEscolha").showModal();
 }
 storyInput.addEventListener("change", function(){
   var f = storyInput.files && storyInput.files[0]; storyInput.value = ""; if (!f) return;
@@ -60,7 +61,7 @@ storyInput.addEventListener("change", function(){
 });
 storyVideoIn.addEventListener("change", function(){
   var f = storyVideoIn.files && storyVideoIn.files[0]; storyVideoIn.value = ""; if (!f) return;
-  videoCheck(f, auth.vip ? 60 : 15).then(function(r){ if (r.erro) return toast(r.erro); sedAbrir({ blob: f, url: URL.createObjectURL(f), kind: "video", ext: r.ext, tipo: r.tipo }); });
+  videoCheck(f, STORY_VIDEO_S).then(function(r){ if (r.erro) return toast(r.erro); sedAbrir({ blob: f, url: URL.createObjectURL(f), kind: "video", ext: r.ext, tipo: r.tipo }); });
 });
 
 /* ---------- Ver story (tela cheia no celular) ---------- */

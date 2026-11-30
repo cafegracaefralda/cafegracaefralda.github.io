@@ -10,8 +10,8 @@ var PAGE = 15;
 // Convites para publicar (um por visita, sempre com o nome da pessoa)
 var PH_IDX = Math.floor(Math.random() * 4);
 function phCompartilhe(n){
-  if (window.matchMedia("(max-width:760px)").matches) return "Conta pra gente, " + n + "…";
-  return ["Puxe a cadeira, " + n + ". O que vamos compartilhar hoje?", "Tem café na mesa, " + n + ". Conta pra gente…", "Compartilhe algo com a nossa comunidade, " + n + "…", "Uma dica, um desabafo ou uma graça do dia, " + n + "?"][PH_IDX];
+  if (window.matchMedia("(max-width:760px)").matches) return "Puxe uma cadeira, " + n + "…";
+  return ["Puxe uma cadeira, " + n + ". O que tem no seu prato hoje?", "Cabe mais um à mesa, " + n + ". Conte pra gente…", "Traga o que está no coração para a mesa, " + n + "…", "Uma dica, um desabafo ou uma graça do dia, " + n + "?"][PH_IDX];
 }
 function uid(){ return auth.user ? auth.user.id : ""; }
 
