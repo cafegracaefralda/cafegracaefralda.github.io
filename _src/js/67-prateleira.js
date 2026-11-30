@@ -11,10 +11,12 @@ function ytId(url){
   var m = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/))([A-Za-z0-9_-]{11})/.exec(String(url || ""));
   return m ? m[1] : "";
 }
+function pubImgUrl(p){ var f = (p.fotos && p.fotos[0]) || (p.tipo === "foto" ? p.arquivo : ""); return f ? pubFileUrl(f) : ""; }
+function pubUrl(p){ return SITE_URL + "#pub/" + p.id; }
 function pubShareText(p){
   var head = p.titulo || (p.texto || "").split("\n")[0].slice(0, 70) || "Publicação da comunidade";
   var extra = p.youtube ? "\n\n▶ https://youtu.be/" + p.youtube : p.link ? "\n\n" + p.link : p.arquivo ? "\n\n" + pubFileUrl(p.arquivo) : "";
-  return (p.oficial ? "📣 *" : "☕ *") + head + "*" + (p.texto && p.titulo ? "\n\n" + p.texto.slice(0, 300) : p.texto && p.texto.length > 70 ? "\n\n" + p.texto.slice(0, 300) : "") + extra + "\n\nVeja na Prateleira do Café, Graça & Fralda: " + PUB_URL;
+  return (p.oficial ? "📣 *" : "☕ *") + head + "*" + (p.texto && p.titulo ? "\n\n" + p.texto.slice(0, 300) : p.texto && p.texto.length > 70 ? "\n\n" + p.texto.slice(0, 300) : "") + extra + "\n\nVeja a postagem no Café, Graça & Fralda: " + pubUrl(p);
 }
 function needLogin(msg){ toast(msg || "Entre com o Google para participar."); }
 
@@ -264,7 +266,7 @@ function renderPub(p, prefix){
   }
   var acts = h("div", "post-acts");
   var lk = actBtn(liked ? "Curtiu" : "Curtir", "i-heart", function(){ togglePubLike(p); }, liked ? "liked" : ""); lk.setAttribute("aria-pressed", !!liked);
-  acts.append(lk, actBtn("Comentar", "i-chat", function(){ pub.open[p.id] = !pub.open[p.id]; updatePub(p); }), linkBtn("", "https://wa.me/?text=" + encodeURIComponent(pubShareText(p)), "i-share", "WhatsApp"), igBtn(function(){ return { tag: p.oficial ? "Da Casa" : "Prateleira", title: p.titulo || (p.texto || "").split("\n")[0].slice(0, 70) || "Publicação da comunidade", body: p.titulo ? (p.texto || "") : (p.texto || "").slice(70) }; }));
+  acts.append(lk, actBtn("Comentar", "i-chat", function(){ pub.open[p.id] = !pub.open[p.id]; updatePub(p); }), linkBtn("", "https://wa.me/?text=" + encodeURIComponent(pubShareText(p)), "i-share", "WhatsApp"), igBtn(function(){ return { tag: p.oficial ? "Da Casa" : "Prateleira", title: p.titulo || (p.texto || "").split("\n")[0].slice(0, 70) || "Publicação da comunidade", body: p.titulo ? (p.texto || "") : (p.texto || "").slice(70), nome: p.oficial ? "Café, Graça & Fralda" : p.autor, url: pubUrl(p), img: (p.fotos && p.fotos.length ? p.fotos[0] : p.foto) ? pubImgUrl(p) : "" }; }));
   el.appendChild(acts);
   if (pub.open[p.id] || cm.length) el.appendChild(renderPubCmts(p, cm, !!pub.open[p.id]));
   return el;
@@ -327,7 +329,7 @@ function reportPub(p){
 document.addEventListener("click", function(){ $$(".pmenu").forEach(function(m){ m.hidden = true; }); });
 
 viewHooks.prateleira = function(sub){ if (sub !== "devocional") { renderDestaque(); if (!pub.loaded) loadPubs(true); } };
-viewHooks.inicio = function(){ renderDestaque(); if (!home.loaded) loadHome(true); else loadHomeMesa(); };
+viewHooks.inicio = function(){ if (deepLink.tipo === "pub") { home.focus = deepLink.id; deepLink = { tipo: "", id: "" }; if (home.loaded) renderPubs(); } renderDestaque(); if (!home.loaded) loadHome(true); else loadHomeMesa(); };
 auth.on(function(){ pubSync(); if (isShown("prateleira") && currentSub("prateleira") !== "devocional") loadPubs(true); if (isShown("inicio")) loadHome(true); });
 pubSync();
 

@@ -219,6 +219,7 @@ function renderFeed(){
 function actBtn(label, ic, fn, cls){
   var b = h("button", cls || null); b.type = "button"; var lb = h("span", "lb"); lb.textContent = label; b.append(icon(ic), lb); b.setAttribute("aria-label", label); b.addEventListener("click", fn); return b;
 }
+function postUrl(p){ return SITE_URL + "#post/" + p.id; }
 function renderPost(p){
   var mine = p.user_id === uid(), el = h("article", "post"); el.id = "post-" + p.id;
   var top = h("div", "post-top"), who = h("div", "grow");
@@ -260,8 +261,8 @@ function renderPost(p){
   var lk = actBtn(liked ? "Curtiu" : "Curtir", "i-heart", function(){ toggleLike(p); }, liked ? "liked" : ""); lk.setAttribute("aria-pressed", liked); lk.setAttribute("aria-label", liked ? "Descurtir" : "Curtir");
   acts.append(lk, actBtn("Comentar", "i-chat", function(){ feed.open[p.id] = !feed.open[p.id]; updatePost(p); }));
   if (!mine) acts.appendChild(actBtn("Mensagem", "i-send", function(){ openDm(p.user_id, p.nome); }));
-  var sh = actBtn("Compartilhar", "i-share", function(){ var tx = "Olha o que a " + (mine ? "gente" : firstName(p.nome)) + " compartilhou na Café, Graça & Fralda:\n\n" + String(p.texto || "").slice(0, 300) + "\n\nVem para a mesa: https://cafegracaefralda.com.br/"; window.open(waLink(tx, ""), "_blank", "noopener"); });
-  sh.classList.add("sh-b"); sh.setAttribute("aria-label", "Compartilhar no WhatsApp"); sh.title = "Compartilhar no WhatsApp"; acts.append(igBtn({ tag: "Mesa", title: "", body: String(p.texto || "").slice(0, 280) }, "ig-b"), sh);
+  var sh = actBtn("Compartilhar", "i-share", function(){ var tx = "Olha o que a " + (mine ? "gente" : firstName(p.nome)) + " compartilhou na Café, Graça & Fralda:\n\n" + String(p.texto || "").slice(0, 300) + "\n\nVeja a postagem: " + postUrl(p); window.open(waLink(tx, ""), "_blank", "noopener"); });
+  sh.classList.add("sh-b"); sh.setAttribute("aria-label", "Compartilhar no WhatsApp"); sh.title = "Compartilhar no WhatsApp"; acts.append(igBtn(function(){ var f0 = (p.fotos && p.fotos[0]) || p.foto; return { tag: "Mesa", title: "", body: String(p.texto || "").slice(0, 280), nome: p.nome, url: postUrl(p), img: f0 ? feed.urls[f0] : "" }; }, "ig-b"), sh);
   var cmts = (feed.open[p.id] || cm.length) ? renderCmts(p, cm, !!feed.open[p.id]) : null;
   if (comMidia) {   // estilo Instagram: foto, ações, curtidas, legenda com o nome, comentários
     midia.forEach(function(x){ el.appendChild(x); }); el.appendChild(acts); el.appendChild(cnt);
@@ -314,6 +315,8 @@ function swapMidia(oldEl, newEl){
   function so(el){ return Array.prototype.filter.call(el.querySelectorAll(sel), function(x){ var g = x.closest(".gal"); return !g || g === x; }); }
   var om = so(oldEl), nm = so(newEl);
   if (om.length === nm.length) om.forEach(function(o, i){ nm[i].replaceWith(o); });
+  var ot = oldEl.querySelector(".post-top"), nt = newEl.querySelector(".post-top");
+  if (ot && nt) { var os = ot.querySelector("small"), ns = nt.querySelector("small"); if (os && ns) os.textContent = ns.textContent; nt.replaceWith(ot); }
   newEl.style.animation = "none"; oldEl.replaceWith(newEl); return true;
 }
 function updatePost(p){ var old = $("post-" + p.id); if (!old || !swapMidia(old, renderPost(p))) renderFeed(); }
@@ -343,6 +346,7 @@ auth.on(function(){ if (!auth.user) { feed.posts = []; feed.likes = {}; feed.cmt
 function mesaSync(){ $("postAv").textContent = initial(auth.name()); avTag($("postAv"), uid()); if (auth.user) $("postText").placeholder = phCompartilhe(firstName(auth.name())); }
 viewHooks.mesa = function(sub){
   if (!auth.user) return;
+  if (deepLink.tipo === "post") { feed.focus = deepLink.id; deepLink = { tipo: "", id: "" }; if (feed.loaded) renderFeed(); }
   mesaSync();
   if (!feed.loaded) loadFeed(true);
   loadMembers(); if (typeof loadStories === "function") loadStories();

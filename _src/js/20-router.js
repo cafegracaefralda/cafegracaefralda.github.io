@@ -7,8 +7,10 @@ var route = { view: "", sub: "" };
 var viewHooks = {};  // viewHooks[tela] = function(aba): roda quando a tela abre
 var NAV_OF = { palestra: "indicacoes", perfil: "" };  // telas que acendem outro item do menu
 
+var deepLink = { tipo: "", id: "" };   // #post/<id> (Mesa) e #pub/<id> (A Casa): link da postagem
 function parseHash(){
   var p = (location.hash || "").replace(/^#\/?/, "").split("/"), v = p[0], s = p[1] || "";
+  if ((v === "post" || v === "pub") && /^[0-9a-f-]{36}$/i.test(s)) { deepLink = { tipo: v, id: s }; v = v === "post" ? "mesa" : "inicio"; s = ""; }
   if (ALIAS[v]) { var a = ALIAS[v].split(":"); v = a[0]; s = s || a[1] || ""; }
   if (VIEWS.indexOf(v) < 0) v = "inicio";
   return { view: v, sub: s };

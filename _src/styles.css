@@ -1758,3 +1758,13 @@ body,body[data-view]{background:#F6EEE3!important}
 .pd-dest button{border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--muted);padding:8px 16px;border-radius:999px;min-height:36px;cursor:pointer}
 .pd-dest button.on{background:var(--terra);color:#fff}
 #casaForm .pd-dest{margin:12px 12px 0}
+
+/* menu de compartilhar no Instagram */
+dialog.ig-sheet{border:0;padding:0;background:transparent;width:100%;max-width:100%;margin:auto 0 0}
+dialog.ig-sheet::backdrop{background:rgba(20,12,8,.55)}
+.ig-box{background:#FFFDF9;border-radius:24px 24px 0 0;padding:20px 16px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:10px;max-width:520px;margin:0 auto}
+.ig-box h3{font-size:26px;margin:0 0 4px}
+.ig-op{display:grid;gap:2px;text-align:left;border:1px solid rgba(60,40,25,.12);background:#fff;border-radius:16px;padding:14px 16px;font:inherit;cursor:pointer;min-height:56px}
+.ig-op b{font-size:16px;color:var(--ink)}.ig-op small{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.ig-op:first-of-type{border-color:rgba(182,91,58,.45);background:#FBF0E8}
+@media (min-width:761px){dialog.ig-sheet{margin:auto}.ig-box{border-radius:24px}}
