@@ -164,3 +164,12 @@ function storyEnquete(s, d, e){
   });
   carrega();
 }
+
+// O palco do editor e o do story têm tamanhos diferentes: tudo por cima da foto é medido em "u" (1% da largura do palco), para o story sair igual ao que a pessoa montou
+(function(){
+  ["sedStage", "svStage"].forEach(function(id){
+    var st = document.getElementById(id); if (!st) return;
+    function mede(){ var w = st.getBoundingClientRect().width; if (w > 0) st.style.setProperty("--u", (w / 100).toFixed(3) + "px"); }
+    mede(); if (window.ResizeObserver) new ResizeObserver(mede).observe(st); window.addEventListener("resize", mede);
+  });
+})();

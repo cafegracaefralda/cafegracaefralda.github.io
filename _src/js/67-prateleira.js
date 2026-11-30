@@ -140,12 +140,16 @@ function fetchPubs(st, reset, soOficial){
 function loadPubs(reset){ fetchPubs(pub, reset, false); }
 function loadHome(reset){ fetchPubs(home, reset, true); if (reset !== false) loadHomeMesa(); }
 // Posts da administração com PDF (ex.: lançamentos) também aparecem em A Casa, com as fotos e o PDF
+var homeMesaTok = 0;
 function loadHomeMesa(){
   if (!sb || !auth.user) return;
+  var tok = ++homeMesaTok;
   sb.from("posts").select("id,nome,texto,foto,fotos,anexo,anexo_nome,link,criado_em").or("anexo.not.is.null,link.not.is.null").order("criado_em", { ascending: false }).limit(2).then(function(r){ return r.error ? sb.from("posts").select("id,nome,texto,foto,fotos,anexo,anexo_nome,criado_em").not("anexo", "is", null).order("criado_em", { ascending: false }).limit(2) : r; }).then(function(r){
+    if (tok !== homeMesaTok) return;
     var box = $("homeMesa"); box.innerHTML = "";
     if (r.error || !r.data || !r.data.length) return;
     return signPhotos(r.data).then(function(){
+      if (tok !== homeMesaTok) return; box.innerHTML = "";
       r.data.forEach(function(p){
         var el = h("article", "post oficial"), top = h("div", "post-top"), who = h("div", "grow");
         who.append(h("b", null, p.nome || "Mesa"), h("small", null, ago(p.criado_em) + " · da Mesa"));
@@ -255,11 +259,11 @@ function renderPub(p, prefix){
   var likes = pub.likes[p.id] || [], liked = auth.user && likes.indexOf(uid()) > -1, cm = pub.cmts[p.id] || [];
   if (likes.length || cm.length) {
     var cnt = h("div", "post-count"); cnt.append(h("span", null, likes.length ? "♥ " + likes.length + (likes.length === 1 ? " curtida" : " curtidas") : ""));
-    var cb = h("button", null, cm.length ? cm.length + (cm.length === 1 ? " comentário" : " comentários") : ""); cb.type = "button"; cb.addEventListener("click", function(){ pub.open[p.id] = !pub.open[p.id]; renderPubs(); }); cnt.appendChild(cb); el.appendChild(cnt);
+    var cb = h("button", null, cm.length ? cm.length + (cm.length === 1 ? " comentário" : " comentários") : ""); cb.type = "button"; cb.addEventListener("click", function(){ pub.open[p.id] = !pub.open[p.id]; updatePub(p); }); cnt.appendChild(cb); el.appendChild(cnt);
   }
   var acts = h("div", "post-acts");
   var lk = actBtn(liked ? "Curtiu" : "Curtir", "i-heart", function(){ togglePubLike(p); }, liked ? "liked" : ""); lk.setAttribute("aria-pressed", !!liked);
-  acts.append(lk, actBtn("Comentar", "i-chat", function(){ pub.open[p.id] = !pub.open[p.id]; renderPubs(); }), linkBtn("", "https://wa.me/?text=" + encodeURIComponent(pubShareText(p)), "i-share", "WhatsApp"), igBtn(function(){ return { tag: p.oficial ? "Da Casa" : "Prateleira", title: p.titulo || (p.texto || "").split("\n")[0].slice(0, 70) || "Publicação da comunidade", body: p.titulo ? (p.texto || "") : (p.texto || "").slice(70) }; }));
+  acts.append(lk, actBtn("Comentar", "i-chat", function(){ pub.open[p.id] = !pub.open[p.id]; updatePub(p); }), linkBtn("", "https://wa.me/?text=" + encodeURIComponent(pubShareText(p)), "i-share", "WhatsApp"), igBtn(function(){ return { tag: p.oficial ? "Da Casa" : "Prateleira", title: p.titulo || (p.texto || "").split("\n")[0].slice(0, 70) || "Publicação da comunidade", body: p.titulo ? (p.texto || "") : (p.texto || "").slice(70) }; }));
   el.appendChild(acts);
   if (pub.open[p.id] || cm.length) el.appendChild(renderPubCmts(p, cm, !!pub.open[p.id]));
   return el;
@@ -293,11 +297,16 @@ function renderPubCmts(p, cm, open){
   }
   return box;
 }
+function updatePub(p){
+  var done = false;
+  ["", "home-"].forEach(function(pre){ var old = $(pre + "pub-" + p.id); if (old) { done = swapMidia(old, renderPub(p, pre)) || done; } });
+  if (!done) renderPubs();
+}
 function togglePubLike(p){
   if (!auth.user) return needLogin("Entre com o Google para curtir.");
   var l = pub.likes[p.id] = pub.likes[p.id] || [], i = l.indexOf(uid());
-  if (i > -1) { l.splice(i, 1); renderPubs(); sb.from("pub_curtidas").delete().eq("pub_id", p.id).eq("user_id", uid()).then(function(r){ if (r.error) { l.push(uid()); renderPubs(); } }); }
-  else { l.push(uid()); renderPubs(); sb.from("pub_curtidas").insert({ pub_id: p.id }).then(function(r){ if (r.error) { var j = l.indexOf(uid()); if (j > -1) l.splice(j, 1); renderPubs(); } }); }
+  if (i > -1) { l.splice(i, 1); updatePub(p); sb.from("pub_curtidas").delete().eq("pub_id", p.id).eq("user_id", uid()).then(function(r){ if (r.error) { l.push(uid()); updatePub(p); } }); }
+  else { l.push(uid()); updatePub(p); sb.from("pub_curtidas").insert({ pub_id: p.id }).then(function(r){ if (r.error) { var j = l.indexOf(uid()); if (j > -1) l.splice(j, 1); updatePub(p); } }); }
 }
 function deletePub(p){
   var arqs = [p.arquivo].concat(p.fotos || [], p.videos || [], p.docs || []).filter(function(f, k, arr){ return f && arr.indexOf(f) === k; });

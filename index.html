@@ -1689,6 +1689,86 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .pd-box{max-height:100dvh}.sed-box{max-width:none}
 }
 
+/* ========== Acabamento final: fundo liso, ritmo e detalhes ========== */
+html{background:#F6EEE3}
+body,body[data-view]{background:#F6EEE3!important}
+.hdr,header.top,.topbar,#topbar{background:rgba(250,245,238,.92);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid rgba(60,40,25,.08);box-shadow:none}
+.view-head{background:none!important;border:0!important;box-shadow:none!important}
+/* stories: faixa limpa, sem caixa pesada */
+.stories{background:none!important;border:0!important;border-radius:0!important;padding:10px 12px 8px!important;gap:14px}
+.stories .person.me .ring{background:none;border:2px dashed #CDB9A4;padding:3px}
+.stories .person.me .ring>span:first-child{border:0}
+.stories .person small{font-size:11.5px;color:var(--muted)}
+/* posts: cartão limpo, linhas finas em vez de blocos de cor */
+.post{border:1px solid rgba(60,40,25,.09)!important;border-radius:16px!important;background:#fff!important}
+.post .avatar{box-shadow:none!important}
+.post .post-text{font-size:16px;line-height:1.5}
+.post-acts{display:flex!important;align-items:center;gap:0!important;padding:2px 6px!important;border-top:0!important}
+.post-acts button,.post-acts a{padding:9px 10px!important;font-size:13.5px!important;font-weight:500!important;border-radius:10px!important;color:#5d5249}
+.post-acts .sp{display:block!important;flex:1}
+.post-acts>button:nth-last-child(-n+2){margin-left:0}
+.post-acts>.sh-b{margin-left:auto}
+.post-quando{padding-bottom:12px}
+@media (max-width:760px){
+  .mesa-main .post,.mesa-main .card.compose,#v-inicio .post{border-radius:0!important;border-left:0!important;border-right:0!important}
+  #feedList,.feed-list{gap:0!important}
+  #feedList .post+.post,.feed-list .post+.post{border-top:0!important}
+  .mesa-main .card.compose{margin:0}
+  .post-acts{padding:0 4px!important}
+  .post-acts button,.post-acts a{padding:10px 9px!important;font-size:13px!important;gap:5px!important}
+}
+/* perfil */
+.pf-acts .btn,#v-perfil .btn{white-space:nowrap}
+#v-perfil .pf-head{border-radius:18px}
+#v-perfil .pf-vazio,.vazio,.empty{border:0!important;background:none!important;padding:28px 16px!important}
+/* filtros da Vizinhança: mesma altura e menos peso */
+#v-indicacoes select,#v-indicacoes input[type=search],#v-indicacoes input[type=text]{height:46px;font-size:16px;border-radius:14px;border:1px solid rgba(60,40,25,.12);background:#fff}
+#v-indicacoes .viz-filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* WhatsApp flutuante só no celular? no computador o botão do topo já basta */
+@media (min-width:1000px){.wa-float{display:none!important}}
+/* mensagens vazias */
+.chat-empty,.rooms-empty{color:var(--muted);text-align:center;padding:36px 20px;font-size:15px}
+
+.post{min-width:0;max-width:100%}
+.post-acts{min-width:0;max-width:100%}
+.post-acts .lb{white-space:nowrap}
+@media (max-width:520px){
+  .post-acts>button:nth-child(n+3) .lb,.post-acts>a:nth-child(n+3) .lb{display:none}
+  .post-acts>button:nth-child(n+3){padding:10px 12px!important}
+}
+
+.post-acts .ig-b .lb,.post-acts button[aria-label*="Instagram"] .lb{display:none}
+.mesa-main,.stories-wrap,#storiesRow{background:transparent!important}
+#v-mesa,#v-inicio,.view{background:transparent!important}
+/* itens do story proporcionais ao palco (mesmo tamanho no editor e na visualização) */
+.sed-stage,.sv-stage{--u:3.9px}
+.sel-texto{font-size:calc(var(--u)*7.4)!important;padding:calc(var(--u)*1.4) calc(var(--u)*3);border-radius:calc(var(--u)*2.4)}
+.sel-fig{font-size:calc(var(--u)*16)}.sel-fig-1{font-size:calc(var(--u)*11)}.sel-fig-3{font-size:calc(var(--u)*24)}
+.sel-mencao-chip{font-size:calc(var(--u)*4.4);padding:calc(var(--u)*1.5) calc(var(--u)*3.6)}
+.sel-enquete{width:80%;border-radius:calc(var(--u)*4);padding:calc(var(--u)*2.6) calc(var(--u)*3);gap:calc(var(--u)*2);box-shadow:0 6px 22px rgba(0,0,0,.25)}
+.sel-q{font-size:calc(var(--u)*3.9);font-weight:700}
+.sel-opts{gap:calc(var(--u)*2)}
+.sel-opt{font-size:calc(var(--u)*3.6);min-height:calc(var(--u)*10);border-radius:calc(var(--u)*2.6)}
+.sv-stage{background:#111}
+/* o fundo do story fica o mesmo quando a mídia é vertical ou horizontal */
+.story-dlg#storyView{background:rgba(8,6,5,.96)}
+.sed-stage{flex:none!important;height:auto!important;aspect-ratio:9/16;width:min(100%,calc((100dvh - 132px)*.5625))!important}
+.sed-box{align-items:stretch}
+.sed-stage{align-self:center}
+/* perfil: mesma largura da Mesa, sem faixa colorida no topo */
+#v-perfil .wrap{max-width:680px}
+.perfil-head{border-top:1px solid rgba(60,40,25,.09)!important;border-radius:18px!important;background:#fff!important}
+.perfil-head:before,.perfil-head:after{display:none!important}
+.perfil-head .btn{white-space:nowrap;font-size:14.5px;padding-left:12px;padding-right:12px}
+.gal,.post-img,.post-video{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.post{contain:layout style}
+.pd-row.pd-link input{padding:0!important;margin:0;box-shadow:none!important}
+.pd-row.pd-link input:focus{box-shadow:none!important}
+#casaForm,#casaForm.card{border-top:1px solid rgba(60,40,25,.09)!important;border-radius:16px!important;background:#fff!important}
+#casaForm:before,#casaForm:after{display:none!important}
+#casaForm textarea,#casaForm input[type=text]{box-shadow:none!important;outline:0}
+#casaForm textarea:focus{box-shadow:none!important}
+
 </style>
 </head>
 <body>
@@ -4192,7 +4272,7 @@ function renderFeed(){
   if (feed.focus) { var fe = $("post-" + feed.focus); if (fe) { feed.focus = ""; fe.classList.add("focus"); fe.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(function(){ fe.classList.remove("focus"); }, 2400); } }
 }
 function actBtn(label, ic, fn, cls){
-  var b = h("button", cls || null); b.type = "button"; b.append(icon(ic), document.createTextNode(label)); b.addEventListener("click", fn); return b;
+  var b = h("button", cls || null); b.type = "button"; var lb = h("span", "lb"); lb.textContent = label; b.append(icon(ic), lb); b.setAttribute("aria-label", label); b.addEventListener("click", fn); return b;
 }
 function renderPost(p){
   var mine = p.user_id === uid(), el = h("article", "post"); el.id = "post-" + p.id;
@@ -4224,16 +4304,16 @@ function renderPost(p){
   var comMidia = midia.length > 0;
   var cnt = h("div", "post-count");
   if (comMidia) cnt.append(h("b", null, likes.length ? likes.length + (likes.length === 1 ? " curtida" : " curtidas") : "Seja a primeira pessoa a curtir"));
-  if (comMidia && cm.length) { var cb2 = h("button", null, cm.length + (cm.length === 1 ? " comentário" : " comentários")); cb2.type = "button"; cb2.addEventListener("click", function(){ feed.open[p.id] = !feed.open[p.id]; renderFeed(); }); cnt.appendChild(cb2); }
+  if (comMidia && cm.length) { var cb2 = h("button", null, cm.length + (cm.length === 1 ? " comentário" : " comentários")); cb2.type = "button"; cb2.addEventListener("click", function(){ feed.open[p.id] = !feed.open[p.id]; updatePost(p); }); cnt.appendChild(cb2); }
 
   else {
     cnt.append(h("span", null, likes.length ? "♥ " + likes.length + (likes.length === 1 ? " curtida" : " curtidas") : ""));
-    var cb = h("button", null, cm.length ? cm.length + (cm.length === 1 ? " comentário" : " comentários") : ""); cb.type = "button"; cb.addEventListener("click", function(){ feed.open[p.id] = !feed.open[p.id]; renderFeed(); });
+    var cb = h("button", null, cm.length ? cm.length + (cm.length === 1 ? " comentário" : " comentários") : ""); cb.type = "button"; cb.addEventListener("click", function(){ feed.open[p.id] = !feed.open[p.id]; updatePost(p); });
     cnt.appendChild(cb);
   }
   var acts = h("div", "post-acts");
   var lk = actBtn(liked ? "Curtiu" : "Curtir", "i-heart", function(){ toggleLike(p); }, liked ? "liked" : ""); lk.setAttribute("aria-pressed", liked); lk.setAttribute("aria-label", liked ? "Descurtir" : "Curtir");
-  acts.append(lk, actBtn("Comentar", "i-chat", function(){ feed.open[p.id] = !feed.open[p.id]; renderFeed(); }));
+  acts.append(lk, actBtn("Comentar", "i-chat", function(){ feed.open[p.id] = !feed.open[p.id]; updatePost(p); }));
   if (!mine) acts.appendChild(actBtn("Mensagem", "i-send", function(){ openDm(p.user_id, p.nome); }));
   var sh = actBtn("Compartilhar", "i-share", function(){ var tx = "Olha o que a " + (mine ? "gente" : firstName(p.nome)) + " compartilhou na Café, Graça & Fralda:\n\n" + String(p.texto || "").slice(0, 300) + "\n\nVem para a mesa: https://cafegracaefralda.com.br/"; window.open(waLink(tx, ""), "_blank", "noopener"); });
   sh.classList.add("sh-b"); sh.setAttribute("aria-label", "Compartilhar no WhatsApp"); sh.title = "Compartilhar no WhatsApp"; acts.append(igBtn({ tag: "Mesa", title: "", body: String(p.texto || "").slice(0, 280) }, "ig-b"), sh);
@@ -4282,11 +4362,21 @@ function renderCmts(p, cm, open){
   return box;
 }
 document.addEventListener("click", function(){ $$(".pmenu").forEach(function(m){ m.hidden = true; }); });
+// Troca só o post que mudou (curtir/comentar), levando junto as fotos e vídeos já carregados: a tela não pisca nem treme
+function swapMidia(oldEl, newEl){
+  if (!oldEl || !oldEl.parentNode) return false;
+  var sel = ".gal,.post-video,.post-img";
+  function so(el){ return Array.prototype.filter.call(el.querySelectorAll(sel), function(x){ var g = x.closest(".gal"); return !g || g === x; }); }
+  var om = so(oldEl), nm = so(newEl);
+  if (om.length === nm.length) om.forEach(function(o, i){ nm[i].replaceWith(o); });
+  newEl.style.animation = "none"; oldEl.replaceWith(newEl); return true;
+}
+function updatePost(p){ var old = $("post-" + p.id); if (!old || !swapMidia(old, renderPost(p))) renderFeed(); }
 function toggleLike(p){
   if (!sb || !auth.user) return;
   var l = feed.likes[p.id] = feed.likes[p.id] || [], i = l.indexOf(uid());
-  if (i > -1) { l.splice(i, 1); renderFeed(); sb.from("post_curtidas").delete().eq("post_id", p.id).eq("user_id", uid()).then(function(r){ if (r.error) { l.push(uid()); renderFeed(); } }); }
-  else { l.push(uid()); renderFeed(); sb.from("post_curtidas").insert({ post_id: p.id }).then(function(r){ if (r.error) { var j = l.indexOf(uid()); if (j > -1) l.splice(j, 1); renderFeed(); } }); }
+  if (i > -1) { l.splice(i, 1); updatePost(p); sb.from("post_curtidas").delete().eq("post_id", p.id).eq("user_id", uid()).then(function(r){ if (r.error) { l.push(uid()); updatePost(p); } }); }
+  else { l.push(uid()); updatePost(p); sb.from("post_curtidas").insert({ post_id: p.id }).then(function(r){ if (r.error) { var j = l.indexOf(uid()); if (j > -1) l.splice(j, 1); updatePost(p); } }); }
 }
 function deletePost(p){
   var arqs = [p.foto].concat(p.fotos || [], [p.anexo, p.video]).filter(function(f, k, arr){ return f && arr.indexOf(f) === k; });
@@ -4381,7 +4471,7 @@ function totalUnread(){ var t = 0; Object.keys(dm.unread).forEach(function(k){ t
 
 function renderDmList(){
   var box = $("dmList"); box.innerHTML = "";
-  if (!dm.convs.length) { box.appendChild(h("p", "hint", "Nenhuma conversa ainda.")); box.firstChild.style.padding = "12px"; return; }
+  if (!dm.convs.length) { var em = h("div", "chat-empty"); em.append(h("strong", null, "Sua caixa está vazia"), h("p", null, "Procure alguém pelo nome ali em cima, ou toque em \"Mensagem\" num post da Mesa para puxar conversa.")); em.firstChild.style.cssText = "display:block;font-family:var(--serif);font-size:22px;color:var(--ink);margin-bottom:6px"; box.appendChild(em); return; }
   dm.convs.forEach(function(c){
     var o = otherOf(c), b = h("button", "room"); b.type = "button"; b.setAttribute("aria-pressed", dm.current === c.id);
     var n = dm.unread[c.id] || 0;
@@ -4973,12 +5063,16 @@ function fetchPubs(st, reset, soOficial){
 function loadPubs(reset){ fetchPubs(pub, reset, false); }
 function loadHome(reset){ fetchPubs(home, reset, true); if (reset !== false) loadHomeMesa(); }
 // Posts da administração com PDF (ex.: lançamentos) também aparecem em A Casa, com as fotos e o PDF
+var homeMesaTok = 0;
 function loadHomeMesa(){
   if (!sb || !auth.user) return;
+  var tok = ++homeMesaTok;
   sb.from("posts").select("id,nome,texto,foto,fotos,anexo,anexo_nome,link,criado_em").or("anexo.not.is.null,link.not.is.null").order("criado_em", { ascending: false }).limit(2).then(function(r){ return r.error ? sb.from("posts").select("id,nome,texto,foto,fotos,anexo,anexo_nome,criado_em").not("anexo", "is", null).order("criado_em", { ascending: false }).limit(2) : r; }).then(function(r){
+    if (tok !== homeMesaTok) return;
     var box = $("homeMesa"); box.innerHTML = "";
     if (r.error || !r.data || !r.data.length) return;
     return signPhotos(r.data).then(function(){
+      if (tok !== homeMesaTok) return; box.innerHTML = "";
       r.data.forEach(function(p){
         var el = h("article", "post oficial"), top = h("div", "post-top"), who = h("div", "grow");
         who.append(h("b", null, p.nome || "Mesa"), h("small", null, ago(p.criado_em) + " · da Mesa"));
@@ -5088,11 +5182,11 @@ function renderPub(p, prefix){
   var likes = pub.likes[p.id] || [], liked = auth.user && likes.indexOf(uid()) > -1, cm = pub.cmts[p.id] || [];
   if (likes.length || cm.length) {
     var cnt = h("div", "post-count"); cnt.append(h("span", null, likes.length ? "♥ " + likes.length + (likes.length === 1 ? " curtida" : " curtidas") : ""));
-    var cb = h("button", null, cm.length ? cm.length + (cm.length === 1 ? " comentário" : " comentários") : ""); cb.type = "button"; cb.addEventListener("click", function(){ pub.open[p.id] = !pub.open[p.id]; renderPubs(); }); cnt.appendChild(cb); el.appendChild(cnt);
+    var cb = h("button", null, cm.length ? cm.length + (cm.length === 1 ? " comentário" : " comentários") : ""); cb.type = "button"; cb.addEventListener("click", function(){ pub.open[p.id] = !pub.open[p.id]; updatePub(p); }); cnt.appendChild(cb); el.appendChild(cnt);
   }
   var acts = h("div", "post-acts");
   var lk = actBtn(liked ? "Curtiu" : "Curtir", "i-heart", function(){ togglePubLike(p); }, liked ? "liked" : ""); lk.setAttribute("aria-pressed", !!liked);
-  acts.append(lk, actBtn("Comentar", "i-chat", function(){ pub.open[p.id] = !pub.open[p.id]; renderPubs(); }), linkBtn("", "https://wa.me/?text=" + encodeURIComponent(pubShareText(p)), "i-share", "WhatsApp"), igBtn(function(){ return { tag: p.oficial ? "Da Casa" : "Prateleira", title: p.titulo || (p.texto || "").split("\n")[0].slice(0, 70) || "Publicação da comunidade", body: p.titulo ? (p.texto || "") : (p.texto || "").slice(70) }; }));
+  acts.append(lk, actBtn("Comentar", "i-chat", function(){ pub.open[p.id] = !pub.open[p.id]; updatePub(p); }), linkBtn("", "https://wa.me/?text=" + encodeURIComponent(pubShareText(p)), "i-share", "WhatsApp"), igBtn(function(){ return { tag: p.oficial ? "Da Casa" : "Prateleira", title: p.titulo || (p.texto || "").split("\n")[0].slice(0, 70) || "Publicação da comunidade", body: p.titulo ? (p.texto || "") : (p.texto || "").slice(70) }; }));
   el.appendChild(acts);
   if (pub.open[p.id] || cm.length) el.appendChild(renderPubCmts(p, cm, !!pub.open[p.id]));
   return el;
@@ -5126,11 +5220,16 @@ function renderPubCmts(p, cm, open){
   }
   return box;
 }
+function updatePub(p){
+  var done = false;
+  ["", "home-"].forEach(function(pre){ var old = $(pre + "pub-" + p.id); if (old) { done = swapMidia(old, renderPub(p, pre)) || done; } });
+  if (!done) renderPubs();
+}
 function togglePubLike(p){
   if (!auth.user) return needLogin("Entre com o Google para curtir.");
   var l = pub.likes[p.id] = pub.likes[p.id] || [], i = l.indexOf(uid());
-  if (i > -1) { l.splice(i, 1); renderPubs(); sb.from("pub_curtidas").delete().eq("pub_id", p.id).eq("user_id", uid()).then(function(r){ if (r.error) { l.push(uid()); renderPubs(); } }); }
-  else { l.push(uid()); renderPubs(); sb.from("pub_curtidas").insert({ pub_id: p.id }).then(function(r){ if (r.error) { var j = l.indexOf(uid()); if (j > -1) l.splice(j, 1); renderPubs(); } }); }
+  if (i > -1) { l.splice(i, 1); updatePub(p); sb.from("pub_curtidas").delete().eq("pub_id", p.id).eq("user_id", uid()).then(function(r){ if (r.error) { l.push(uid()); updatePub(p); } }); }
+  else { l.push(uid()); updatePub(p); sb.from("pub_curtidas").insert({ pub_id: p.id }).then(function(r){ if (r.error) { var j = l.indexOf(uid()); if (j > -1) l.splice(j, 1); updatePub(p); } }); }
 }
 function deletePub(p){
   var arqs = [p.arquivo].concat(p.fotos || [], p.videos || [], p.docs || []).filter(function(f, k, arr){ return f && arr.indexOf(f) === k; });
@@ -5828,7 +5927,7 @@ function igCompartilhar(o){
   copyText(texto + " " + SITE_URL, "Texto e link copiados. Cole no Instagram.");
 }
 function igBtn(o, cls){
-  var b = h("button", cls || null); b.type = "button"; b.append(icon("i-ig"), document.createTextNode("Instagram"));
+  var b = h("button", cls || null); b.type = "button"; var lb = h("span", "lb"); lb.textContent = "Instagram"; b.append(icon("i-ig"), lb); b.title = "Compartilhar no Instagram";
   b.setAttribute("aria-label", "Compartilhar o link no Instagram"); b.addEventListener("click", function(){ igCompartilhar(typeof o === "function" ? o() : o); }); return b;
 }
 
@@ -6069,6 +6168,15 @@ function storyEnquete(s, d, e){
   });
   carrega();
 }
+
+// O palco do editor e o do story têm tamanhos diferentes: tudo por cima da foto é medido em "u" (1% da largura do palco), para o story sair igual ao que a pessoa montou
+(function(){
+  ["sedStage", "svStage"].forEach(function(id){
+    var st = document.getElementById(id); if (!st) return;
+    function mede(){ var w = st.getBoundingClientRect().width; if (w > 0) st.style.setProperty("--u", (w / 100).toFixed(3) + "px"); }
+    mede(); if (window.ResizeObserver) new ResizeObserver(mede).observe(st); window.addEventListener("resize", mede);
+  });
+})();
 
 
 // Instalar o app (PWA): um toque instala (Android/Chrome); no iPhone abre o passo a passo. A barra fica no topo e na tela de entrada.

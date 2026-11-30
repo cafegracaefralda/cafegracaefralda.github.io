@@ -9,6 +9,6 @@ function igCompartilhar(o){
   copyText(texto + " " + SITE_URL, "Texto e link copiados. Cole no Instagram.");
 }
 function igBtn(o, cls){
-  var b = h("button", cls || null); b.type = "button"; b.append(icon("i-ig"), document.createTextNode("Instagram"));
+  var b = h("button", cls || null); b.type = "button"; var lb = h("span", "lb"); lb.textContent = "Instagram"; b.append(icon("i-ig"), lb); b.title = "Compartilhar no Instagram";
   b.setAttribute("aria-label", "Compartilhar o link no Instagram"); b.addEventListener("click", function(){ igCompartilhar(typeof o === "function" ? o() : o); }); return b;
 }

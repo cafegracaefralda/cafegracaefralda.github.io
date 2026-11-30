@@ -9,7 +9,7 @@ function totalUnread(){ var t = 0; Object.keys(dm.unread).forEach(function(k){ t
 
 function renderDmList(){
   var box = $("dmList"); box.innerHTML = "";
-  if (!dm.convs.length) { box.appendChild(h("p", "hint", "Nenhuma conversa ainda.")); box.firstChild.style.padding = "12px"; return; }
+  if (!dm.convs.length) { var em = h("div", "chat-empty"); em.append(h("strong", null, "Sua caixa está vazia"), h("p", null, "Procure alguém pelo nome ali em cima, ou toque em \"Mensagem\" num post da Mesa para puxar conversa.")); em.firstChild.style.cssText = "display:block;font-family:var(--serif);font-size:22px;color:var(--ink);margin-bottom:6px"; box.appendChild(em); return; }
   dm.convs.forEach(function(c){
     var o = otherOf(c), b = h("button", "room"); b.type = "button"; b.setAttribute("aria-pressed", dm.current === c.id);
     var n = dm.unread[c.id] || 0;
