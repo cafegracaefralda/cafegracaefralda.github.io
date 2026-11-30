@@ -9,6 +9,12 @@ function storyElDom(e, ctx){
   var el = h("div", "sel sel-" + e.t); el.style.left = e.x + "%"; el.style.top = e.y + "%";
   if (e.t === "texto") { el.classList.add(SED_CORES[e.c || 0]); el.textContent = e.v; }
   else if (e.t === "fig") { el.textContent = e.v; el.classList.add("sel-fig-" + (e.s || 1)); }
+  else if (e.t === "link") {
+    var dom = String(e.u || "").replace(/^https?:\/\/(www\.)?/i, "").split("/")[0];
+    var lk = h(ctx && ctx.ver ? "a" : "span", "sel-link-chip"); lk.append(icon("i-link"), document.createTextNode(" " + (e.l || dom)));
+    if (ctx && ctx.ver && /^https?:\/\//i.test(e.u || "")) { lk.href = e.u; lk.target = "_blank"; lk.rel = "noopener noreferrer nofollow ugc"; lk.addEventListener("click", function(ev){ ev.stopPropagation(); }); }
+    el.appendChild(lk);
+  }
   else if (e.t === "mencao") {
     var a = h(ctx && ctx.ver ? "button" : "span", "sel-mencao-chip", "@" + e.nome); if (ctx && ctx.ver) { a.type = "button"; a.addEventListener("click", function(ev){ ev.stopPropagation(); if (ctx.abrirPerfil) ctx.abrirPerfil(e.id); }); }
     el.appendChild(a);
@@ -50,16 +56,21 @@ function sedRender(){
 }
 function sedDragStart(ev, d, i){
   ev.preventDefault(); var st = $("sedStage").getBoundingClientRect(); d.setPointerCapture && d.setPointerCapture(ev.pointerId);
-  sed.drag = { d: d, i: i, st: st, moved: false, x0: ev.clientX, y0: ev.clientY };
+  var r0 = d.getBoundingClientRect(), offX = ev.clientX - (r0.left + r0.width / 2), offY = ev.clientY - (r0.top + r0.height / 2);   // segura onde tocou: o item não pula para baixo do dedo
+  var mw = r0.width / st.width * 50, mh = r0.height / st.height * 50;                                                              // metade do item em %: ele não sai da tela
+  sed.drag = { d: d, i: i, st: st, moved: false, x0: ev.clientX, y0: ev.clientY, lixo: false };
   d.classList.add("drag");
   d.onpointermove = function(e2){
-    var dr = sed.drag; if (!dr) return; if (Math.abs(e2.clientX - dr.x0) + Math.abs(e2.clientY - dr.y0) > 4) dr.moved = true;
-    var x = Math.min(95, Math.max(5, (e2.clientX - dr.st.left) / dr.st.width * 100)), y = Math.min(96, Math.max(4, (e2.clientY - dr.st.top) / dr.st.height * 100));
+    var dr = sed.drag; if (!dr) return; if (Math.abs(e2.clientX - dr.x0) + Math.abs(e2.clientY - dr.y0) > 6) dr.moved = true; if (!dr.moved) return;
+    var x = Math.min(100 - Math.min(mw, 48), Math.max(Math.min(mw, 48), (e2.clientX - offX - dr.st.left) / dr.st.width * 100));
+    var y = Math.min(100 - Math.min(mh, 48), Math.max(Math.min(mh, 48), (e2.clientY - offY - dr.st.top) / dr.st.height * 100));
     dr.d.style.left = x + "%"; dr.d.style.top = y + "%"; sed.els[dr.i].x = Math.round(x * 10) / 10; sed.els[dr.i].y = Math.round(y * 10) / 10;
-    var lixo = y > 88; $("sedTrash").hidden = false; $("sedTrash").classList.toggle("on", lixo);
+    var tr = $("sedTrash"); tr.hidden = false; var q = tr.getBoundingClientRect();
+    dr.lixo = e2.clientX > q.left - 24 && e2.clientX < q.right + 24 && e2.clientY > q.top - 24 && e2.clientY < q.bottom + 24;   // só apaga se soltar em cima da lixeira
+    tr.classList.toggle("on", dr.lixo);
   };
   d.onpointerup = d.onpointercancel = function(){
-    var dr = sed.drag; if (!dr) return; var apagar = sed.els[dr.i].y > 88 && dr.moved; $("sedTrash").hidden = true; $("sedTrash").classList.remove("on");
+    var dr = sed.drag; if (!dr) return; var apagar = dr.lixo && dr.moved; $("sedTrash").hidden = true; $("sedTrash").classList.remove("on");
     if (apagar) { sed.els.splice(dr.i, 1); } dr.d.classList.remove("drag"); d.onpointermove = d.onpointerup = d.onpointercancel = null;
     var moved = dr.moved; setTimeout(function(){ sed.drag = null; }, 0); if (apagar || moved) sedRender();
   };
@@ -94,6 +105,16 @@ function sedPanel(tipo){
     var ok2 = h("button", "btn btn-terra btn-sm", "Adicionar enquete"); ok2.type = "button";
     ok2.addEventListener("click", function(){ var qq = q.value.trim(), a = o1.value.trim(), c = o2.value.trim(); if (!qq || !a || !c) return toast("Preencha a pergunta e as duas opções."); sedAdd({ t: "enquete", q: qq, o: [a, c] }); });
     p.append(q, o1, o2, ok2, fecha); q.focus();
+  } else if (tipo === "link") {
+    var u = h("input"); u.type = "url"; u.inputMode = "url"; u.maxLength = 300; u.placeholder = "Cole o link (https://…)"; u.setAttribute("aria-label", "Link");
+    var l = h("input"); l.maxLength = 24; l.placeholder = "Nome do botão (opcional)"; l.setAttribute("aria-label", "Nome do botão");
+    var ok3 = h("button", "btn btn-terra btn-sm", "Adicionar link"); ok3.type = "button";
+    ok3.addEventListener("click", function(){
+      var v = u.value.trim(); if (v && !/^https?:\/\//i.test(v)) v = "https://" + v;
+      if (!/^https?:\/\/[^\s]+\.[^\s]+$/i.test(v)) return toast("Cole um link válido, como https://site.com");
+      sedAdd({ t: "link", u: v.slice(0, 300), l: l.value.trim().slice(0, 24) });
+    });
+    p.append(u, l, ok3, fecha); u.focus();
   } else if (tipo === "fig") {
     var g = h("div", "sed-figs");
     STICKERS.forEach(function(em){ var bt = h("button", null, em); bt.type = "button"; bt.addEventListener("click", function(){ sedAdd({ t: "fig", v: em, s: 2 }); }); g.appendChild(bt); });
@@ -108,6 +129,7 @@ function sedLimpa(){
     var o = { t: e.t, x: Math.round(e.x * 10) / 10, y: Math.round(e.y * 10) / 10 };
     if (e.t === "texto") { o.v = String(e.v).slice(0, 80); o.c = e.c || 0; }
     else if (e.t === "fig") { o.v = e.v; o.s = e.s || 2; }
+    else if (e.t === "link") { o.u = String(e.u).slice(0, 300); o.l = String(e.l || "").slice(0, 24); }
     else if (e.t === "mencao") { o.id = e.id; o.nome = String(e.nome).slice(0, 30); }
     else if (e.t === "enquete") { o.q = String(e.q).slice(0, 60); o.o = [String(e.o[0]).slice(0, 24), String(e.o[1]).slice(0, 24)]; }
     return o;

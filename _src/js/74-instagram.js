@@ -13,7 +13,7 @@ function igCompartilhar(o){
   copyText(texto + " " + url, "Texto e link copiados. Cole no Instagram.");
 }
 // Imagem 1080x1920 para os Stories: cartão com o texto (e a foto, quando dá para usar)
-function igCartao(o, comFoto){
+function igCartao(o, comFoto, mime){
   return new Promise(function(done){
     var W = 1080, H = 1920, c = document.createElement("canvas"); c.width = W; c.height = H; var g = c.getContext("2d");
     function rr(x, y, w, hh, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + hh, r); g.arcTo(x + w, y + hh, x, y + hh, r); g.arcTo(x, y + hh, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
@@ -33,9 +33,9 @@ function igCartao(o, comFoto){
       if (o.nome) { g.fillStyle = "#B65B3A"; g.font = "700 42px 'Plus Jakarta Sans', system-ui, sans-serif"; g.fillText("— " + String(o.nome).split(" ")[0], cx + 60, cy + ch - 60); }
       g.textAlign = "center"; g.fillStyle = "#2B1F18"; rr(W / 2 - 300, 1560, 600, 110, 55); g.fill(); g.fillStyle = "#fff"; g.font = "700 40px 'Plus Jakarta Sans', system-ui, sans-serif"; g.fillText("Toque no link e entre na mesa", W / 2, 1627);
       g.fillStyle = "#7A6656"; g.font = "500 34px 'Plus Jakarta Sans', system-ui, sans-serif"; g.fillText("cafegracaefralda.com.br", W / 2, 1730);
-      c.toBlob(function(b){ done(b); }, "image/png");
+      c.toBlob(function(b){ done(b); }, mime || "image/png", .92);
     }
-    if (comFoto && o.img) { var im = new Image(); im.crossOrigin = "anonymous"; im.onload = function(){ try { pinta(im); } catch(e){ igCartao(o, false).then(done); } }; im.onerror = function(){ igCartao(o, false).then(done); }; im.src = o.img; }
+    if (comFoto && o.img) { var im = new Image(); im.crossOrigin = "anonymous"; im.onload = function(){ try { pinta(im); } catch(e){ igCartao(o, false, mime).then(done); } }; im.onerror = function(){ igCartao(o, false, mime).then(done); }; im.src = o.img; }
     else pinta(null);
   });
 }
@@ -54,6 +54,15 @@ function igStory(o){
     }
   });
 }
+// Story aqui no site: o cartão da postagem vira o fundo e o link entra como botão clicável
+function igStorySite(o){
+  toast("Preparando o story…");
+  igCartao(o, true, "image/jpeg").then(function(blob){
+    if (!blob) return toast("Não foi possível criar o story agora.");
+    sedAbrir({ blob: blob, url: URL.createObjectURL(blob), kind: "image" });
+    sed.els.push({ t: "link", u: o.url || SITE_URL, l: "Ver postagem", x: 50, y: 88 }); sedRender(); $("sedDica").hidden = true;
+  });
+}
 function igMenu(o){
   var d = document.getElementById("igSheet");
   if (!d) {
@@ -63,7 +72,8 @@ function igMenu(o){
   d.innerHTML = ""; var box = h("div", "sheet-box ig-box");
   box.appendChild(h("h3", null, "Compartilhar a postagem"));
   function op(tit, sub, fn){ var b = h("button", "ig-op"); b.type = "button"; b.append(h("b", null, tit), h("small", null, sub)); b.addEventListener("click", function(){ d.close(); fn(); }); box.appendChild(b); }
-  op("Nos Stories do Instagram", "Cria a imagem da postagem e copia o link para o adesivo Link", function(){ igStory(o); });
+  op("No story do Café, Graça & Fralda", "Cria o story aqui no site, com o link clicável", function(){ igStorySite(o); });
+  op("Nos Stories do Instagram", "O Instagram só aceita link no adesivo Link: a imagem sai pronta e o link fica copiado para você colar", function(){ igStory(o); });
   op("Mandar o link da postagem", "Abre o menu do celular (Instagram, WhatsApp, mensagens…)", function(){ igCompartilhar(o); });
   if (o.wa) op("Enviar no WhatsApp", "Abre uma conversa com a postagem e o link", function(){ window.open(o.wa, "_blank", "noopener"); });
   op("Copiar o link", (o.url || SITE_URL).replace(/^https?:\/\//, ""), function(){ copyText(o.url || SITE_URL, "Link da postagem copiado."); });

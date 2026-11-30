@@ -47,10 +47,11 @@ function linkify(frag){
   var w = document.createTreeWalker(frag, NodeFilter.SHOW_TEXT), nodes = [], n;
   while ((n = w.nextNode())) nodes.push(n);
   nodes.forEach(function(t){
+    if (t.parentNode && t.parentNode.nodeName === "A") return;   // já é link (evita link dentro de link)
     var s = t.nodeValue, re = /(https?:\/\/[^\s<]+|www\.[^\s<]+)/gi, m, last = 0, f = document.createDocumentFragment(), any = false;
     while ((m = re.exec(s))) {
       any = true; var u = m[0].replace(/[.,;:!?)]+$/, ""); if (m.index > last) f.appendChild(document.createTextNode(s.slice(last, m.index)));
-      var a = h("a", null, u.length > 42 ? u.slice(0, 40) + "…" : u); a.href = /^https?:/i.test(u) ? u : "https://" + u; a.target = "_blank"; a.rel = "noopener noreferrer nofollow"; f.appendChild(a);
+      var a = h("a", null, u.length > 42 ? u.slice(0, 40) + "…" : u); a.href = /^https?:/i.test(u) ? u : "https://" + u; a.target = "_blank"; a.rel = "noopener noreferrer nofollow ugc"; f.appendChild(a);
       last = m.index + u.length; re.lastIndex = last;
     }
     if (!any) return; if (last < s.length) f.appendChild(document.createTextNode(s.slice(last))); t.parentNode.replaceChild(f, t);

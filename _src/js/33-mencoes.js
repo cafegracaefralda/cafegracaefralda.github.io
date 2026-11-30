@@ -27,7 +27,7 @@ function richText(txt){
     } else i++;
   }
   if (last < s.length) frag.appendChild(document.createTextNode(s.slice(last)));
-  return frag;
+  return linkify(frag);   // endereços de internet também viram link
 }
 // Lista de sugestões ao digitar @
 var mnPop = h("div", "mention-pop"); mnPop.hidden = true; mnPop.setAttribute("role", "listbox"); document.body.appendChild(mnPop);

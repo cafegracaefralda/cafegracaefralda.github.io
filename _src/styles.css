@@ -1843,3 +1843,16 @@ dialog.ig-sheet::backdrop{background:rgba(20,12,8,.55)}
 #homeFixados:empty{display:none}
 #homeFixados{display:grid;gap:0}
 @media (min-width:761px){#homeFixados{gap:12px;margin-bottom:12px}}
+
+/* texto do story: nunca quebra letra por letra perto da borda (a largura não depende de onde o item está) */
+.sel{width:max-content;max-width:88%}
+.sel-texto{white-space:pre-wrap;overflow-wrap:break-word;word-break:normal}
+.sel-enquete{width:80%!important;max-width:80%}
+.sel-fig,.sel-mencao{width:auto;max-width:none}
+.sed-trash{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+
+/* link clicável no story */
+.sel-link-chip{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#B65B3A;font-weight:700;font-size:15px;padding:9px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.25);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sel-link-chip svg{width:18px;height:18px;flex:none}
+.sv-stage .sel-link-chip{pointer-events:auto;cursor:pointer}
+.sv-stage .sel-link{z-index:3;pointer-events:auto}

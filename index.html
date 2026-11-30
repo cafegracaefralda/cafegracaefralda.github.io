@@ -1879,6 +1879,19 @@ dialog.ig-sheet::backdrop{background:rgba(20,12,8,.55)}
 #homeFixados{display:grid;gap:0}
 @media (min-width:761px){#homeFixados{gap:12px;margin-bottom:12px}}
 
+/* texto do story: nunca quebra letra por letra perto da borda (a largura não depende de onde o item está) */
+.sel{width:max-content;max-width:88%}
+.sel-texto{white-space:pre-wrap;overflow-wrap:break-word;word-break:normal}
+.sel-enquete{width:80%!important;max-width:80%}
+.sel-fig,.sel-mencao{width:auto;max-width:none}
+.sed-trash{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+
+/* link clicável no story */
+.sel-link-chip{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#B65B3A;font-weight:700;font-size:15px;padding:9px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.25);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sel-link-chip svg{width:18px;height:18px;flex:none}
+.sv-stage .sel-link-chip{pointer-events:auto;cursor:pointer}
+.sv-stage .sel-link{z-index:3;pointer-events:auto}
+
 </style>
 </head>
 <body>
@@ -2484,6 +2497,7 @@ dialog.ig-sheet::backdrop{background:rgba(20,12,8,.55)}
       <button type="button" data-tool="texto" aria-label="Texto"><b>Aa</b></button>
       <button type="button" data-tool="mencao" aria-label="Mencionar pessoa"><b>@</b></button>
       <button type="button" data-tool="enquete" aria-label="Enquete"><svg><use href="#i-poll"/></svg></button>
+      <button type="button" data-tool="link" aria-label="Link clicável"><svg><use href="#i-link"/></svg></button>
       <button type="button" data-tool="fig" aria-label="Figurinha"><span>😀</span></button>
     </div>
     <button class="sed-post" type="button" id="sedPost">Compartilhar</button>
@@ -3439,7 +3453,7 @@ function richText(txt){
     } else i++;
   }
   if (last < s.length) frag.appendChild(document.createTextNode(s.slice(last)));
-  return frag;
+  return linkify(frag);   // endereços de internet também viram link
 }
 // Lista de sugestões ao digitar @
 var mnPop = h("div", "mention-pop"); mnPop.hidden = true; mnPop.setAttribute("role", "listbox"); document.body.appendChild(mnPop);
@@ -3538,10 +3552,11 @@ function linkify(frag){
   var w = document.createTreeWalker(frag, NodeFilter.SHOW_TEXT), nodes = [], n;
   while ((n = w.nextNode())) nodes.push(n);
   nodes.forEach(function(t){
+    if (t.parentNode && t.parentNode.nodeName === "A") return;   // já é link (evita link dentro de link)
     var s = t.nodeValue, re = /(https?:\/\/[^\s<]+|www\.[^\s<]+)/gi, m, last = 0, f = document.createDocumentFragment(), any = false;
     while ((m = re.exec(s))) {
       any = true; var u = m[0].replace(/[.,;:!?)]+$/, ""); if (m.index > last) f.appendChild(document.createTextNode(s.slice(last, m.index)));
-      var a = h("a", null, u.length > 42 ? u.slice(0, 40) + "…" : u); a.href = /^https?:/i.test(u) ? u : "https://" + u; a.target = "_blank"; a.rel = "noopener noreferrer nofollow"; f.appendChild(a);
+      var a = h("a", null, u.length > 42 ? u.slice(0, 40) + "…" : u); a.href = /^https?:/i.test(u) ? u : "https://" + u; a.target = "_blank"; a.rel = "noopener noreferrer nofollow ugc"; f.appendChild(a);
       last = m.index + u.length; re.lastIndex = last;
     }
     if (!any) return; if (last < s.length) f.appendChild(document.createTextNode(s.slice(last))); t.parentNode.replaceChild(f, t);
@@ -3571,7 +3586,6 @@ function editarInline(alvo, atual, max, salvar){
 }
 // Atualiza uma linha (texto) e devolve { error } ou aplica o resultado
 function salvarTexto(tabela, id, v, aplicar){
-  if ((tabela === "posts" || tabela === "post_comentarios") && typeof TEM_LINK !== "undefined" && TEM_LINK.test(v)) { toast("Links são exclusivos de quem anuncia."); return Promise.resolve({ error: { message: "link" } }); }
   return sb.from(tabela).update({ texto: v }).eq("id", id).select("id,texto,editado_em").then(function(r){
     if (r.error || !r.data || !r.data.length) return { error: r.error || { message: "x" } };
     aplicar(r.data[0]); return {};
@@ -4218,7 +4232,7 @@ function pdVer(){
   });
   $("pdAddFoto").hidden = feed.photos.length >= MAX_FOTOS;
   $("pdAddFotoTx").textContent = feed.photos.length ? "Adicionar outra foto (" + feed.photos.length + "/" + MAX_FOTOS + ")" : "Adicionar foto (até " + MAX_FOTOS + ")";
-  $("pdLinkRow").hidden = !auth.admin; $("pdAddPdf").hidden = !auth.admin; $("pdAddVideo").hidden = !auth.vip; $("pdAddVideoTx").textContent = feed.video ? "Vídeo: " + feed.video.name + " (trocar)" : "Adicionar vídeo (até 1 minuto)"; $("pdAddPdfTx").textContent = feed.pdf ? "PDF: " + feed.pdf.name + " (trocar)" : "Anexar PDF (só administração)";
+  $("pdLinkRow").hidden = !auth.user; $("pdAddPdf").hidden = !auth.admin; $("pdAddVideo").hidden = !auth.vip; $("pdAddVideoTx").textContent = feed.video ? "Vídeo: " + feed.video.name + " (trocar)" : "Adicionar vídeo (até 1 minuto)"; $("pdAddPdfTx").textContent = feed.pdf ? "PDF: " + feed.pdf.name + " (trocar)" : "Anexar PDF (só administração)";
 }
 function clearPhoto(){ feed.photos.forEach(function(it){ URL.revokeObjectURL(it.url); }); feed.photos = []; feed.pdf = null; feed.video = null; $("pdLink").value = ""; pdVer(); }
 function abrirPost(opts){
@@ -4234,7 +4248,7 @@ function pegarFoto(){ $("postFile").click(); }
 $("postFotoBtn").addEventListener("click", function(){ if (!auth.user) return; pegarFoto(); });
 $("pdAddFoto").addEventListener("click", pegarFoto);
 // Administração: link e PDF também direto na caixa da Mesa, junto com as fotos, na mesma postagem
-function mesaAdmin(){ ["postLinkBtn", "postPdfBtn"].forEach(function(i){ $(i).hidden = !(auth.user && auth.admin); }); }
+function mesaAdmin(){ $("postLinkBtn").hidden = !auth.user; $("postPdfBtn").hidden = !(auth.user && auth.admin); }
 auth.on(mesaAdmin); mesaAdmin();
 $("postLinkBtn").addEventListener("click", function(){ abrirPost({ foto: true }); $("pdLinkRow").hidden = false; $("pdLink").focus(); });
 $("postPdfBtn").addEventListener("click", function(){ abrirPost({ foto: true }); $("postPdf").click(); });
@@ -4267,11 +4281,11 @@ $("postFile").addEventListener("change", function(){
 });
 // Link e áudio não entram na Mesa: são exclusivos de quem anuncia (Ofertas) e da Casa. Na Mesa só texto e foto.
 var TEM_LINK = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|br|io|app|me|ly)\b)/i;
-function semLink(t, st){ if (TEM_LINK.test(t)) { setStatus(st, "Links são exclusivos de quem anuncia. Na Mesa, conte com as suas palavras. 😉", "err"); return false; } return true; }
+function semLink(t, st){ return true; }   // links na Mesa: liberados para todos
 function publicar(texto, st, done){
   if (!sb || !auth.user || feed.busy) return;
   feed.busy = true; $("postSend").disabled = true; $("pdEnviar").disabled = true;
-  var fotos = feed.photos.map(function(x){ return x.blob; }), pdf = feed.pdf, vid = auth.vip ? feed.video : null, paths = [], pdfPath = null, vidPath = null, todos = [], lk = auth.admin ? $("pdLink").value.trim() : "";
+  var fotos = feed.photos.map(function(x){ return x.blob; }), pdf = feed.pdf, vid = auth.vip ? feed.video : null, paths = [], pdfPath = null, vidPath = null, todos = [], lk = auth.user ? $("pdLink").value.trim() : "";
   function limpar(){ if (todos.length) sb.storage.from("mural").remove(todos); }
   var ups = fotos.map(function(blob){
     var path = uid() + "/" + newUuid() + ".jpg"; todos.push(path);
@@ -4307,7 +4321,7 @@ $("postForm").addEventListener("submit", function(e){
   publicar(texto, $("postStatus"));
 });
 $("pdEnviar").addEventListener("click", function(){
-  var t = $("pdTexto").value.trim(), st = $("pdStatus"), lk = auth.admin ? $("pdLink").value.trim() : "";
+  var t = $("pdTexto").value.trim(), st = $("pdStatus"), lk = auth.user ? $("pdLink").value.trim() : "";
   if (lk && !/^https:\/\/[^\s]+\.[^\s]+$/.test(lk)) return setStatus(st, "O link precisa começar com https://", "err");
   if (!t && !feed.photos.length && !lk && !feed.pdf && !feed.video) return setStatus(st, "Escreva uma legenda, escolha uma foto, um PDF ou um link.", "err");
   if (!auth.admin && !semLink(t, st)) return;
@@ -4472,7 +4486,7 @@ function renderCmts(p, cm, open){
     var f = h("form", "post-cmt-form"), inp = h("input"); inp.placeholder = "Escreva um comentário…"; inp.maxLength = 600; inp.setAttribute("aria-label", "Comentário");
     var send = h("button", "cm-send", "↑"); send.type = "submit"; send.setAttribute("aria-label", "Enviar comentário"); f.append(avSpan(uid(), auth.name(), "avatar me-av"), inp, send);
     f.addEventListener("submit", function(e){
-      e.preventDefault(); var t = inp.value.trim(); if (!t) return; if (TEM_LINK.test(t)) return toast("Links são exclusivos de quem anuncia."); send.disabled = true;
+      e.preventDefault(); var t = inp.value.trim(); if (!t) return; send.disabled = true;
       sb.from("post_comentarios").insert({ post_id: p.id, texto: t }).select("id,post_id,user_id,nome,texto,criado_em,editado_em").then(function(r){
         if (r.error || !r.data || !r.data.length) { send.disabled = false; return toast(String(r.error && r.error.message || "").indexOf("muito_rapido") > -1 ? "Calma! Muitos comentários em pouco tempo." : "Não foi possível comentar agora."); }
         feed.cmts[p.id].push(r.data[0]); renderFeed();
@@ -6069,7 +6083,7 @@ function igCompartilhar(o){
   copyText(texto + " " + url, "Texto e link copiados. Cole no Instagram.");
 }
 // Imagem 1080x1920 para os Stories: cartão com o texto (e a foto, quando dá para usar)
-function igCartao(o, comFoto){
+function igCartao(o, comFoto, mime){
   return new Promise(function(done){
     var W = 1080, H = 1920, c = document.createElement("canvas"); c.width = W; c.height = H; var g = c.getContext("2d");
     function rr(x, y, w, hh, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + hh, r); g.arcTo(x + w, y + hh, x, y + hh, r); g.arcTo(x, y + hh, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
@@ -6089,9 +6103,9 @@ function igCartao(o, comFoto){
       if (o.nome) { g.fillStyle = "#B65B3A"; g.font = "700 42px 'Plus Jakarta Sans', system-ui, sans-serif"; g.fillText("— " + String(o.nome).split(" ")[0], cx + 60, cy + ch - 60); }
       g.textAlign = "center"; g.fillStyle = "#2B1F18"; rr(W / 2 - 300, 1560, 600, 110, 55); g.fill(); g.fillStyle = "#fff"; g.font = "700 40px 'Plus Jakarta Sans', system-ui, sans-serif"; g.fillText("Toque no link e entre na mesa", W / 2, 1627);
       g.fillStyle = "#7A6656"; g.font = "500 34px 'Plus Jakarta Sans', system-ui, sans-serif"; g.fillText("cafegracaefralda.com.br", W / 2, 1730);
-      c.toBlob(function(b){ done(b); }, "image/png");
+      c.toBlob(function(b){ done(b); }, mime || "image/png", .92);
     }
-    if (comFoto && o.img) { var im = new Image(); im.crossOrigin = "anonymous"; im.onload = function(){ try { pinta(im); } catch(e){ igCartao(o, false).then(done); } }; im.onerror = function(){ igCartao(o, false).then(done); }; im.src = o.img; }
+    if (comFoto && o.img) { var im = new Image(); im.crossOrigin = "anonymous"; im.onload = function(){ try { pinta(im); } catch(e){ igCartao(o, false, mime).then(done); } }; im.onerror = function(){ igCartao(o, false, mime).then(done); }; im.src = o.img; }
     else pinta(null);
   });
 }
@@ -6110,6 +6124,15 @@ function igStory(o){
     }
   });
 }
+// Story aqui no site: o cartão da postagem vira o fundo e o link entra como botão clicável
+function igStorySite(o){
+  toast("Preparando o story…");
+  igCartao(o, true, "image/jpeg").then(function(blob){
+    if (!blob) return toast("Não foi possível criar o story agora.");
+    sedAbrir({ blob: blob, url: URL.createObjectURL(blob), kind: "image" });
+    sed.els.push({ t: "link", u: o.url || SITE_URL, l: "Ver postagem", x: 50, y: 88 }); sedRender(); $("sedDica").hidden = true;
+  });
+}
 function igMenu(o){
   var d = document.getElementById("igSheet");
   if (!d) {
@@ -6119,7 +6142,8 @@ function igMenu(o){
   d.innerHTML = ""; var box = h("div", "sheet-box ig-box");
   box.appendChild(h("h3", null, "Compartilhar a postagem"));
   function op(tit, sub, fn){ var b = h("button", "ig-op"); b.type = "button"; b.append(h("b", null, tit), h("small", null, sub)); b.addEventListener("click", function(){ d.close(); fn(); }); box.appendChild(b); }
-  op("Nos Stories do Instagram", "Cria a imagem da postagem e copia o link para o adesivo Link", function(){ igStory(o); });
+  op("No story do Café, Graça & Fralda", "Cria o story aqui no site, com o link clicável", function(){ igStorySite(o); });
+  op("Nos Stories do Instagram", "O Instagram só aceita link no adesivo Link: a imagem sai pronta e o link fica copiado para você colar", function(){ igStory(o); });
   op("Mandar o link da postagem", "Abre o menu do celular (Instagram, WhatsApp, mensagens…)", function(){ igCompartilhar(o); });
   if (o.wa) op("Enviar no WhatsApp", "Abre uma conversa com a postagem e o link", function(){ window.open(o.wa, "_blank", "noopener"); });
   op("Copiar o link", (o.url || SITE_URL).replace(/^https?:\/\//, ""), function(){ copyText(o.url || SITE_URL, "Link da postagem copiado."); });
@@ -6219,6 +6243,12 @@ function storyElDom(e, ctx){
   var el = h("div", "sel sel-" + e.t); el.style.left = e.x + "%"; el.style.top = e.y + "%";
   if (e.t === "texto") { el.classList.add(SED_CORES[e.c || 0]); el.textContent = e.v; }
   else if (e.t === "fig") { el.textContent = e.v; el.classList.add("sel-fig-" + (e.s || 1)); }
+  else if (e.t === "link") {
+    var dom = String(e.u || "").replace(/^https?:\/\/(www\.)?/i, "").split("/")[0];
+    var lk = h(ctx && ctx.ver ? "a" : "span", "sel-link-chip"); lk.append(icon("i-link"), document.createTextNode(" " + (e.l || dom)));
+    if (ctx && ctx.ver && /^https?:\/\//i.test(e.u || "")) { lk.href = e.u; lk.target = "_blank"; lk.rel = "noopener noreferrer nofollow ugc"; lk.addEventListener("click", function(ev){ ev.stopPropagation(); }); }
+    el.appendChild(lk);
+  }
   else if (e.t === "mencao") {
     var a = h(ctx && ctx.ver ? "button" : "span", "sel-mencao-chip", "@" + e.nome); if (ctx && ctx.ver) { a.type = "button"; a.addEventListener("click", function(ev){ ev.stopPropagation(); if (ctx.abrirPerfil) ctx.abrirPerfil(e.id); }); }
     el.appendChild(a);
@@ -6260,16 +6290,21 @@ function sedRender(){
 }
 function sedDragStart(ev, d, i){
   ev.preventDefault(); var st = $("sedStage").getBoundingClientRect(); d.setPointerCapture && d.setPointerCapture(ev.pointerId);
-  sed.drag = { d: d, i: i, st: st, moved: false, x0: ev.clientX, y0: ev.clientY };
+  var r0 = d.getBoundingClientRect(), offX = ev.clientX - (r0.left + r0.width / 2), offY = ev.clientY - (r0.top + r0.height / 2);   // segura onde tocou: o item não pula para baixo do dedo
+  var mw = r0.width / st.width * 50, mh = r0.height / st.height * 50;                                                              // metade do item em %: ele não sai da tela
+  sed.drag = { d: d, i: i, st: st, moved: false, x0: ev.clientX, y0: ev.clientY, lixo: false };
   d.classList.add("drag");
   d.onpointermove = function(e2){
-    var dr = sed.drag; if (!dr) return; if (Math.abs(e2.clientX - dr.x0) + Math.abs(e2.clientY - dr.y0) > 4) dr.moved = true;
-    var x = Math.min(95, Math.max(5, (e2.clientX - dr.st.left) / dr.st.width * 100)), y = Math.min(96, Math.max(4, (e2.clientY - dr.st.top) / dr.st.height * 100));
+    var dr = sed.drag; if (!dr) return; if (Math.abs(e2.clientX - dr.x0) + Math.abs(e2.clientY - dr.y0) > 6) dr.moved = true; if (!dr.moved) return;
+    var x = Math.min(100 - Math.min(mw, 48), Math.max(Math.min(mw, 48), (e2.clientX - offX - dr.st.left) / dr.st.width * 100));
+    var y = Math.min(100 - Math.min(mh, 48), Math.max(Math.min(mh, 48), (e2.clientY - offY - dr.st.top) / dr.st.height * 100));
     dr.d.style.left = x + "%"; dr.d.style.top = y + "%"; sed.els[dr.i].x = Math.round(x * 10) / 10; sed.els[dr.i].y = Math.round(y * 10) / 10;
-    var lixo = y > 88; $("sedTrash").hidden = false; $("sedTrash").classList.toggle("on", lixo);
+    var tr = $("sedTrash"); tr.hidden = false; var q = tr.getBoundingClientRect();
+    dr.lixo = e2.clientX > q.left - 24 && e2.clientX < q.right + 24 && e2.clientY > q.top - 24 && e2.clientY < q.bottom + 24;   // só apaga se soltar em cima da lixeira
+    tr.classList.toggle("on", dr.lixo);
   };
   d.onpointerup = d.onpointercancel = function(){
-    var dr = sed.drag; if (!dr) return; var apagar = sed.els[dr.i].y > 88 && dr.moved; $("sedTrash").hidden = true; $("sedTrash").classList.remove("on");
+    var dr = sed.drag; if (!dr) return; var apagar = dr.lixo && dr.moved; $("sedTrash").hidden = true; $("sedTrash").classList.remove("on");
     if (apagar) { sed.els.splice(dr.i, 1); } dr.d.classList.remove("drag"); d.onpointermove = d.onpointerup = d.onpointercancel = null;
     var moved = dr.moved; setTimeout(function(){ sed.drag = null; }, 0); if (apagar || moved) sedRender();
   };
@@ -6304,6 +6339,16 @@ function sedPanel(tipo){
     var ok2 = h("button", "btn btn-terra btn-sm", "Adicionar enquete"); ok2.type = "button";
     ok2.addEventListener("click", function(){ var qq = q.value.trim(), a = o1.value.trim(), c = o2.value.trim(); if (!qq || !a || !c) return toast("Preencha a pergunta e as duas opções."); sedAdd({ t: "enquete", q: qq, o: [a, c] }); });
     p.append(q, o1, o2, ok2, fecha); q.focus();
+  } else if (tipo === "link") {
+    var u = h("input"); u.type = "url"; u.inputMode = "url"; u.maxLength = 300; u.placeholder = "Cole o link (https://…)"; u.setAttribute("aria-label", "Link");
+    var l = h("input"); l.maxLength = 24; l.placeholder = "Nome do botão (opcional)"; l.setAttribute("aria-label", "Nome do botão");
+    var ok3 = h("button", "btn btn-terra btn-sm", "Adicionar link"); ok3.type = "button";
+    ok3.addEventListener("click", function(){
+      var v = u.value.trim(); if (v && !/^https?:\/\//i.test(v)) v = "https://" + v;
+      if (!/^https?:\/\/[^\s]+\.[^\s]+$/i.test(v)) return toast("Cole um link válido, como https://site.com");
+      sedAdd({ t: "link", u: v.slice(0, 300), l: l.value.trim().slice(0, 24) });
+    });
+    p.append(u, l, ok3, fecha); u.focus();
   } else if (tipo === "fig") {
     var g = h("div", "sed-figs");
     STICKERS.forEach(function(em){ var bt = h("button", null, em); bt.type = "button"; bt.addEventListener("click", function(){ sedAdd({ t: "fig", v: em, s: 2 }); }); g.appendChild(bt); });
@@ -6318,6 +6363,7 @@ function sedLimpa(){
     var o = { t: e.t, x: Math.round(e.x * 10) / 10, y: Math.round(e.y * 10) / 10 };
     if (e.t === "texto") { o.v = String(e.v).slice(0, 80); o.c = e.c || 0; }
     else if (e.t === "fig") { o.v = e.v; o.s = e.s || 2; }
+    else if (e.t === "link") { o.u = String(e.u).slice(0, 300); o.l = String(e.l || "").slice(0, 24); }
     else if (e.t === "mencao") { o.id = e.id; o.nome = String(e.nome).slice(0, 30); }
     else if (e.t === "enquete") { o.q = String(e.q).slice(0, 60); o.o = [String(e.o[0]).slice(0, 24), String(e.o[1]).slice(0, 24)]; }
     return o;

@@ -46,7 +46,7 @@ function pdVer(){
   });
   $("pdAddFoto").hidden = feed.photos.length >= MAX_FOTOS;
   $("pdAddFotoTx").textContent = feed.photos.length ? "Adicionar outra foto (" + feed.photos.length + "/" + MAX_FOTOS + ")" : "Adicionar foto (até " + MAX_FOTOS + ")";
-  $("pdLinkRow").hidden = !auth.admin; $("pdAddPdf").hidden = !auth.admin; $("pdAddVideo").hidden = !auth.vip; $("pdAddVideoTx").textContent = feed.video ? "Vídeo: " + feed.video.name + " (trocar)" : "Adicionar vídeo (até 1 minuto)"; $("pdAddPdfTx").textContent = feed.pdf ? "PDF: " + feed.pdf.name + " (trocar)" : "Anexar PDF (só administração)";
+  $("pdLinkRow").hidden = !auth.user; $("pdAddPdf").hidden = !auth.admin; $("pdAddVideo").hidden = !auth.vip; $("pdAddVideoTx").textContent = feed.video ? "Vídeo: " + feed.video.name + " (trocar)" : "Adicionar vídeo (até 1 minuto)"; $("pdAddPdfTx").textContent = feed.pdf ? "PDF: " + feed.pdf.name + " (trocar)" : "Anexar PDF (só administração)";
 }
 function clearPhoto(){ feed.photos.forEach(function(it){ URL.revokeObjectURL(it.url); }); feed.photos = []; feed.pdf = null; feed.video = null; $("pdLink").value = ""; pdVer(); }
 function abrirPost(opts){
@@ -62,7 +62,7 @@ function pegarFoto(){ $("postFile").click(); }
 $("postFotoBtn").addEventListener("click", function(){ if (!auth.user) return; pegarFoto(); });
 $("pdAddFoto").addEventListener("click", pegarFoto);
 // Administração: link e PDF também direto na caixa da Mesa, junto com as fotos, na mesma postagem
-function mesaAdmin(){ ["postLinkBtn", "postPdfBtn"].forEach(function(i){ $(i).hidden = !(auth.user && auth.admin); }); }
+function mesaAdmin(){ $("postLinkBtn").hidden = !auth.user; $("postPdfBtn").hidden = !(auth.user && auth.admin); }
 auth.on(mesaAdmin); mesaAdmin();
 $("postLinkBtn").addEventListener("click", function(){ abrirPost({ foto: true }); $("pdLinkRow").hidden = false; $("pdLink").focus(); });
 $("postPdfBtn").addEventListener("click", function(){ abrirPost({ foto: true }); $("postPdf").click(); });
@@ -95,11 +95,11 @@ $("postFile").addEventListener("change", function(){
 });
 // Link e áudio não entram na Mesa: são exclusivos de quem anuncia (Ofertas) e da Casa. Na Mesa só texto e foto.
 var TEM_LINK = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|br|io|app|me|ly)\b)/i;
-function semLink(t, st){ if (TEM_LINK.test(t)) { setStatus(st, "Links são exclusivos de quem anuncia. Na Mesa, conte com as suas palavras. 😉", "err"); return false; } return true; }
+function semLink(t, st){ return true; }   // links na Mesa: liberados para todos
 function publicar(texto, st, done){
   if (!sb || !auth.user || feed.busy) return;
   feed.busy = true; $("postSend").disabled = true; $("pdEnviar").disabled = true;
-  var fotos = feed.photos.map(function(x){ return x.blob; }), pdf = feed.pdf, vid = auth.vip ? feed.video : null, paths = [], pdfPath = null, vidPath = null, todos = [], lk = auth.admin ? $("pdLink").value.trim() : "";
+  var fotos = feed.photos.map(function(x){ return x.blob; }), pdf = feed.pdf, vid = auth.vip ? feed.video : null, paths = [], pdfPath = null, vidPath = null, todos = [], lk = auth.user ? $("pdLink").value.trim() : "";
   function limpar(){ if (todos.length) sb.storage.from("mural").remove(todos); }
   var ups = fotos.map(function(blob){
     var path = uid() + "/" + newUuid() + ".jpg"; todos.push(path);
@@ -135,7 +135,7 @@ $("postForm").addEventListener("submit", function(e){
   publicar(texto, $("postStatus"));
 });
 $("pdEnviar").addEventListener("click", function(){
-  var t = $("pdTexto").value.trim(), st = $("pdStatus"), lk = auth.admin ? $("pdLink").value.trim() : "";
+  var t = $("pdTexto").value.trim(), st = $("pdStatus"), lk = auth.user ? $("pdLink").value.trim() : "";
   if (lk && !/^https:\/\/[^\s]+\.[^\s]+$/.test(lk)) return setStatus(st, "O link precisa começar com https://", "err");
   if (!t && !feed.photos.length && !lk && !feed.pdf && !feed.video) return setStatus(st, "Escreva uma legenda, escolha uma foto, um PDF ou um link.", "err");
   if (!auth.admin && !semLink(t, st)) return;
@@ -300,7 +300,7 @@ function renderCmts(p, cm, open){
     var f = h("form", "post-cmt-form"), inp = h("input"); inp.placeholder = "Escreva um comentário…"; inp.maxLength = 600; inp.setAttribute("aria-label", "Comentário");
     var send = h("button", "cm-send", "↑"); send.type = "submit"; send.setAttribute("aria-label", "Enviar comentário"); f.append(avSpan(uid(), auth.name(), "avatar me-av"), inp, send);
     f.addEventListener("submit", function(e){
-      e.preventDefault(); var t = inp.value.trim(); if (!t) return; if (TEM_LINK.test(t)) return toast("Links são exclusivos de quem anuncia."); send.disabled = true;
+      e.preventDefault(); var t = inp.value.trim(); if (!t) return; send.disabled = true;
       sb.from("post_comentarios").insert({ post_id: p.id, texto: t }).select("id,post_id,user_id,nome,texto,criado_em,editado_em").then(function(r){
         if (r.error || !r.data || !r.data.length) { send.disabled = false; return toast(String(r.error && r.error.message || "").indexOf("muito_rapido") > -1 ? "Calma! Muitos comentários em pouco tempo." : "Não foi possível comentar agora."); }
         feed.cmts[p.id].push(r.data[0]); renderFeed();
