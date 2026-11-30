@@ -38,7 +38,7 @@ function renderDestaque(){
     el.appendChild(casaHead("📖 Devocional da semana · 5 minutos"));
     el.appendChild(h("h3", null, a.title));
     el.appendChild(h("p", "of-verse", quoteVerse(a.passage[0]) + " — " + a.passage[1]));
-    var acts = h("div", "post-acts");
+    var acts = h("div", "post-acts acts-txt");
     var read = h("button", null); read.type = "button"; read.append(icon("i-book"), document.createTextNode("Ler agora")); read.addEventListener("click", function(){ openReader(a); });
     acts.append(read, linkBtn("", "https://wa.me/?text=" + encodeURIComponent(shareText(a)), "i-share", "Compartilhar"), igBtn({ acao: "ler", title: a.title, body: a.passage[0] }));
     el.appendChild(acts);
@@ -266,7 +266,7 @@ function renderPub(p, prefix){
   }
   var acts = h("div", "post-acts");
   var lk = actBtn(liked ? "Curtiu" : "Curtir", "i-heart", function(){ togglePubLike(p); }, liked ? "liked" : ""); lk.setAttribute("aria-pressed", !!liked);
-  acts.append(lk, actBtn("Comentar", "i-chat", function(){ pub.open[p.id] = !pub.open[p.id]; updatePub(p); }), linkBtn("", "https://wa.me/?text=" + encodeURIComponent(pubShareText(p)), "i-share", "WhatsApp"), igBtn(function(){ return { tag: p.oficial ? "Da Casa" : "Prateleira", title: p.titulo || (p.texto || "").split("\n")[0].slice(0, 70) || "Publicação da comunidade", body: p.titulo ? (p.texto || "") : (p.texto || "").slice(70), nome: p.oficial ? "Café, Graça & Fralda" : p.autor, url: pubUrl(p), img: (p.fotos && p.fotos.length ? p.fotos[0] : p.foto) ? pubImgUrl(p) : "" }; }));
+  acts.append(lk, actBtn("Comentar", "i-chat", function(){ pub.open[p.id] = !pub.open[p.id]; updatePub(p); }), h("span", "sp"), igBtn(function(){ return { tag: p.oficial ? "Da Casa" : "Prateleira", title: p.titulo || (p.texto || "").split("\n")[0].slice(0, 70) || "Publicação da comunidade", body: p.titulo ? (p.texto || "") : (p.texto || "").slice(70), nome: p.oficial ? "Café, Graça & Fralda" : p.autor, url: pubUrl(p), img: pubImgUrl(p), wa: "https://wa.me/?text=" + encodeURIComponent(pubShareText(p)) }; }, "ig-b sh-b", "i-share", "Compartilhar"));
   el.appendChild(acts);
   if (pub.open[p.id] || cm.length) el.appendChild(renderPubCmts(p, cm, !!pub.open[p.id]));
   return el;

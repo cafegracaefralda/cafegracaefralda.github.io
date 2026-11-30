@@ -46,21 +46,14 @@ function galeria(srcs, alt, onDouble){
   return wrap;
 }
 
-// Vídeo de até 1 minuto e 30 MB (conferido no aparelho). Devolve { ok, ext, tipo, segundos } ou { erro }.
-var VIDEO_MAX_S = 60, VIDEO_MAX_MB = 30;
-function videoCheck(file, maxS){
-  maxS = maxS || VIDEO_MAX_S;
+// Vídeo: sobe qualquer vídeo, sem olhar tamanho nem duração. Só garante que é um vídeo e escolhe o rótulo (mp4, mov ou webm) que o servidor aceita.
+function videoCheck(file){
   return new Promise(function(resolve){
-    var tipo = String(file.type || "").toLowerCase(), ext = /webm/.test(tipo) ? "webm" : /quicktime|mov/.test(tipo) || /\.mov$/i.test(file.name || "") ? "mov" : /mp4|m4v/.test(tipo) || /\.(mp4|m4v)$/i.test(file.name || "") ? "mp4" : "";
-    if (!ext) return resolve({ erro: "Use um vídeo MP4, MOV ou WebM." });
-    if (file.size > VIDEO_MAX_MB * 1024 * 1024) return resolve({ erro: "O vídeo passa de " + VIDEO_MAX_MB + " MB. Escolha um mais curto ou mais leve." });
-    var v = document.createElement("video"), url = URL.createObjectURL(file), fim = false;
-    function sai(r){ if (fim) return; fim = true; URL.revokeObjectURL(url); resolve(r); }
-    v.preload = "metadata"; v.muted = true;
-    v.onloadedmetadata = function(){ var d = v.duration; if (isFinite(d) && d > maxS + 0.5) sai({ erro: "O vídeo passa de " + (maxS >= 60 ? "1 minuto" : maxS + " segundos") + " (" + Math.round(d) + " s). Corte e tente de novo." }); else sai({ ok: true, ext: ext, tipo: ext === "mov" ? "video/quicktime" : ext === "webm" ? "video/webm" : "video/mp4", segundos: isFinite(d) ? d : 0 }); };
-    v.onerror = function(){ sai({ ok: true, ext: ext, tipo: ext === "mov" ? "video/quicktime" : ext === "webm" ? "video/webm" : "video/mp4", segundos: 0 }); };   // sem leitura de duração (ex.: HEVC): vale o limite de tamanho
-    setTimeout(function(){ sai({ ok: true, ext: ext, tipo: ext === "mov" ? "video/quicktime" : ext === "webm" ? "video/webm" : "video/mp4", segundos: 0 }); }, 4000);
-    v.src = url;
+    var tipo = String(file.type || "").toLowerCase(), nome = String(file.name || "");
+    var ehVideo = /^video\//.test(tipo) || /\.(mp4|m4v|mov|webm|3gp|3g2|mkv|avi|mpg|mpeg|hevc|ts)$/i.test(nome);
+    if (!ehVideo) return resolve({ erro: "Escolha um arquivo de vídeo." });
+    var ext = /webm/.test(tipo) || /\.webm$/i.test(nome) ? "webm" : /quicktime/.test(tipo) || /\.mov$/i.test(nome) ? "mov" : "mp4";
+    resolve({ ok: true, ext: ext, tipo: ext === "mov" ? "video/quicktime" : ext === "webm" ? "video/webm" : "video/mp4", segundos: 0 });
   });
 }
 function videoEl(src, cls){

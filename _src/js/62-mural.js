@@ -10,6 +10,7 @@ var PAGE = 15;
 // Convites para publicar (um por visita, sempre com o nome da pessoa)
 var PH_IDX = Math.floor(Math.random() * 4);
 function phCompartilhe(n){
+  if (window.matchMedia("(max-width:760px)").matches) return "Conta pra gente, " + n + "…";
   return ["Puxe a cadeira, " + n + ". O que vamos compartilhar hoje?", "Tem café na mesa, " + n + ". Conta pra gente…", "Compartilhe algo com a nossa comunidade, " + n + "…", "Uma dica, um desabafo ou uma graça do dia, " + n + "?"][PH_IDX];
 }
 function uid(){ return auth.user ? auth.user.id : ""; }
@@ -234,7 +235,7 @@ function renderPost(p){
   mb.addEventListener("click", function(e){ e.stopPropagation(); var open = menu.hidden; $$(".pmenu").forEach(function(m2){ m2.hidden = true; }); menu.hidden = !open; });
   mw.append(mb, menu); top.appendChild(mw);
   var ptx = h("p", "post-text"); ptx.appendChild(richText(p.texto)); el.appendChild(top); var midia = [], cartoes = [], vm = null;
-  if (String(p.texto || "").length > 260) { ptx.style.cssText = "display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden"; vm = h("button", "post-more", "ver mais"); vm.type = "button"; vm.style.margin = "-6px 16px 10px"; vm.addEventListener("click", function(){ ptx.style.cssText = ""; vm.remove(); }); }
+  if (String(p.texto || "").length > 260) { ptx.style.cssText = "display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;padding-bottom:0"; vm = h("button", "post-more", "ver mais"); vm.type = "button"; vm.style.margin = "2px 16px 10px"; vm.addEventListener("click", function(){ ptx.style.cssText = ""; vm.remove(); }); }
   var fl = p.fotos && p.fotos.length ? p.fotos : (p.foto ? [p.foto] : []);
   if (fl.length) midia.push(galeria(fl.map(function(f){ return feed.urls[f] || ""; }), "Foto publicada por " + p.nome, function(){ if ((feed.likes[p.id] || []).indexOf(uid()) < 0) toggleLike(p); }));
   if (p.video && feed.urls[p.video]) midia.push(videoEl(feed.urls[p.video], "post-video"));
@@ -249,20 +250,22 @@ function renderPost(p){
   var likes = feed.likes[p.id] || [], liked = likes.indexOf(uid()) > -1, cm = feed.cmts[p.id] || [];
   var comMidia = midia.length > 0;
   var cnt = h("div", "post-count");
-  if (comMidia) cnt.append(h("b", null, likes.length ? likes.length + (likes.length === 1 ? " curtida" : " curtidas") : "Seja a primeira pessoa a curtir"));
-  if (comMidia && cm.length) { var cb2 = h("button", null, cm.length + (cm.length === 1 ? " comentário" : " comentários")); cb2.type = "button"; cb2.addEventListener("click", function(){ feed.open[p.id] = !feed.open[p.id]; updatePost(p); }); cnt.appendChild(cb2); }
-
-  else {
-    cnt.append(h("span", null, likes.length ? "♥ " + likes.length + (likes.length === 1 ? " curtida" : " curtidas") : ""));
-    var cb = h("button", null, cm.length ? cm.length + (cm.length === 1 ? " comentário" : " comentários") : ""); cb.type = "button"; cb.addEventListener("click", function(){ feed.open[p.id] = !feed.open[p.id]; updatePost(p); });
+  var nCur = likes.length ? likes.length + (likes.length === 1 ? " curtida" : " curtidas") : "";
+  function abreCmts(){ feed.open[p.id] = !feed.open[p.id]; updatePost(p); }
+  if (comMidia) {
+    cnt.append(h("b", null, nCur || "Seja a primeira pessoa a curtir"));
+    if (cm.length) { var cb2 = h("button", null, "Ver " + (cm.length === 1 ? "1 comentário" : "os " + cm.length + " comentários")); cb2.type = "button"; cb2.addEventListener("click", abreCmts); cnt.appendChild(cb2); }
+  } else {
+    cnt.append(h("span", null, nCur ? "♥ " + nCur : ""));
+    var cb = h("button", null, cm.length ? cm.length + (cm.length === 1 ? " comentário" : " comentários") : ""); cb.type = "button"; cb.addEventListener("click", abreCmts);
     cnt.appendChild(cb);
   }
   var acts = h("div", "post-acts");
   var lk = actBtn(liked ? "Curtiu" : "Curtir", "i-heart", function(){ toggleLike(p); }, liked ? "liked" : ""); lk.setAttribute("aria-pressed", liked); lk.setAttribute("aria-label", liked ? "Descurtir" : "Curtir");
-  acts.append(lk, actBtn("Comentar", "i-chat", function(){ feed.open[p.id] = !feed.open[p.id]; updatePost(p); }));
+  acts.append(lk, actBtn("Comentar", "i-chat", abreCmts));
   if (!mine) acts.appendChild(actBtn("Mensagem", "i-send", function(){ openDm(p.user_id, p.nome); }));
-  var sh = actBtn("Compartilhar", "i-share", function(){ var tx = "Olha o que a " + (mine ? "gente" : firstName(p.nome)) + " compartilhou na Café, Graça & Fralda:\n\n" + String(p.texto || "").slice(0, 300) + "\n\nVeja a postagem: " + postUrl(p); window.open(waLink(tx, ""), "_blank", "noopener"); });
-  sh.classList.add("sh-b"); sh.setAttribute("aria-label", "Compartilhar no WhatsApp"); sh.title = "Compartilhar no WhatsApp"; acts.append(igBtn(function(){ var f0 = (p.fotos && p.fotos[0]) || p.foto; return { tag: "Mesa", title: "", body: String(p.texto || "").slice(0, 280), nome: p.nome, url: postUrl(p), img: f0 ? feed.urls[f0] : "" }; }, "ig-b"), sh);
+  var txWa = function(){ return "Olha o que a " + (mine ? "gente" : firstName(p.nome)) + " compartilhou na Café, Graça & Fralda:\n\n" + String(p.texto || "").slice(0, 300) + "\n\nVeja a postagem: " + postUrl(p); };
+  acts.append(h("span", "sp"), igBtn(function(){ var f0 = (p.fotos && p.fotos[0]) || p.foto; return { tag: "Mesa", title: "", body: String(p.texto || "").slice(0, 280), nome: p.nome, url: postUrl(p), img: f0 ? feed.urls[f0] : "", wa: waLink(txWa(), "") }; }, "ig-b sh-b", "i-share", "Compartilhar"));
   var cmts = (feed.open[p.id] || cm.length) ? renderCmts(p, cm, !!feed.open[p.id]) : null;
   if (comMidia) {   // estilo Instagram: foto, ações, curtidas, legenda com o nome, comentários
     midia.forEach(function(x){ el.appendChild(x); }); el.appendChild(acts); el.appendChild(cnt);
@@ -377,3 +380,6 @@ window.addEventListener("hashchange", function(){ $("searchPop").hidden = true; 
 // Mesa e A Casa são lugares separados: quem pode publicar nos dois escolhe onde, e cada publicação fica só no seu lugar
 $("pdDestCasa").addEventListener("click", function(){ postDlg.close(); if (!isShown("inicio")) go("inicio"); setTimeout(function(){ casaAbrir(); }, 350); });
 $("casaDestMesa").addEventListener("click", function(){ abrirPost({}); });
+
+// No celular, tocar na caixa de convite abre a tela cheia de publicar (mais espaço para escrever)
+$("postText").addEventListener("focus", function(){ if (window.matchMedia("(max-width:760px)").matches && auth.user) { this.blur(); abrirPost({}); } });

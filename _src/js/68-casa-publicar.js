@@ -35,7 +35,7 @@ function casaArquivos(inp, tipo, rx, chave, msg){
   var fs = Array.prototype.slice.call(inp.files || []); inp.value = "";
   fs.forEach(function(f){
     if (!rx.test(f.type)) return toast(msg);
-    if (f.size > CASA_MB * 1024 * 1024) return toast("O arquivo passa de " + CASA_MB + " MB.");
+    if (tipo !== "video" && f.size > CASA_MB * 1024 * 1024) return toast("O arquivo passa de " + CASA_MB + " MB.");
     if (casa[chave].length >= CASA_MAX[chave]) return toast("Máximo de " + CASA_MAX[chave] + " por postagem.");
     casa[chave].push({ blob: f, name: String(f.name || "arquivo").slice(0, 110) });
   });

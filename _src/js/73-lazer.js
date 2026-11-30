@@ -69,7 +69,7 @@ function renderLz(p){
   if (p.endereco) el.appendChild(h("p", "lz-end", "🧭 " + p.endereco));
   if (p.foto && lz.urls[p.foto]) { var im = h("img", "post-img"); im.src = lz.urls[p.foto]; im.alt = "Foto de " + p.nome_local; im.loading = "lazy"; el.appendChild(im); }
   var likes = lz.likes[p.id] || [], liked = likes.indexOf(uid()) > -1;
-  var acts = h("div", "post-acts");
+  var acts = h("div", "post-acts acts-txt");
   var lk = actBtn(likes.length ? (liked ? "Útil · " : "Útil · ") + likes.length : "Útil", "i-heart", function(){ toggleLzLike(p); }, liked ? "liked" : ""); lk.setAttribute("aria-pressed", liked);
   acts.append(lk, linkBtn("", mapsUrl(p), "i-arrow", "Ver no mapa"), linkBtn("", "https://wa.me/?text=" + encodeURIComponent(lzShare(p)), "i-share", "WhatsApp"));
   el.appendChild(acts); return el;

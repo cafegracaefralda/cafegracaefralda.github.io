@@ -52,7 +52,7 @@ function renderStories(){
 
 /* ---------- Novo story: escolhe a mídia e abre o editor ---------- */
 function storyEscolher(){
-  $("storyEscVideoTx").textContent = auth.vip ? "Vídeo (até 1 minuto)" : "Vídeo (até 15 segundos)"; $("storyEscolha").showModal();
+  $("storyEscVideoTx").textContent = "Vídeo"; $("storyEscolha").showModal();
 }
 storyInput.addEventListener("change", function(){
   var f = storyInput.files && storyInput.files[0]; storyInput.value = ""; if (!f) return;

@@ -238,6 +238,7 @@
             <div class="mesa-main">
               <div class="stories" id="storiesRow" aria-label="Stories"></div>
               <form class="card compose" id="postForm" autocomplete="off">
+                <div class="convite-top"><b>Tem café na mesa ☕</b><span id="conviteSub">Sirva-se e converse com a gente.</span></div>
                 <div class="compose-top"><span class="avatar" id="postAv">A</span>
                   <div class="cbox">
                     <textarea id="postText" maxlength="1500" rows="1" placeholder="Compartilhe algo com a nossa comunidade…" aria-label="Publicação"></textarea>
@@ -571,7 +572,7 @@
         </div>
         <div data-sub-panel="vips">
           <div class="cols-title"><span class="label" id="vipCount">VIPs</span></div>
-          <p class="hint">Pessoas de confiança que podem publicar em A Casa (Novidades) e colocar vídeo de até 1 minuto na Mesa e nos stories. No máximo 20.</p>
+          <p class="hint">Pessoas de confiança que podem publicar em A Casa (Novidades) e colocar vídeo na Mesa e nos stories. No máximo 20.</p>
           <div class="find-box vip-busca"><input id="vipBusca" type="search" placeholder="Buscar pessoa pelo nome para convidar" maxlength="40" autocomplete="off" aria-label="Buscar pessoa"><div id="vipRes" class="find-list"></div></div>
           <div class="mod-list" id="vipLista"></div>
         </div>
@@ -585,7 +586,7 @@
   <button class="story-x sheet-x" type="button" id="storyEscolhaX" aria-label="Fechar">×</button>
   <h3>Novo story</h3>
   <button class="btn btn-ghost btn-block" type="button" id="storyEscFoto"><svg><use href="#i-photo"/></svg>Foto</button>
-  <button class="btn btn-ghost btn-block" type="button" id="storyEscVideo"><svg><use href="#i-video"/></svg><span id="storyEscVideoTx">Vídeo (até 15 segundos)</span></button>
+  <button class="btn btn-ghost btn-block" type="button" id="storyEscVideo"><svg><use href="#i-video"/></svg><span id="storyEscVideoTx">Vídeo</span></button>
 </div></dialog>
 <dialog class="story-dlg sed-dlg" id="storyEd" aria-label="Novo story"><div class="sed-box">
   <div class="sed-top">
@@ -725,7 +726,7 @@
     <div class="pd-photos" id="pdPhotos" hidden></div>
     <div class="pd-rows">
       <button class="pd-row" type="button" id="pdAddFoto"><svg><use href="#i-photo"/></svg><span id="pdAddFotoTx">Adicionar foto (até 3)</span></button>
-      <button class="pd-row" type="button" id="pdAddVideo" hidden><svg><use href="#i-video"/></svg><span id="pdAddVideoTx">Adicionar vídeo (até 1 minuto)</span></button>
+      <button class="pd-row" type="button" id="pdAddVideo" hidden><svg><use href="#i-video"/></svg><span id="pdAddVideoTx">Adicionar vídeo</span></button>
       <button class="pd-row" type="button" id="pdAddPdf" hidden><svg><use href="#i-file"/></svg><span id="pdAddPdfTx">Anexar PDF (só administração)</span></button>
       <div class="pd-link pd-row" id="pdLinkRow" hidden><svg><use href="#i-link"/></svg><input id="pdLink" type="url" inputmode="url" maxlength="400" placeholder="Link (https://…)" aria-label="Link"></div>
     </div>

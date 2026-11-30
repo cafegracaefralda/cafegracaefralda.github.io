@@ -1527,7 +1527,7 @@ dialog.pd-dlg{width:min(520px,100%);max-height:100dvh;margin:auto}
 
 .av-link.has-story{box-shadow:0 0 0 2px var(--surface,#fff),0 0 0 4px var(--terra)}
 #dmTitle:hover{text-decoration:underline}
-@media (max-width:760px){ #postForm{display:none} .feed-tabs{margin-top:6px} }
+@media (max-width:760px){ .feed-tabs{margin-top:6px} }
 
 /* anúncios dentro de Novidades: mesma largura dos posts */
 #homeList .of-card{border-radius:0;margin:0;max-width:none;box-shadow:none;border-left:0;border-right:0}
@@ -1804,6 +1804,78 @@ dialog.ig-sheet::backdrop{background:rgba(20,12,8,.55)}
 .ig-op:first-of-type{border-color:rgba(182,91,58,.45);background:#FBF0E8}
 @media (min-width:761px){dialog.ig-sheet{margin:auto}.ig-box{border-radius:24px}}
 
+/* ========== Ações e comentários no padrão das redes modernas, com a cara da Casa ========== */
+.post-acts{display:flex!important;align-items:center;gap:0!important;padding:2px 8px 0!important;border:0!important}
+.post-acts button,.post-acts a{border:0!important;background:none!important;padding:0!important;width:46px;height:46px;min-width:46px;border-radius:50%!important;justify-content:center;color:#2B1F18!important;transition:transform .15s,background .2s}
+.post-acts button:hover{background:rgba(182,91,58,.08)!important}
+.post-acts button:active{transform:scale(.88)}
+.post-acts button svg{width:26px;height:26px;color:#2B1F18!important;stroke-width:1.7}
+.post-acts .lb{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;display:block!important}
+.post-acts>.sp{flex:1;display:block!important}
+.post-acts .liked{background:none!important}
+.post-acts .liked svg{color:#E0452B!important}
+.post-acts .liked svg path{fill:#E0452B}
+.post-acts>.sh-b{margin-left:0}
+.post-acts>.sh-b svg{width:24px;height:24px;color:#B65B3A!important}
+.post-count{display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;padding:0 16px 6px!important}
+.post-count b{font-family:var(--sans)!important;font-style:normal!important;font-size:14.5px!important;font-weight:700!important;color:#2B1F18}
+.post-count button{color:var(--muted)!important;font-size:14px!important;padding:2px 0!important}
+.post-count span{font-family:var(--sans)!important;font-style:normal!important;font-size:14px!important;font-weight:600;color:#B65B3A!important}
+.post .legenda{padding:0 16px 6px!important;font-size:15.5px;line-height:1.45}
+.post .post-more{display:block;margin:0 16px 8px!important;text-align:left;font-size:14px;color:var(--muted)!important;font-weight:500}
+.post-anexo{margin:6px 16px 10px!important}
+.post-quando{padding:2px 16px 14px!important}
+/* comentários */
+.post-cmts{padding:2px 16px 12px!important;border-top:0!important;display:grid;gap:10px}
+.post-cmt{display:flex;gap:10px;align-items:flex-start;padding:0!important;background:none!important}
+.post-cmt .avatar,.post-cmt .av-link{width:32px!important;height:32px!important;font-size:16px!important;flex:none}
+.post-cmt>div{min-width:0;flex:1}
+.post-cmt p{margin:0;font-size:14.5px;line-height:1.4}
+.post-cmt p>a.name-link,.post-cmt b{font-weight:700;margin-right:6px}
+.post-cmt .c-time{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+.post-cmt .link{font-size:12px;font-weight:600;color:var(--muted);margin:0 10px 0 0;padding:0}
+.post-cmt-form{display:flex;align-items:center;gap:10px;padding-top:4px}
+.post-cmt-form .avatar{width:32px;height:32px;font-size:16px;flex:none}
+.post-cmt-form input{height:44px;border-radius:999px!important;background:#F6EEE3!important;border:1px solid transparent!important;padding:0 16px!important;font-size:16px!important}
+.post-cmt-form input:focus{border-color:rgba(182,91,58,.5)!important;outline:0;background:#fff!important}
+.post-cmt-form .cm-send{width:40px;height:40px;border-radius:50%;border:0;background:#B65B3A;color:#fff;font-size:18px;font-weight:700;cursor:pointer;flex:none}
+.post-cmt-form .cm-send:disabled{opacity:.5}
+.ig-op:first-of-type{background:linear-gradient(135deg,#FBF0E8,#F7E3EE)}
+.post-count button{font-family:var(--sans)!important;font-style:normal!important;text-align:left}
+.post-cmts{background:none!important;border-top:0!important}
+.post-cmt>div{background:none!important;border:0!important;border-radius:0!important;padding:0!important}
+.post-cmt b{display:inline!important;font-size:inherit!important;margin:0 6px 0 0!important}
+.post-cmt .c-time{display:block;margin-top:3px}
+.post-cmt .avatar{box-shadow:none!important}
+.post .post-more{padding:0!important}
+.post .legenda[style*="line-clamp"]{padding-bottom:0!important}
+.post-cmt-form{background:none!important}
+.post-cmt .c-time{margin-left:0!important;padding:0!important;display:block}
+.post-cmt p>small{margin-left:0!important}
+
+/* cartões com texto nos botões (devocional da semana): pílulas com nome */
+.post-acts.acts-txt{gap:8px!important;padding:6px 16px 14px!important;flex-wrap:wrap}
+.post-acts.acts-txt button,.post-acts.acts-txt a{width:auto!important;height:auto!important;min-width:0!important;min-height:44px;padding:0 16px!important;border-radius:999px!important;border:1px solid rgba(60,40,25,.12)!important;background:#FBF6EE!important;display:inline-flex;gap:8px;font-size:14px!important;font-weight:600!important;color:#2B1F18!important}
+.post-acts.acts-txt button svg{width:20px;height:20px;color:#B65B3A!important}
+.post-acts.acts-txt .lb{position:static!important;width:auto;height:auto;overflow:visible;clip:auto}
+
+/* Caixa que convida a conversar na Mesa */
+#postForm{background:linear-gradient(135deg,#FFF7EC,#FBEAE0)!important;border:1px solid rgba(182,91,58,.18)!important;border-radius:20px!important;padding:14px 14px 12px!important;position:relative;overflow:hidden}
+#postForm:before{content:"☕";position:absolute;right:-6px;top:-14px;font-size:84px;opacity:.07;transform:rotate(-12deg);pointer-events:none}
+.convite-top{display:grid;gap:1px;margin:0 0 10px 2px}
+.convite-top b{font-family:var(--serif);font-size:22px;font-weight:600;color:#2B1F18;line-height:1.15}
+.convite-top span{font-size:14px;color:#7A5F4D}
+#postForm .cbox textarea{background:#fff!important;border:1px solid rgba(60,40,25,.10)!important;border-radius:999px!important;min-height:46px;padding:12px 18px!important;resize:none;overflow:hidden}
+#postForm .cbox-bar{padding-top:8px}
+@media (max-width:760px){
+  #postForm{display:block!important;margin:10px 12px 4px!important;border-radius:20px!important;border-left:1px solid rgba(182,91,58,.18)!important;border-right:1px solid rgba(182,91,58,.18)!important}
+  #postForm .cbox-bar{display:none}
+  #postForm .compose-top .avatar{display:none}
+  #postForm textarea{height:46px}
+}
+#postForm .cbox{background:transparent!important;border:0!important;box-shadow:none!important}
+#postForm .cbox-bar{padding-left:4px}
+
 </style>
 </head>
 <body>
@@ -2051,6 +2123,7 @@ dialog.ig-sheet::backdrop{background:rgba(20,12,8,.55)}
             <div class="mesa-main">
               <div class="stories" id="storiesRow" aria-label="Stories"></div>
               <form class="card compose" id="postForm" autocomplete="off">
+                <div class="convite-top"><b>Tem café na mesa ☕</b><span id="conviteSub">Sirva-se e converse com a gente.</span></div>
                 <div class="compose-top"><span class="avatar" id="postAv">A</span>
                   <div class="cbox">
                     <textarea id="postText" maxlength="1500" rows="1" placeholder="Compartilhe algo com a nossa comunidade…" aria-label="Publicação"></textarea>
@@ -2384,7 +2457,7 @@ dialog.ig-sheet::backdrop{background:rgba(20,12,8,.55)}
         </div>
         <div data-sub-panel="vips">
           <div class="cols-title"><span class="label" id="vipCount">VIPs</span></div>
-          <p class="hint">Pessoas de confiança que podem publicar em A Casa (Novidades) e colocar vídeo de até 1 minuto na Mesa e nos stories. No máximo 20.</p>
+          <p class="hint">Pessoas de confiança que podem publicar em A Casa (Novidades) e colocar vídeo na Mesa e nos stories. No máximo 20.</p>
           <div class="find-box vip-busca"><input id="vipBusca" type="search" placeholder="Buscar pessoa pelo nome para convidar" maxlength="40" autocomplete="off" aria-label="Buscar pessoa"><div id="vipRes" class="find-list"></div></div>
           <div class="mod-list" id="vipLista"></div>
         </div>
@@ -2398,7 +2471,7 @@ dialog.ig-sheet::backdrop{background:rgba(20,12,8,.55)}
   <button class="story-x sheet-x" type="button" id="storyEscolhaX" aria-label="Fechar">×</button>
   <h3>Novo story</h3>
   <button class="btn btn-ghost btn-block" type="button" id="storyEscFoto"><svg><use href="#i-photo"/></svg>Foto</button>
-  <button class="btn btn-ghost btn-block" type="button" id="storyEscVideo"><svg><use href="#i-video"/></svg><span id="storyEscVideoTx">Vídeo (até 15 segundos)</span></button>
+  <button class="btn btn-ghost btn-block" type="button" id="storyEscVideo"><svg><use href="#i-video"/></svg><span id="storyEscVideoTx">Vídeo</span></button>
 </div></dialog>
 <dialog class="story-dlg sed-dlg" id="storyEd" aria-label="Novo story"><div class="sed-box">
   <div class="sed-top">
@@ -2538,7 +2611,7 @@ dialog.ig-sheet::backdrop{background:rgba(20,12,8,.55)}
     <div class="pd-photos" id="pdPhotos" hidden></div>
     <div class="pd-rows">
       <button class="pd-row" type="button" id="pdAddFoto"><svg><use href="#i-photo"/></svg><span id="pdAddFotoTx">Adicionar foto (até 3)</span></button>
-      <button class="pd-row" type="button" id="pdAddVideo" hidden><svg><use href="#i-video"/></svg><span id="pdAddVideoTx">Adicionar vídeo (até 1 minuto)</span></button>
+      <button class="pd-row" type="button" id="pdAddVideo" hidden><svg><use href="#i-video"/></svg><span id="pdAddVideoTx">Adicionar vídeo</span></button>
       <button class="pd-row" type="button" id="pdAddPdf" hidden><svg><use href="#i-file"/></svg><span id="pdAddPdfTx">Anexar PDF (só administração)</span></button>
       <div class="pd-link pd-row" id="pdLinkRow" hidden><svg><use href="#i-link"/></svg><input id="pdLink" type="url" inputmode="url" maxlength="400" placeholder="Link (https://…)" aria-label="Link"></div>
     </div>
@@ -4105,6 +4178,7 @@ var PAGE = 15;
 // Convites para publicar (um por visita, sempre com o nome da pessoa)
 var PH_IDX = Math.floor(Math.random() * 4);
 function phCompartilhe(n){
+  if (window.matchMedia("(max-width:760px)").matches) return "Conta pra gente, " + n + "…";
   return ["Puxe a cadeira, " + n + ". O que vamos compartilhar hoje?", "Tem café na mesa, " + n + ". Conta pra gente…", "Compartilhe algo com a nossa comunidade, " + n + "…", "Uma dica, um desabafo ou uma graça do dia, " + n + "?"][PH_IDX];
 }
 function uid(){ return auth.user ? auth.user.id : ""; }
@@ -4329,7 +4403,7 @@ function renderPost(p){
   mb.addEventListener("click", function(e){ e.stopPropagation(); var open = menu.hidden; $$(".pmenu").forEach(function(m2){ m2.hidden = true; }); menu.hidden = !open; });
   mw.append(mb, menu); top.appendChild(mw);
   var ptx = h("p", "post-text"); ptx.appendChild(richText(p.texto)); el.appendChild(top); var midia = [], cartoes = [], vm = null;
-  if (String(p.texto || "").length > 260) { ptx.style.cssText = "display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden"; vm = h("button", "post-more", "ver mais"); vm.type = "button"; vm.style.margin = "-6px 16px 10px"; vm.addEventListener("click", function(){ ptx.style.cssText = ""; vm.remove(); }); }
+  if (String(p.texto || "").length > 260) { ptx.style.cssText = "display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;padding-bottom:0"; vm = h("button", "post-more", "ver mais"); vm.type = "button"; vm.style.margin = "2px 16px 10px"; vm.addEventListener("click", function(){ ptx.style.cssText = ""; vm.remove(); }); }
   var fl = p.fotos && p.fotos.length ? p.fotos : (p.foto ? [p.foto] : []);
   if (fl.length) midia.push(galeria(fl.map(function(f){ return feed.urls[f] || ""; }), "Foto publicada por " + p.nome, function(){ if ((feed.likes[p.id] || []).indexOf(uid()) < 0) toggleLike(p); }));
   if (p.video && feed.urls[p.video]) midia.push(videoEl(feed.urls[p.video], "post-video"));
@@ -4344,20 +4418,22 @@ function renderPost(p){
   var likes = feed.likes[p.id] || [], liked = likes.indexOf(uid()) > -1, cm = feed.cmts[p.id] || [];
   var comMidia = midia.length > 0;
   var cnt = h("div", "post-count");
-  if (comMidia) cnt.append(h("b", null, likes.length ? likes.length + (likes.length === 1 ? " curtida" : " curtidas") : "Seja a primeira pessoa a curtir"));
-  if (comMidia && cm.length) { var cb2 = h("button", null, cm.length + (cm.length === 1 ? " comentário" : " comentários")); cb2.type = "button"; cb2.addEventListener("click", function(){ feed.open[p.id] = !feed.open[p.id]; updatePost(p); }); cnt.appendChild(cb2); }
-
-  else {
-    cnt.append(h("span", null, likes.length ? "♥ " + likes.length + (likes.length === 1 ? " curtida" : " curtidas") : ""));
-    var cb = h("button", null, cm.length ? cm.length + (cm.length === 1 ? " comentário" : " comentários") : ""); cb.type = "button"; cb.addEventListener("click", function(){ feed.open[p.id] = !feed.open[p.id]; updatePost(p); });
+  var nCur = likes.length ? likes.length + (likes.length === 1 ? " curtida" : " curtidas") : "";
+  function abreCmts(){ feed.open[p.id] = !feed.open[p.id]; updatePost(p); }
+  if (comMidia) {
+    cnt.append(h("b", null, nCur || "Seja a primeira pessoa a curtir"));
+    if (cm.length) { var cb2 = h("button", null, "Ver " + (cm.length === 1 ? "1 comentário" : "os " + cm.length + " comentários")); cb2.type = "button"; cb2.addEventListener("click", abreCmts); cnt.appendChild(cb2); }
+  } else {
+    cnt.append(h("span", null, nCur ? "♥ " + nCur : ""));
+    var cb = h("button", null, cm.length ? cm.length + (cm.length === 1 ? " comentário" : " comentários") : ""); cb.type = "button"; cb.addEventListener("click", abreCmts);
     cnt.appendChild(cb);
   }
   var acts = h("div", "post-acts");
   var lk = actBtn(liked ? "Curtiu" : "Curtir", "i-heart", function(){ toggleLike(p); }, liked ? "liked" : ""); lk.setAttribute("aria-pressed", liked); lk.setAttribute("aria-label", liked ? "Descurtir" : "Curtir");
-  acts.append(lk, actBtn("Comentar", "i-chat", function(){ feed.open[p.id] = !feed.open[p.id]; updatePost(p); }));
+  acts.append(lk, actBtn("Comentar", "i-chat", abreCmts));
   if (!mine) acts.appendChild(actBtn("Mensagem", "i-send", function(){ openDm(p.user_id, p.nome); }));
-  var sh = actBtn("Compartilhar", "i-share", function(){ var tx = "Olha o que a " + (mine ? "gente" : firstName(p.nome)) + " compartilhou na Café, Graça & Fralda:\n\n" + String(p.texto || "").slice(0, 300) + "\n\nVeja a postagem: " + postUrl(p); window.open(waLink(tx, ""), "_blank", "noopener"); });
-  sh.classList.add("sh-b"); sh.setAttribute("aria-label", "Compartilhar no WhatsApp"); sh.title = "Compartilhar no WhatsApp"; acts.append(igBtn(function(){ var f0 = (p.fotos && p.fotos[0]) || p.foto; return { tag: "Mesa", title: "", body: String(p.texto || "").slice(0, 280), nome: p.nome, url: postUrl(p), img: f0 ? feed.urls[f0] : "" }; }, "ig-b"), sh);
+  var txWa = function(){ return "Olha o que a " + (mine ? "gente" : firstName(p.nome)) + " compartilhou na Café, Graça & Fralda:\n\n" + String(p.texto || "").slice(0, 300) + "\n\nVeja a postagem: " + postUrl(p); };
+  acts.append(h("span", "sp"), igBtn(function(){ var f0 = (p.fotos && p.fotos[0]) || p.foto; return { tag: "Mesa", title: "", body: String(p.texto || "").slice(0, 280), nome: p.nome, url: postUrl(p), img: f0 ? feed.urls[f0] : "", wa: waLink(txWa(), "") }; }, "ig-b sh-b", "i-share", "Compartilhar"));
   var cmts = (feed.open[p.id] || cm.length) ? renderCmts(p, cm, !!feed.open[p.id]) : null;
   if (comMidia) {   // estilo Instagram: foto, ações, curtidas, legenda com o nome, comentários
     midia.forEach(function(x){ el.appendChild(x); }); el.appendChild(acts); el.appendChild(cnt);
@@ -4472,6 +4548,9 @@ window.addEventListener("hashchange", function(){ $("searchPop").hidden = true; 
 // Mesa e A Casa são lugares separados: quem pode publicar nos dois escolhe onde, e cada publicação fica só no seu lugar
 $("pdDestCasa").addEventListener("click", function(){ postDlg.close(); if (!isShown("inicio")) go("inicio"); setTimeout(function(){ casaAbrir(); }, 350); });
 $("casaDestMesa").addEventListener("click", function(){ abrirPost({}); });
+
+// No celular, tocar na caixa de convite abre a tela cheia de publicar (mais espaço para escrever)
+$("postText").addEventListener("focus", function(){ if (window.matchMedia("(max-width:760px)").matches && auth.user) { this.blur(); abrirPost({}); } });
 
 
 // Indicar um profissional (membros logados). A indicação só aparece no site depois que a equipe aprova.
@@ -5009,7 +5088,7 @@ function renderDestaque(){
     el.appendChild(casaHead("📖 Devocional da semana · 5 minutos"));
     el.appendChild(h("h3", null, a.title));
     el.appendChild(h("p", "of-verse", quoteVerse(a.passage[0]) + " — " + a.passage[1]));
-    var acts = h("div", "post-acts");
+    var acts = h("div", "post-acts acts-txt");
     var read = h("button", null); read.type = "button"; read.append(icon("i-book"), document.createTextNode("Ler agora")); read.addEventListener("click", function(){ openReader(a); });
     acts.append(read, linkBtn("", "https://wa.me/?text=" + encodeURIComponent(shareText(a)), "i-share", "Compartilhar"), igBtn({ acao: "ler", title: a.title, body: a.passage[0] }));
     el.appendChild(acts);
@@ -5237,7 +5316,7 @@ function renderPub(p, prefix){
   }
   var acts = h("div", "post-acts");
   var lk = actBtn(liked ? "Curtiu" : "Curtir", "i-heart", function(){ togglePubLike(p); }, liked ? "liked" : ""); lk.setAttribute("aria-pressed", !!liked);
-  acts.append(lk, actBtn("Comentar", "i-chat", function(){ pub.open[p.id] = !pub.open[p.id]; updatePub(p); }), linkBtn("", "https://wa.me/?text=" + encodeURIComponent(pubShareText(p)), "i-share", "WhatsApp"), igBtn(function(){ return { tag: p.oficial ? "Da Casa" : "Prateleira", title: p.titulo || (p.texto || "").split("\n")[0].slice(0, 70) || "Publicação da comunidade", body: p.titulo ? (p.texto || "") : (p.texto || "").slice(70), nome: p.oficial ? "Café, Graça & Fralda" : p.autor, url: pubUrl(p), img: (p.fotos && p.fotos.length ? p.fotos[0] : p.foto) ? pubImgUrl(p) : "" }; }));
+  acts.append(lk, actBtn("Comentar", "i-chat", function(){ pub.open[p.id] = !pub.open[p.id]; updatePub(p); }), h("span", "sp"), igBtn(function(){ return { tag: p.oficial ? "Da Casa" : "Prateleira", title: p.titulo || (p.texto || "").split("\n")[0].slice(0, 70) || "Publicação da comunidade", body: p.titulo ? (p.texto || "") : (p.texto || "").slice(70), nome: p.oficial ? "Café, Graça & Fralda" : p.autor, url: pubUrl(p), img: pubImgUrl(p), wa: "https://wa.me/?text=" + encodeURIComponent(pubShareText(p)) }; }, "ig-b sh-b", "i-share", "Compartilhar"));
   el.appendChild(acts);
   if (pub.open[p.id] || cm.length) el.appendChild(renderPubCmts(p, cm, !!pub.open[p.id]));
   return el;
@@ -5344,7 +5423,7 @@ function casaArquivos(inp, tipo, rx, chave, msg){
   var fs = Array.prototype.slice.call(inp.files || []); inp.value = "";
   fs.forEach(function(f){
     if (!rx.test(f.type)) return toast(msg);
-    if (f.size > CASA_MB * 1024 * 1024) return toast("O arquivo passa de " + CASA_MB + " MB.");
+    if (tipo !== "video" && f.size > CASA_MB * 1024 * 1024) return toast("O arquivo passa de " + CASA_MB + " MB.");
     if (casa[chave].length >= CASA_MAX[chave]) return toast("Máximo de " + CASA_MAX[chave] + " por postagem.");
     casa[chave].push({ blob: f, name: String(f.name || "arquivo").slice(0, 110) });
   });
@@ -5712,7 +5791,7 @@ function renderStories(){
 
 /* ---------- Novo story: escolhe a mídia e abre o editor ---------- */
 function storyEscolher(){
-  $("storyEscVideoTx").textContent = auth.vip ? "Vídeo (até 1 minuto)" : "Vídeo (até 15 segundos)"; $("storyEscolha").showModal();
+  $("storyEscVideoTx").textContent = "Vídeo"; $("storyEscolha").showModal();
 }
 storyInput.addEventListener("change", function(){
   var f = storyInput.files && storyInput.files[0]; storyInput.value = ""; if (!f) return;
@@ -5920,7 +5999,7 @@ function renderLz(p){
   if (p.endereco) el.appendChild(h("p", "lz-end", "🧭 " + p.endereco));
   if (p.foto && lz.urls[p.foto]) { var im = h("img", "post-img"); im.src = lz.urls[p.foto]; im.alt = "Foto de " + p.nome_local; im.loading = "lazy"; el.appendChild(im); }
   var likes = lz.likes[p.id] || [], liked = likes.indexOf(uid()) > -1;
-  var acts = h("div", "post-acts");
+  var acts = h("div", "post-acts acts-txt");
   var lk = actBtn(likes.length ? (liked ? "Útil · " : "Útil · ") + likes.length : "Útil", "i-heart", function(){ toggleLzLike(p); }, liked ? "liked" : ""); lk.setAttribute("aria-pressed", liked);
   acts.append(lk, linkBtn("", mapsUrl(p), "i-arrow", "Ver no mapa"), linkBtn("", "https://wa.me/?text=" + encodeURIComponent(lzShare(p)), "i-share", "WhatsApp"));
   el.appendChild(acts); return el;
@@ -6030,17 +6109,18 @@ function igMenu(o){
     d.addEventListener("click", function(e){ if (e.target === d) d.close(); }); document.body.appendChild(d);
   }
   d.innerHTML = ""; var box = h("div", "sheet-box ig-box");
-  box.appendChild(h("h3", null, "Compartilhar"));
+  box.appendChild(h("h3", null, "Compartilhar a postagem"));
   function op(tit, sub, fn){ var b = h("button", "ig-op"); b.type = "button"; b.append(h("b", null, tit), h("small", null, sub)); b.addEventListener("click", function(){ d.close(); fn(); }); box.appendChild(b); }
   op("Nos Stories do Instagram", "Cria a imagem da postagem e copia o link para o adesivo Link", function(){ igStory(o); });
   op("Mandar o link da postagem", "Abre o menu do celular (Instagram, WhatsApp, mensagens…)", function(){ igCompartilhar(o); });
+  if (o.wa) op("Enviar no WhatsApp", "Abre uma conversa com a postagem e o link", function(){ window.open(o.wa, "_blank", "noopener"); });
   op("Copiar o link", (o.url || SITE_URL).replace(/^https?:\/\//, ""), function(){ copyText(o.url || SITE_URL, "Link da postagem copiado."); });
   var x = h("button", "btn btn-ghost", "Agora não"); x.type = "button"; x.addEventListener("click", function(){ d.close(); }); box.appendChild(x);
   d.appendChild(box); d.showModal();
 }
-function igBtn(o, cls){
-  var b = h("button", cls || null); b.type = "button"; var lb = h("span", "lb"); lb.textContent = "Instagram"; b.append(icon("i-ig"), lb); b.title = "Compartilhar no Instagram";
-  b.setAttribute("aria-label", "Compartilhar no Instagram"); b.addEventListener("click", function(){ igMenu(typeof o === "function" ? o() : o); }); return b;
+function igBtn(o, cls, ic, label){
+  var b = h("button", cls || null); b.type = "button"; var lb = h("span", "lb"); lb.textContent = label || "Instagram"; b.append(icon(ic || "i-ig"), lb); b.title = label ? "Compartilhar" : "Compartilhar no Instagram";
+  b.setAttribute("aria-label", label || "Compartilhar no Instagram"); b.addEventListener("click", function(){ igMenu(typeof o === "function" ? o() : o); }); return b;
 }
 
 
@@ -6092,21 +6172,14 @@ function galeria(srcs, alt, onDouble){
   return wrap;
 }
 
-// Vídeo de até 1 minuto e 30 MB (conferido no aparelho). Devolve { ok, ext, tipo, segundos } ou { erro }.
-var VIDEO_MAX_S = 60, VIDEO_MAX_MB = 30;
-function videoCheck(file, maxS){
-  maxS = maxS || VIDEO_MAX_S;
+// Vídeo: sobe qualquer vídeo, sem olhar tamanho nem duração. Só garante que é um vídeo e escolhe o rótulo (mp4, mov ou webm) que o servidor aceita.
+function videoCheck(file){
   return new Promise(function(resolve){
-    var tipo = String(file.type || "").toLowerCase(), ext = /webm/.test(tipo) ? "webm" : /quicktime|mov/.test(tipo) || /\.mov$/i.test(file.name || "") ? "mov" : /mp4|m4v/.test(tipo) || /\.(mp4|m4v)$/i.test(file.name || "") ? "mp4" : "";
-    if (!ext) return resolve({ erro: "Use um vídeo MP4, MOV ou WebM." });
-    if (file.size > VIDEO_MAX_MB * 1024 * 1024) return resolve({ erro: "O vídeo passa de " + VIDEO_MAX_MB + " MB. Escolha um mais curto ou mais leve." });
-    var v = document.createElement("video"), url = URL.createObjectURL(file), fim = false;
-    function sai(r){ if (fim) return; fim = true; URL.revokeObjectURL(url); resolve(r); }
-    v.preload = "metadata"; v.muted = true;
-    v.onloadedmetadata = function(){ var d = v.duration; if (isFinite(d) && d > maxS + 0.5) sai({ erro: "O vídeo passa de " + (maxS >= 60 ? "1 minuto" : maxS + " segundos") + " (" + Math.round(d) + " s). Corte e tente de novo." }); else sai({ ok: true, ext: ext, tipo: ext === "mov" ? "video/quicktime" : ext === "webm" ? "video/webm" : "video/mp4", segundos: isFinite(d) ? d : 0 }); };
-    v.onerror = function(){ sai({ ok: true, ext: ext, tipo: ext === "mov" ? "video/quicktime" : ext === "webm" ? "video/webm" : "video/mp4", segundos: 0 }); };   // sem leitura de duração (ex.: HEVC): vale o limite de tamanho
-    setTimeout(function(){ sai({ ok: true, ext: ext, tipo: ext === "mov" ? "video/quicktime" : ext === "webm" ? "video/webm" : "video/mp4", segundos: 0 }); }, 4000);
-    v.src = url;
+    var tipo = String(file.type || "").toLowerCase(), nome = String(file.name || "");
+    var ehVideo = /^video\//.test(tipo) || /\.(mp4|m4v|mov|webm|3gp|3g2|mkv|avi|mpg|mpeg|hevc|ts)$/i.test(nome);
+    if (!ehVideo) return resolve({ erro: "Escolha um arquivo de vídeo." });
+    var ext = /webm/.test(tipo) || /\.webm$/i.test(nome) ? "webm" : /quicktime/.test(tipo) || /\.mov$/i.test(nome) ? "mov" : "mp4";
+    resolve({ ok: true, ext: ext, tipo: ext === "mov" ? "video/quicktime" : ext === "webm" ? "video/webm" : "video/mp4", segundos: 0 });
   });
 }
 function videoEl(src, cls){
@@ -6235,7 +6308,7 @@ $("sedPost").addEventListener("click", function(){
   var video = m.kind === "video", ext = video ? m.ext : "jpg", path = uid() + "/" + newUuid() + "." + ext, tipo = video ? m.tipo : "image/jpeg";
   var els = sedLimpa();
   sb.storage.from("mural").upload(path, m.blob, { contentType: tipo, upsert: false }).then(function(u){
-    if (u && u.error) throw new Error("arquivo");
+    if (u && u.error) { var ea = new Error("arquivo"); ea.detail = String(u.error.message || u.error.error || ""); throw ea; }
     var row = video ? { video: path } : { foto: path };
     if (els.length) row.elementos = els;
     return sb.from("stories").insert(row).select("id").then(function(r){
@@ -6247,7 +6320,7 @@ $("sedPost").addEventListener("click", function(){
   }).then(function(r){
     if (r.error) { sb.storage.from("mural").remove([path]); throw new Error(String(r.error.message || "").indexOf("muito_rapido") > -1 ? "rapido" : "story"); }
     sedFechar(); toast("Story publicado. Some em 24 horas."); loadStories();
-  }).catch(function(err){ toast(err.message === "rapido" ? "Calma! Muitos stories hoje." : err.message === "arquivo" ? "Não foi possível enviar o arquivo." : "Não foi possível publicar o story."); }).then(function(){ sed.busy = false; $("sedPost").disabled = false; });
+  }).catch(function(err){ toast(err.message === "rapido" ? "Calma! Muitos stories hoje." : err.message === "arquivo" ? (/size|exceed|large|413|too big/i.test(err.detail || "") ? "O vídeo é maior do que o servidor aceita agora." : "Não foi possível enviar o arquivo. " + String(err.detail || "").slice(0, 60)).trim() : "Não foi possível publicar o story."); }).then(function(){ sed.busy = false; $("sedPost").disabled = false; });
 });
 
 // ----- quem assiste: itens por cima da mídia, enquete que dá para votar -----

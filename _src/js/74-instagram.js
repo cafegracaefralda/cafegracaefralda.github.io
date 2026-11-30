@@ -61,15 +61,16 @@ function igMenu(o){
     d.addEventListener("click", function(e){ if (e.target === d) d.close(); }); document.body.appendChild(d);
   }
   d.innerHTML = ""; var box = h("div", "sheet-box ig-box");
-  box.appendChild(h("h3", null, "Compartilhar"));
+  box.appendChild(h("h3", null, "Compartilhar a postagem"));
   function op(tit, sub, fn){ var b = h("button", "ig-op"); b.type = "button"; b.append(h("b", null, tit), h("small", null, sub)); b.addEventListener("click", function(){ d.close(); fn(); }); box.appendChild(b); }
   op("Nos Stories do Instagram", "Cria a imagem da postagem e copia o link para o adesivo Link", function(){ igStory(o); });
   op("Mandar o link da postagem", "Abre o menu do celular (Instagram, WhatsApp, mensagens…)", function(){ igCompartilhar(o); });
+  if (o.wa) op("Enviar no WhatsApp", "Abre uma conversa com a postagem e o link", function(){ window.open(o.wa, "_blank", "noopener"); });
   op("Copiar o link", (o.url || SITE_URL).replace(/^https?:\/\//, ""), function(){ copyText(o.url || SITE_URL, "Link da postagem copiado."); });
   var x = h("button", "btn btn-ghost", "Agora não"); x.type = "button"; x.addEventListener("click", function(){ d.close(); }); box.appendChild(x);
   d.appendChild(box); d.showModal();
 }
-function igBtn(o, cls){
-  var b = h("button", cls || null); b.type = "button"; var lb = h("span", "lb"); lb.textContent = "Instagram"; b.append(icon("i-ig"), lb); b.title = "Compartilhar no Instagram";
-  b.setAttribute("aria-label", "Compartilhar no Instagram"); b.addEventListener("click", function(){ igMenu(typeof o === "function" ? o() : o); }); return b;
+function igBtn(o, cls, ic, label){
+  var b = h("button", cls || null); b.type = "button"; var lb = h("span", "lb"); lb.textContent = label || "Instagram"; b.append(icon(ic || "i-ig"), lb); b.title = label ? "Compartilhar" : "Compartilhar no Instagram";
+  b.setAttribute("aria-label", label || "Compartilhar no Instagram"); b.addEventListener("click", function(){ igMenu(typeof o === "function" ? o() : o); }); return b;
 }

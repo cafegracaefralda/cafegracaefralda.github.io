@@ -119,7 +119,7 @@ $("sedPost").addEventListener("click", function(){
   var video = m.kind === "video", ext = video ? m.ext : "jpg", path = uid() + "/" + newUuid() + "." + ext, tipo = video ? m.tipo : "image/jpeg";
   var els = sedLimpa();
   sb.storage.from("mural").upload(path, m.blob, { contentType: tipo, upsert: false }).then(function(u){
-    if (u && u.error) throw new Error("arquivo");
+    if (u && u.error) { var ea = new Error("arquivo"); ea.detail = String(u.error.message || u.error.error || ""); throw ea; }
     var row = video ? { video: path } : { foto: path };
     if (els.length) row.elementos = els;
     return sb.from("stories").insert(row).select("id").then(function(r){
@@ -131,7 +131,7 @@ $("sedPost").addEventListener("click", function(){
   }).then(function(r){
     if (r.error) { sb.storage.from("mural").remove([path]); throw new Error(String(r.error.message || "").indexOf("muito_rapido") > -1 ? "rapido" : "story"); }
     sedFechar(); toast("Story publicado. Some em 24 horas."); loadStories();
-  }).catch(function(err){ toast(err.message === "rapido" ? "Calma! Muitos stories hoje." : err.message === "arquivo" ? "Não foi possível enviar o arquivo." : "Não foi possível publicar o story."); }).then(function(){ sed.busy = false; $("sedPost").disabled = false; });
+  }).catch(function(err){ toast(err.message === "rapido" ? "Calma! Muitos stories hoje." : err.message === "arquivo" ? (/size|exceed|large|413|too big/i.test(err.detail || "") ? "O vídeo é maior do que o servidor aceita agora." : "Não foi possível enviar o arquivo. " + String(err.detail || "").slice(0, 60)).trim() : "Não foi possível publicar o story."); }).then(function(){ sed.busy = false; $("sedPost").disabled = false; });
 });
 
 // ----- quem assiste: itens por cima da mídia, enquete que dá para votar -----
