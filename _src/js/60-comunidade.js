@@ -37,11 +37,13 @@ function vizVisible(){
 }
 function loadMemberInds(){
   if (!sb) return;
-  sb.from("indicacoes_membros").select("id,autor,nome,categoria,especialidade,onde,atendimento,plano,planos,como_conheceu,porque,contato,aprovado").order("criado_em", { ascending: false }).limit(60).then(function(r){
+  var cols = "id,autor,nome,categoria,especialidade,onde,atendimento,plano,planos,como_conheceu,porque,contato,aprovado";
+  function consulta(cs){ return sb.from("indicacoes_membros").select(cs).order("criado_em", { ascending: false }).limit(60); }
+  consulta(cols + ",user_id").then(function(r){ return r.error ? consulta(cols) : r; }).then(function(r){   // com user_id o nome de quem indicou vira link para o perfil; sem ele, segue como texto
     if (!r.data) return;
     fromMembers = r.data.map(function(x){
       var c = String(x.contato || "").trim(), d = c.replace(/\D/g, "");
-      return { cat: x.categoria, nome: x.nome, oque: x.especialidade, onde: x.onde, modo: x.atendimento, porque: x.porque, como: x.como_conheceu, por: x.autor,
+      return { cat: x.categoria, nome: x.nome, oque: x.especialidade, onde: x.onde, modo: x.atendimento, porque: x.porque, como: x.como_conheceu, por: x.autor, porId: x.user_id || "",
         plano: x.plano === "plano" ? "Aceita plano de saúde: " + x.planos : "Atendimento particular", pend: !x.aprovado,
         whatsapp: d.length >= 10 && c.charAt(0) !== "@" ? d : "", instagram: c.charAt(0) === "@" ? c : "" };
     });
@@ -73,7 +75,7 @@ function renderFridge(filter){
     var meta = [p.onde, p.modo].filter(Boolean).join(" · "); if (meta) li.appendChild(h("p", "note-meta", meta));
     if (p.plano) li.appendChild(h("p", "note-meta2", p.plano));
     if (p.como) li.appendChild(h("p", "note-meta2", "Como conheceu: " + p.como));
-    if (p.por) li.appendChild(h("p", "note-by", "Indicado por " + p.por));
+    if (p.por) { var by = h("p", "note-by"); by.append("Indicado por ", p.porId ? nameLink(p.por, p.porId) : p.por); li.appendChild(by); }
     if (acts.childNodes.length) li.append(acts);
     fridge.appendChild(li);
   });

@@ -55,7 +55,8 @@ function renderLazer(){
 function renderLz(p){
   var mine = p.user_id === uid(), el = h("article", "post lz-card"); el.id = "lz-" + p.id;
   var top = h("div", "post-top"), who = h("div", "grow");
-  who.append(h("b", null, p.nome_local), h("small", null, "📍 " + p.cidade + ", " + p.uf + " · indicado por " + (mine ? "você" : p.autor) + " · " + ago(p.criado_em)));
+  var sm = h("small"); sm.append("📍 " + p.cidade + ", " + p.uf + " · indicado por ", p.user_id ? nameLink(mine ? "você" : p.autor, p.user_id) : (mine ? "você" : p.autor), " · " + ago(p.criado_em));
+  who.append(h("b", null, p.nome_local), sm);
   top.append(h("span", "avatar", "📍"), who);
   var mw = h("div", "pmenu-wrap"), mb = h("button", "pmore", "⋯"); mb.type = "button"; mb.setAttribute("aria-label", "Mais opções");
   var menu = h("div", "pmenu"); menu.hidden = true;
