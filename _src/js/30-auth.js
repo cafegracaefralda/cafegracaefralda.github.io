@@ -45,13 +45,14 @@ auth.signOut = function(){ if (sb) sb.auth.signOut(); };
 function setSession(session){
   auth.user = session && session.user ? session.user : null;
   if (!auth.user) auth.apelido = "";
-  auth.admin = false; auth.vip = false;
+  auth.admin = false; auth.vip = false; auth.parceiro = null;
   var primeira = !auth.ready;
   auth.ready = true;
   if (primeira && auth.user && !location.hash) { history.replaceState(null, "", "#mesa"); if (typeof renderRoute === "function") renderRoute(); }
   emitAuth();
   if (auth.user && sb) {
     sb.rpc("eh_admin").then(function(r){ auth.admin = !!(r && r.data === true); emitAuth(); });
+    sb.rpc("parceiro_vincular").then(function(r){ auth.parceiro = r && !r.error && r.data && r.data[0] ? r.data[0] : null; if (auth.parceiro && typeof parcRegistra === "function") parcRegistra(auth.parceiro); emitAuth(); });
     sb.rpc("eh_vip").then(function(r){ auth.vip = !!(r && r.data === true) || auth.admin === true; emitAuth(); });
   }
 }

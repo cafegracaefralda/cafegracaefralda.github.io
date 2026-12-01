@@ -1864,3 +1864,57 @@ dialog.ig-sheet::backdrop{background:rgba(20,12,8,.55)}
 .an-colar input{flex:1;min-width:0;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px}
 .an-colar .btn{min-height:48px;flex:none}
 .an-ou{text-align:center;margin:2px 0 0}
+
+/* ========== Colunas (parceiros da Casa) ========== */
+.selo-mini{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#1D9BF0;color:#fff;font-size:9px;font-weight:800;line-height:1;vertical-align:1px;margin-left:2px}
+.col-wrap{max-width:760px}
+.col-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 14px}
+.col-head h2{font-size:clamp(30px,5vw,44px);margin:0}
+.col-head .muted{margin:2px 0 0}
+.col-chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.col-grid{display:grid;gap:14px}
+.col-card{background:#fff;border:1px solid rgba(60,40,25,.09);border-radius:18px;overflow:hidden}
+.col-capa-link{display:block;aspect-ratio:16/9;background:var(--sand)}
+.col-capa-img{width:100%;height:100%;object-fit:cover;display:block}
+.col-corpo{padding:16px 18px 16px;display:grid;gap:6px}
+.col-tag{justify-self:start;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#B65B3A;background:#FBEAE0;border-radius:999px;padding:3px 10px}
+.col-by{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:13.5px;color:var(--muted)}
+.col-by-nome{font-weight:700;color:#2B1F18;text-decoration:none}
+.col-corpo h3{font-size:clamp(24px,4vw,30px);line-height:1.15;margin:2px 0}
+.col-corpo h3 a{color:inherit;text-decoration:none}
+.col-resumo{margin:0;color:#5a4a3f;font-size:15.5px;line-height:1.5}
+.col-rodape{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.col-rodape small{color:var(--muted)}
+.col-card.na-casa{border-color:rgba(182,91,58,.22);background:linear-gradient(135deg,#fff,#FFF8F1)}
+@media (max-width:760px){.col-card{border-radius:0;border-left:0;border-right:0}.col-card.na-casa{margin:0}}
+.col-minha{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid rgba(60,40,25,.09);border-radius:14px;padding:10px 12px;margin:8px 0}
+.col-minha>div{flex:1;min-width:0}.col-minha small{display:block;color:var(--muted)}
+#colMinhas{margin:0 0 14px}
+/* leitura */
+#colLeitor{max-width:680px;margin:0 auto}
+.col-voltar{display:inline-block;margin:4px 0 12px;color:#B65B3A;font-weight:600;text-decoration:none}
+.col-hero{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:18px;display:block;margin:0 0 16px}
+.col-titulo{font-family:var(--serif);font-weight:600;font-size:clamp(34px,6vw,48px);line-height:1.08;margin:0 0 8px}
+.col-meta{color:var(--muted);font-size:14px;margin:0 0 20px}
+.col-texto{font-size:18px;line-height:1.75;color:#2B1F18}
+.col-texto p{margin:0 0 1.1em}
+.col-texto .col-sub{font-size:26px;margin:1.4em 0 .5em}
+.col-cita{margin:1.2em 0;padding:4px 0 4px 18px;border-left:3px solid #B65B3A;font-family:var(--serif);font-style:italic;font-size:22px;line-height:1.5;color:#4a3a30}
+.col-texto a{color:#B65B3A;font-weight:600}
+.col-autor-card{display:flex;gap:14px;align-items:flex-start;background:#FBF6EE;border:1px solid rgba(60,40,25,.09);border-radius:18px;padding:16px;margin:26px 0 14px}
+.col-autor-card.grande{margin:0 0 16px}
+.col-autor-card .avatar{width:56px;height:56px;font-size:26px;flex:none}
+.col-autor-tx{display:grid;gap:2px;min-width:0}
+.col-autor-tx b{font-size:17px}.col-autor-tx small{color:var(--muted);font-size:13.5px}
+.col-autor-tx p{margin:6px 0 0;font-size:15px;line-height:1.5}
+.col-autor-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.col-acts-bar{border-top:1px solid rgba(60,40,25,.09);margin-top:6px;padding-top:6px}
+.col-conta{padding:4px 4px 8px!important}
+.col-cmts{margin-top:8px;padding:8px 0 20px!important}
+.col-cmts h3{font-size:22px;margin:0 0 8px}
+.col-acts{display:flex;gap:10px;flex-wrap:wrap}
+.col-capa{display:flex;align-items:center;gap:10px}
+.col-capa img{width:96px;height:54px;object-fit:cover;border-radius:10px}
+#col-texto{min-height:280px;font-size:16px;line-height:1.6}
+dialog.col-dlg .sheet-box{max-height:92dvh;overflow-y:auto}
+.parc-form{display:grid;gap:10px;margin:0 0 14px;padding:14px}

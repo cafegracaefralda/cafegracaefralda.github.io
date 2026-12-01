@@ -79,6 +79,7 @@
       <a href="#mesa" data-tab="mesa"><svg><use href="#i-users"/></svg><span>Mesa</span></a>
       <a href="#mensagens" data-tab="mensagens"><svg><use href="#i-chat"/></svg><span>Mensagens</span><span class="badge-n js-dmbadge" hidden></span></a>
       <a href="#indicacoes" data-tab="indicacoes"><svg><use href="#i-star"/></svg><span>Vizinhança</span></a>
+      <a href="#colunas" data-tab="colunas"><svg><use href="#i-book"/></svg><span>Colunas</span></a>
       <a href="#" id="navAnunciar"><svg><use href="#i-megaphone"/></svg><span>Anunciar na comunidade</span></a>
       <a data-wa="Oi! Vim pela comunidade Café, Graça & Fralda e quero falar com a administração." href="https://wa.me/5581992702353" target="_blank" rel="noopener" class="nav-admin"><svg><use href="#i-wa"/></svg><span>Falar com a administração</span></a>
     </nav>
@@ -268,6 +269,18 @@
   </section>
 
   <!-- PERFIL -->
+  <section class="view" id="v-colunas" data-view="colunas">
+    <div class="wrap col-wrap">
+      <div id="colLista">
+        <div class="col-head"><div><h2>Colunas</h2><p class="muted">Textos de pastores, igrejas e profissionais da Casa.</p></div><button class="btn btn-terra btn-sm" type="button" id="colEscrever" hidden>Escrever coluna</button></div>
+        <div id="colAutorBox" hidden></div>
+        <div class="col-chips" id="colChips" role="group" aria-label="Filtrar por autor" hidden></div>
+        <div id="colMinhas" hidden></div>
+        <div class="col-grid" id="colGrid" aria-live="polite"></div>
+      </div>
+      <article id="colLeitor" hidden></article>
+    </div>
+  </section>
   <section class="view" id="v-perfil" data-view="perfil">
     <div class="wrap">
       <div class="card perfil-head">
@@ -549,6 +562,7 @@
           <button type="button" role="tab" data-sub="membros" aria-selected="false">Membros</button>
           <button type="button" role="tab" data-sub="moderacao" aria-selected="false">Indicações<span class="badge-n" id="indN" hidden></span></button>
           <button type="button" role="tab" data-sub="vips" aria-selected="false">VIPs</button>
+          <button type="button" role="tab" data-sub="parceiros" aria-selected="false">Parceiros</button>
         </div>
         <div data-sub-panel="inscritos" class="on">
           <div class="cols-title"><span class="label" id="pSubCount">Inscritos</span><span style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm" type="button" id="copyMails">Copiar e-mails</button><button class="btn btn-ghost btn-sm" type="button" id="copyPhones">Copiar WhatsApps</button></span></div>
@@ -570,6 +584,21 @@
           <div class="cols-title"><span class="label">Indicações dos membros</span></div>
           <div class="ind-filtros" id="indFiltros" role="group" aria-label="Filtrar indicações"><button class="chip" type="button" aria-pressed="true" data-f="espera">Aguardando</button><button class="chip" type="button" aria-pressed="false" data-f="pub">Publicadas</button><button class="chip" type="button" aria-pressed="false" data-f="todas">Todas</button></div>
           <div class="ind-lista" id="pModInds"></div>
+        </div>
+        <div data-sub-panel="parceiros">
+          <div class="cols-title"><span class="label" id="parcCount">Parceiros da Casa</span></div>
+          <p class="hint">Pastores, igrejas e profissionais com acesso próprio para escrever Colunas. Cadastre pelo e-mail: quando a pessoa entrar com esse e-mail, o acesso já está liberado. Só você concede e retira.</p>
+          <form class="card parc-form" id="parcForm" autocomplete="off" novalidate>
+            <input type="hidden" id="parc-id">
+            <div class="row2"><div class="field"><label for="parc-email">E-mail de entrada</label><input id="parc-email" type="email" maxlength="120" placeholder="nome@email.com"></div><div class="field"><label for="parc-tipo">Tipo</label><select id="parc-tipo"><option value="pastor">Pastor(a)</option><option value="igreja">Igreja</option><option value="profissional">Profissional</option></select></div></div>
+            <div class="row2"><div class="field"><label for="parc-nome">Nome</label><input id="parc-nome" maxlength="80" placeholder="Pr. Daniel Moura"></div><div class="field"><label for="parc-titulo">Título</label><input id="parc-titulo" maxlength="60" placeholder="Pastor"></div></div>
+            <div class="row2"><div class="field"><label for="parc-igreja">Igreja ou local</label><input id="parc-igreja" maxlength="80" placeholder="Peniel Recife"></div><div class="field"><label for="parc-foco">Foco</label><input id="parc-foco" maxlength="80" placeholder="Família"></div></div>
+            <div class="field"><label for="parc-bio">Sobre (aparece na coluna)</label><textarea id="parc-bio" maxlength="600" rows="3"></textarea></div>
+            <div class="row2"><div class="field"><label for="parc-ig">Instagram</label><input id="parc-ig" maxlength="60" placeholder="@perfil"></div><div class="field"><label for="parc-zap">WhatsApp</label><input id="parc-zap" type="tel" inputmode="tel" maxlength="20" placeholder="(81) 90000-0000"></div></div>
+            <div class="col-acts"><button class="btn btn-terra" type="submit" id="parcSalvar">Salvar parceiro</button><button class="btn btn-ghost" type="button" id="parcLimpar">Novo</button></div>
+            <p class="status" id="parcStatus" role="status"></p>
+          </form>
+          <div class="mod-list" id="parcLista"></div>
         </div>
         <div data-sub-panel="vips">
           <div class="cols-title"><span class="label" id="vipCount">VIPs</span></div>
@@ -665,6 +694,19 @@
     <div class="pt-opt"><b>Não pode ser anunciado</b><p>Bebida alcoólica, cigarro e vape, apostas, emagrecedores "milagrosos", anabolizantes, medicamentos e qualquer produto que faça mal à saúde.</p></div>
     <button class="btn btn-terra btn-block" type="submit" id="cvSend">Publicar anúncio</button>
     <p class="status" id="cvStatus" role="status"></p>
+  </form>
+</div></dialog>
+<dialog class="sheet-dlg col-dlg" id="colunaDlg" aria-labelledby="colDlgTitulo"><div class="sheet-box">
+  <button class="story-x sheet-x" type="button" id="colFecha" aria-label="Fechar">×</button>
+  <span class="label">Coluna</span>
+  <h3 id="colDlgTitulo">Escrever coluna</h3>
+  <form class="form" id="colForm" novalidate autocomplete="off">
+    <div class="field"><label for="col-titulo">Título</label><input id="col-titulo" maxlength="140" placeholder="Ex.: Família é aliança"></div>
+    <div class="field"><label for="col-resumo">Resumo (aparece na lista)</label><input id="col-resumo" maxlength="240" placeholder="Uma ou duas frases"></div>
+    <div class="field"><label>Capa (opcional)</label><div class="col-capa"><img id="col-capa-img" alt="" hidden><button class="btn btn-ghost btn-sm" type="button" id="col-capa-btn">Escolher foto</button><button class="btn btn-ghost btn-sm" type="button" id="col-capa-x" hidden>Tirar</button></div><input id="col-capa-in" type="file" accept="image/*" hidden></div>
+    <div class="field"><label for="col-texto">Texto</label><textarea id="col-texto" maxlength="20000" rows="14" placeholder="Escreva aqui. Linha em branco separa os parágrafos. Use # no começo para um subtítulo e &gt; para uma citação."></textarea><small class="hint" id="col-conta">0 palavras</small></div>
+    <div class="col-acts"><button class="btn btn-terra" type="submit" id="colPublicar">Publicar</button><button class="btn btn-ghost" type="button" id="colRascunho">Salvar rascunho</button></div>
+    <p class="status" id="colStatus" role="status"></p>
   </form>
 </div></dialog>
 <dialog class="sheet-dlg" id="anDlg" aria-labelledby="anTitle"><div class="sheet-box">

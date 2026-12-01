@@ -182,8 +182,44 @@ viewHooks.painel = function(sub){
   if (!auth.admin) { note.textContent = auth.name() ? "Esta área é só para a administração." : "Verificando o seu acesso…"; $("panelApp").hidden = true; return; }
   note.textContent = "Inscritos nos devocionais, membros com WhatsApp e indicações enviadas. As publicações você modera direto na Casa e na Mesa.";
   $("panelApp").hidden = false;
-  if (sub === "moderacao") loadMod(); else if (sub === "membros") loadMembros(); else if (sub === "alertas") loadAlertas(); else if (sub === "anunciantes") loadAnunc(); else if (sub === "ofertas") loadOfertasAdm(); else if (sub === "vips") loadVips(); else loadSubs();
+  if (sub === "moderacao") loadMod(); else if (sub === "membros") loadMembros(); else if (sub === "alertas") loadAlertas(); else if (sub === "anunciantes") loadAnunc(); else if (sub === "ofertas") loadOfertasAdm(); else if (sub === "vips") loadVips(); else if (sub === "parceiros") loadParceiros(); else loadSubs();
   if (sub !== "moderacao") sb.from("indicacoes_membros").select("id", { count: "exact", head: true }).eq("aprovado", false).then(function(c){ var n = $("indN"); n.textContent = c.count ? String(c.count) : ""; n.hidden = !c.count; });
   if (sub !== "alertas") sb.from("alertas").select("id", { count: "exact", head: true }).eq("status", "aberto").then(function(c){ var n = $("alertaN"); n.textContent = c.count ? String(c.count) : ""; n.hidden = !c.count; });
 };
 auth.on(function(){ if (route.view === "painel") viewHooks.painel(route.sub); });
+
+// --- Parceiros da Casa: cadastro por e-mail (pastores, igrejas e profissionais com Colunas)
+function parcLimpa(){ ["parc-id", "parc-email", "parc-nome", "parc-titulo", "parc-igreja", "parc-foco", "parc-bio", "parc-ig", "parc-zap"].forEach(function(i){ $(i).value = ""; }); $("parc-tipo").value = "pastor"; $("parc-email").readOnly = false; setStatus($("parcStatus"), ""); }
+function loadParceiros(){
+  if (!sb) return;
+  sb.rpc("parceiros_admin_lista").then(function(r){
+    var box = $("parcLista"); box.innerHTML = "";
+    if (r.error) { box.appendChild(h("p", "muted", "Falta rodar a atualização v27 no banco.")); return; }
+    var lista = r.data || []; $("parcCount").textContent = "Parceiros da Casa · " + lista.length;
+    if (!lista.length) { box.appendChild(h("p", "muted", "Nenhum parceiro ainda. Cadastre pelo formulário acima.")); return; }
+    lista.forEach(function(x){
+      var el = h("div", "mod-item" + (x.ativo ? "" : " off")), body = h("div"), act = h("div", "confirm");
+      body.append(h("small", null, (PARC_TIPO[x.tipo] || "Parceiro") + (x.ativo ? "" : " · desativado") + (x.user_id ? " · já entrou" : " · aguardando o primeiro acesso")), h("p", null, x.nome + (parcLinha(x) ? " · " + parcLinha(x) : "")), h("small", null, x.email));
+      var ed = btnAct("Editar", function(){
+        $("parc-id").value = x.id; $("parc-email").value = x.email; $("parc-tipo").value = x.tipo; $("parc-nome").value = x.nome; $("parc-titulo").value = x.titulo || ""; $("parc-igreja").value = x.igreja || ""; $("parc-foco").value = x.foco || "";
+        $("parc-bio").value = x.bio || ""; $("parc-ig").value = x.instagram || ""; $("parc-zap").value = x.whatsapp ? x.whatsapp.replace(/^55/, "") : ""; setStatus($("parcStatus"), ""); $("parcForm").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      var tg = btnAct(x.ativo ? "Desativar" : "Reativar", function(){ tg.textContent = "Confirmar?"; tg.onclick = function(){ sb.rpc("parceiro_ativar", { p_id: x.id, p_ativo: !x.ativo }).then(loadParceiros); }; });
+      act.append(ed, tg); el.append(avSpan(x.user_id, x.nome), body, act); box.appendChild(el);
+    });
+  });
+}
+$("parc-zap").addEventListener("input", maskPhone);
+$("parcLimpar").addEventListener("click", parcLimpa);
+$("parcForm").addEventListener("submit", function(e){
+  e.preventDefault(); var st = $("parcStatus"), email = val("parc-email").toLowerCase(), nome = val("parc-nome"), zapRaw = $("parc-zap").value.trim(), zap = zapRaw ? normZap(zapRaw) : "";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return setStatus(st, "Digite o e-mail de entrada.", "err");
+  if (nome.length < 2) return setStatus(st, "Digite o nome.", "err");
+  if (zapRaw && !zap) return setStatus(st, "WhatsApp com DDD, ou deixe em branco.", "err");
+  $("parcSalvar").disabled = true; setStatus(st, "Salvando…");
+  sb.rpc("parceiro_salvar", { p_id: val("parc-id") || null, p_email: email, p_tipo: $("parc-tipo").value, p_nome: nome, p_titulo: val("parc-titulo"), p_igreja: val("parc-igreja"), p_foco: val("parc-foco"), p_bio: $("parc-bio").value.trim(), p_instagram: val("parc-ig"), p_whatsapp: zap || "" }).then(function(r){
+    $("parcSalvar").disabled = false;
+    if (r.error) return setStatus(st, "Não foi possível salvar. Confira os dados" + (String(r.error.message || "").indexOf("nao_autorizado") > -1 ? " (só a administração)." : "."), "err");
+    setStatus(st, "Parceiro salvo. Quando entrar com esse e-mail, o acesso já está liberado.", "ok"); parcLimpa(); loadParceiros();
+  });
+});

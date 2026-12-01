@@ -140,7 +140,7 @@ function fetchPubs(st, reset, soOficial){
   });
 }
 function loadPubs(reset){ fetchPubs(pub, reset, false); }
-function loadHome(reset){ fetchPubs(home, reset, true); if (reset !== false) loadHomeMesa(); }
+function loadHome(reset){ fetchPubs(home, reset, true); if (reset !== false) { loadHomeMesa(); if (typeof loadHomeColunas === "function") loadHomeColunas(); } }
 // Posts da administração com PDF (ex.: lançamentos) também aparecem em A Casa, com as fotos e o PDF
 var homeMesaTok = 0;
 function loadHomeMesa(){
@@ -233,9 +233,9 @@ function renderPubs(){
   renderList($("pubList"), vis, "", ["Nada por aqui ainda", ""]);
   // Novidades: postagens da Casa e anúncios aprovados, juntos (fixados primeiro, depois do mais novo para o mais antigo)
   var hb = $("homeList"), hf = $("homeFixados"); hb.innerHTML = ""; hf.innerHTML = "";
-  var mix = home.items.map(function(p){ return { t: p.fixado ? (p.topo_em || p.criado_em) : p.criado_em, f: p.fixado ? 1 : 0, pub: p }; }).concat((typeof of !== "undefined" ? of.items : []).map(function(o){ return { t: o.criado_em, f: 0, of: o }; }));
+  var mix = home.items.map(function(p){ return { t: p.fixado ? (p.topo_em || p.criado_em) : p.criado_em, f: p.fixado ? 1 : 0, pub: p }; }).concat((typeof of !== "undefined" ? of.items : []).map(function(o){ return { t: o.criado_em, f: 0, of: o }; })).concat((typeof colv !== "undefined" ? colv.casa : []).map(function(c){ return { t: c.criado_em, f: 0, col: c }; }));
   mix.sort(function(a2, b2){ return (b2.f - a2.f) || (a2.t < b2.t ? 1 : a2.t > b2.t ? -1 : 0); });
-  mix.forEach(function(x){ (x.f ? hf : hb).appendChild(x.pub ? renderPub(x.pub, "home-") : ofCard(x.of)); });   // fixadas ficam acima do devocional da semana
+  mix.forEach(function(x){ (x.f ? hf : hb).appendChild(x.col ? colCard(x.col, true) : x.pub ? renderPub(x.pub, "home-") : ofCard(x.of)); });   // fixadas ficam acima do devocional da semana
   if (home.focus) { var he = $("home-pub-" + home.focus); if (he) { home.focus = ""; he.classList.add("focus"); he.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(function(){ he.classList.remove("focus"); }, 2500); } }
   if (pub.focus) { var fe = $("pub-" + pub.focus); if (fe) { pub.focus = ""; fe.classList.add("focus"); fe.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(function(){ fe.classList.remove("focus"); }, 2400); } }
 }

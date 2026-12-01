@@ -1,5 +1,5 @@
 // Telas: cada área é uma tela (como num aplicativo). O endereço (#mesa, #mensagens...) escolhe a tela e a aba.
-var VIEWS = ["inicio", "mesa", "perfil", "mensagens", "indicacoes", "palestra", "painel"];
+var VIEWS = ["inicio", "mesa", "perfil", "mensagens", "indicacoes", "palestra", "painel", "colunas"];
 var ALIAS = { anunciar: "inicio", anuncio: "inicio", dacasa: "inicio", prateleira: "inicio", lazer: "indicacoes", quintal: "indicacoes", vizinhanca: "indicacoes", devocional: "inicio", novidades: "inicio", artigos: "inicio", textos: "inicio", stories: "mesa",
               feed: "mesa", mural: "mesa", comunidade: "mesa", postagens: "mesa", chat: "mesa", comentarios: "mesa", privado: "mensagens",
               casa: "indicacoes", cafe: "indicacoes", agendar: "indicacoes", cadeira: "indicacoes", profissional: "indicacoes", contato: "indicacoes", sobre: "inicio", palestras: "palestra", convite: "palestra", app: "inicio", aprendemos: "inicio", manifesto: "inicio" };
@@ -10,7 +10,7 @@ var NAV_OF = { palestra: "indicacoes", perfil: "" };  // telas que acendem outro
 var deepLink = { tipo: "", id: "" };   // #post/<id> (Mesa) e #pub/<id> (A Casa): link da postagem
 function parseHash(){
   var p = (location.hash || "").replace(/^#\/?/, "").split("/"), v = p[0], s = p[1] || "";
-  if ((v === "post" || v === "pub") && /^[0-9a-f-]{36}$/i.test(s)) { deepLink = { tipo: v, id: s }; v = v === "post" ? "mesa" : "inicio"; s = ""; }
+  if ((v === "post" || v === "pub" || v === "coluna" || v === "autor") && /^[0-9a-f-]{36}$/i.test(s)) { deepLink = { tipo: v, id: s }; v = v === "post" ? "mesa" : v === "pub" ? "inicio" : "colunas"; s = ""; }
   if (ALIAS[v]) { var a = ALIAS[v].split(":"); v = a[0]; s = s || a[1] || ""; }
   if (VIEWS.indexOf(v) < 0) v = "inicio";
   return { view: v, sub: s };

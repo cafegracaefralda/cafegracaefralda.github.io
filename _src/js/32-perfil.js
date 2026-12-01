@@ -1,6 +1,8 @@
 // Perfil pessoal (estilo Instagram): nome escolhido, foto, cidade, bio e tudo o que a pessoa publicou.
 function nameLink(texto, userId){
-  var a = h("a", "name-link", texto); a.href = "#perfil/" + (userId === uid() ? "" : userId); a.style.fontWeight = "700"; a.style.color = "inherit"; a.style.fontSize = "inherit"; a.style.textDecoration = "none"; return a;
+  var a = h("a", "name-link", texto); a.href = "#perfil/" + (userId === uid() ? "" : userId); a.style.fontWeight = "700"; a.style.color = "inherit"; a.style.fontSize = "inherit"; a.style.textDecoration = "none";
+  if (userId && typeof colv !== "undefined" && colv.porUser[userId]) { a.appendChild(document.createTextNode(" ")); a.appendChild(seloMini()); a.title = parcLinha(colv.porUser[userId]); }   // parceiro da Casa: selo ✓ em tudo que publica
+  return a;
 }
 var pf = { id: "", data: null, tok: 0, file: null };
 function pfTarget(){ var s = (location.hash || "").replace(/^#\/?/, "").split("/"); return s[0] === "perfil" && s[1] ? s[1] : uid(); }
