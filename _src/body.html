@@ -604,14 +604,16 @@
           <div class="mod-list" id="parcLista"></div>
         </div>
         <div data-sub-panel="emails">
-          <div class="cols-title"><span class="label" id="emCount">E-mails semanais</span><span style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm" type="button" id="emTeste">Enviar teste para mim</button></span></div>
+          <div class="cols-title"><span class="label" id="emCount">E-mails semanais</span><span style="display:flex;gap:8px"><button class="btn btn-terra btn-sm" type="button" id="emNovo">Novo envio</button><button class="btn btn-ghost btn-sm" type="button" id="emTeste">Enviar teste para mim</button></span></div>
           <p class="hint">Toda quarta, 20h30, o texto programado vai para quem está na comunidade (e não pediu para sair). Edite antes do envio. Passou de 12 horas do horário, o envio vira "perdido" e não sai.</p>
           <p class="status" id="emStatus" role="status"></p>
           <form class="card parc-form" id="emForm" autocomplete="off" novalidate hidden>
             <input type="hidden" id="em-id">
+            <div class="field"><label for="em-quando">Quando (horário de Brasília)</label><input id="em-quando" type="datetime-local"></div>
             <div class="field"><label for="em-assunto">Assunto</label><input id="em-assunto" maxlength="150"></div>
-            <div class="field"><label for="em-titulo">Título dentro do e-mail</label><input id="em-titulo" maxlength="150"></div>
-            <div class="field"><label for="em-texto">Texto (linha em branco separa os parágrafos)</label><textarea id="em-texto" rows="5" maxlength="3000"></textarea></div>
+            <div class="field"><label for="em-titulo">Título dentro do e-mail</label><input id="em-titulo" maxlength="120"></div>
+            <div class="field"><label for="em-texto">Texto (linha em branco separa os parágrafos)</label><textarea id="em-texto" rows="9" maxlength="1800"></textarea></div>
+            <label class="hint check" for="em-publicar"><input id="em-publicar" type="checkbox">Publicar também em A Casa, no mesmo horário (o botão do e-mail leva ao post; todos recebem o aviso no sininho)</label>
             <div class="row2"><div class="field"><label for="em-versiculo">Versículo (NVI)</label><input id="em-versiculo" maxlength="500"></div><div class="field"><label for="em-ref">Referência</label><input id="em-ref" maxlength="60"></div></div>
             <div class="row2"><div class="field"><label for="em-botao">Texto do botão</label><input id="em-botao" maxlength="60"></div><div class="field"><label for="em-link">Link do botão (https://)</label><input id="em-link" maxlength="400"></div></div>
             <div class="col-acts"><button class="btn btn-terra" type="submit" id="emSalvar">Salvar</button><button class="btn btn-ghost" type="button" id="emCancelar">Cancelar</button></div>

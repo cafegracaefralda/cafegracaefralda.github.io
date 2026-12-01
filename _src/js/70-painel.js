@@ -227,35 +227,44 @@ $("parcForm").addEventListener("submit", function(e){
 // --- E-mails semanais: programação (editar antes do envio, pausar, teste)
 var EM_ROTULO = { programado: "Programado", enviando: "Enviando…", enviado: "Enviado", perdido: "Perdido (passou do horário)", falhou: "Falhou", pausado: "Pausado" };
 function emDataBr(iso){ try { return new Date(iso).toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }); } catch(e){ return iso; } }
+// data do banco -> campo "datetime-local" no horário de Brasília (e de volta)
+function emParaCampo(iso){ try { return new Date(iso).toLocaleString("sv-SE", { timeZone: "America/Sao_Paulo" }).replace(" ", "T").slice(0, 16); } catch(e){ return ""; } }
+function emDoCampo(v){ return new Date(v + ":00-03:00").toISOString(); }
+function emLimpaForm(){ ["em-id", "em-assunto", "em-titulo", "em-texto", "em-versiculo", "em-ref", "em-botao", "em-link"].forEach(function(i){ $(i).value = ""; }); $("em-botao").value = "Ler na comunidade"; $("em-link").value = "https://cafegracaefralda.com.br/#inicio"; $("em-publicar").checked = true; var d = new Date(Date.now() + 7 * 864e5); $("em-quando").value = emParaCampo(d.toISOString()).slice(0, 11) + "20:30"; }
 function loadEmails(){
   if (!sb) return;
-  sb.from("email_envios").select("id,quando,assunto,titulo,texto,versiculo,referencia,botao,link,status,total,erros").order("quando", { ascending: true }).then(function(r){
+  sb.from("email_envios").select("id,quando,assunto,titulo,texto,versiculo,referencia,botao,link,status,total,erros,publicar,pub_id").order("quando", { ascending: true }).then(function(r){
     var box = $("emLista"); box.innerHTML = "";
     if (r.error) { box.appendChild(h("p", "muted", "Falta rodar a atualização v29 no banco.")); return; }
     var lista = r.data || []; $("emCount").textContent = "E-mails semanais · " + lista.filter(function(x){ return x.status === "programado"; }).length + " programados";
     lista.forEach(function(x){
       var el = h("div", "mod-item" + (x.status === "pausado" || x.status === "perdido" ? " off" : "")), body = h("div"), act = h("div", "confirm");
-      body.append(h("small", null, emDataBr(x.quando) + " · " + (EM_ROTULO[x.status] || x.status) + (x.total != null ? " · " + x.total + " enviados" + (x.erros ? ", " + x.erros + " com erro" : "") : "")), h("p", null, x.assunto));
+      body.append(h("small", null, emDataBr(x.quando) + " · " + (EM_ROTULO[x.status] || x.status) + (x.publicar ? " · post em A Casa" + (x.pub_id ? " ✓" : "") : "") + (x.total != null ? " · " + x.total + " enviados" + (x.erros ? ", " + x.erros + " com erro" : "") : "")), h("p", null, x.assunto));
       if (x.status === "programado" || x.status === "pausado") {
         var ed = btnAct("Editar", function(){
-          $("em-id").value = x.id; $("em-assunto").value = x.assunto; $("em-titulo").value = x.titulo; $("em-texto").value = x.texto; $("em-versiculo").value = x.versiculo || ""; $("em-ref").value = x.referencia || ""; $("em-botao").value = x.botao; $("em-link").value = x.link;
+          $("em-id").value = x.id; $("em-quando").value = emParaCampo(x.quando); $("em-publicar").checked = !!x.publicar; $("em-assunto").value = x.assunto; $("em-titulo").value = x.titulo; $("em-texto").value = x.texto; $("em-versiculo").value = x.versiculo || ""; $("em-ref").value = x.referencia || ""; $("em-botao").value = x.botao; $("em-link").value = x.link;
           $("emForm").hidden = false; $("emForm").scrollIntoView({ behavior: "smooth", block: "start" });
         });
+        var del = btnAct("Apagar", function(){ del.textContent = "Confirmar?"; del.onclick = function(){ sb.from("email_envios").delete().eq("id", x.id).then(loadEmails); }; });
         var pz = btnAct(x.status === "pausado" ? "Retomar" : "Pausar", function(){ sb.from("email_envios").update({ status: x.status === "pausado" ? "programado" : "pausado" }).eq("id", x.id).then(loadEmails); });
-        act.append(ed, pz);
+        act.append(ed, pz, del);
       }
       el.append(body, act); box.appendChild(el);
     });
   });
 }
 $("emCancelar").addEventListener("click", function(){ $("emForm").hidden = true; });
+$("emNovo").addEventListener("click", function(){ emLimpaForm(); setStatus($("emStatus"), ""); $("emForm").hidden = false; $("emForm").scrollIntoView({ behavior: "smooth", block: "start" }); });
 $("emForm").addEventListener("submit", function(e){
   e.preventDefault(); var st = $("emStatus"), link = val("em-link");
   if (!/^https:\/\/[^\s]+$/.test(link)) return setStatus(st, "O link do botão precisa começar com https://", "err");
   if (val("em-assunto").length < 3 || val("em-titulo").length < 3 || val("em-texto").length < 3) return setStatus(st, "Preencha assunto, título e texto.", "err");
+  if (!val("em-quando")) return setStatus(st, "Escolha o dia e a hora do envio.", "err");
+  var row = { quando: emDoCampo(val("em-quando")), assunto: val("em-assunto"), titulo: val("em-titulo"), texto: $("em-texto").value.trim(), versiculo: val("em-versiculo") || null, referencia: val("em-ref") || null, botao: val("em-botao") || "Ler na comunidade", link: link, publicar: $("em-publicar").checked };
   $("emSalvar").disabled = true;
-  sb.from("email_envios").update({ assunto: val("em-assunto"), titulo: val("em-titulo"), texto: $("em-texto").value.trim(), versiculo: val("em-versiculo") || null, referencia: val("em-ref") || null, botao: val("em-botao") || "Ler o livro na comunidade", link: link }).eq("id", val("em-id")).then(function(r){
-    $("emSalvar").disabled = false; if (r.error) return setStatus(st, "Não foi possível salvar.", "err");
+  var q = val("em-id") ? sb.from("email_envios").update(row).eq("id", val("em-id")) : sb.from("email_envios").insert(row);
+  q.then(function(r){
+    $("emSalvar").disabled = false; if (r.error) return setStatus(st, "Não foi possível salvar. Confira os dados (título até 120 e texto até 1800 letras).", "err");
     setStatus(st, "Salvo.", "ok"); $("emForm").hidden = true; loadEmails();
   });
 });
