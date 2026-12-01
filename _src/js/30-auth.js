@@ -29,15 +29,29 @@ auth.signIn = function(){
   }).then(function(r){ if (r && r.error) toast("Não foi possível entrar com o Google agora."); });
 };
 $("lwGoogle").addEventListener("click", auth.signIn);
-$("lwForm").addEventListener("submit", function(e){
-  e.preventDefault();
-  var st = $("lwStatus"), m = val("lw-mail");
+// Entrar por e-mail com CÓDIGO de 6 números (sem senha e sem link para abrir em outro navegador)
+var lwMail = "";
+function lwEnviaCodigo(){
+  var st = $("lwStatus"), m = lwMail || val("lw-mail").toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) return setStatus(st, "Digite um e-mail válido.", "err");
-  $("lwSend").disabled = true; setStatus(st, "Enviando…");
+  lwMail = m; $("lwSend").disabled = true; $("lwCodeNovo").disabled = true; setStatus(st, "Enviando…");
   sb.auth.signInWithOtp({ email: m, options: { emailRedirectTo: location.origin + location.pathname } }).then(function(r){
-    $("lwSend").disabled = false;
-    if (r && r.error) return setStatus(st, "Não foi possível enviar agora. Tente de novo ou entre com o Google.", "err");
-    setStatus(st, "Pronto! Abra o e-mail que enviamos e toque no link para entrar.", "ok");
+    $("lwSend").disabled = false; $("lwCodeNovo").disabled = false;
+    if (r && r.error) return setStatus(st, /rate|seconds|many/i.test(String(r.error.message || "")) ? "Espere um minutinho e peça o código de novo." : "Não foi possível enviar agora. Tente de novo ou entre com o Google.", "err");
+    $("lwForm").hidden = true; $("lwCodeForm").hidden = false; $("lwCodeDica").textContent = "Enviamos um código de 6 números para " + m + ". Digite aqui (olhe também no spam).";
+    $("lw-code").value = ""; $("lw-code").focus(); setStatus(st, "", "");
+  });
+}
+$("lwForm").addEventListener("submit", function(e){ e.preventDefault(); lwMail = ""; lwEnviaCodigo(); });
+$("lwCodeNovo").addEventListener("click", function(){ lwEnviaCodigo(); });
+$("lwCodeForm").addEventListener("submit", function(e){
+  e.preventDefault(); var st = $("lwStatus"), c = $("lw-code").value.replace(/\D/g, "");
+  if (c.length < 6) return setStatus(st, "Digite os 6 números do código.", "err");
+  $("lwCodeGo").disabled = true; setStatus(st, "Entrando…");
+  sb.auth.verifyOtp({ email: lwMail, token: c, type: "email" }).then(function(r){
+    $("lwCodeGo").disabled = false;
+    if (r && r.error) return setStatus(st, "Código incorreto ou vencido. Confira ou peça outro.", "err");
+    lsSet("cgf-after", !location.hash || location.hash === "#inicio" ? "#mesa" : location.hash); setStatus(st, "", "");
   });
 });
 auth.signOut = function(){ if (sb) sb.auth.signOut(); };

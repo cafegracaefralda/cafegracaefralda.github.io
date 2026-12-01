@@ -32,6 +32,7 @@ function sedAbrir(m){
   sed.midia = m; sed.els = []; $("sedOver").innerHTML = ""; $("sedPanel").hidden = true; $("sedDica").hidden = false;
   if (m.kind === "video") { $("sedImg").hidden = true; $("sedVid").hidden = false; $("sedVid").src = m.url; $("sedVid").play().catch(function(){}); }
   else { $("sedVid").hidden = true; $("sedVid").removeAttribute("src"); $("sedImg").hidden = false; $("sedImg").src = m.url; }
+  $("sedStage").style.setProperty("--sbg", m.kind === "video" ? "none" : 'url("' + m.url + '")');
   $("storyEd").showModal();
 }
 function sedFechar(){ if ($("storyEd").open) $("storyEd").close(); try { $("sedVid").pause(); } catch(e){} if (sed.midia && sed.midia.url) URL.revokeObjectURL(sed.midia.url); sed.midia = null; }

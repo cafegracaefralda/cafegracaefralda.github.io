@@ -182,7 +182,7 @@ viewHooks.painel = function(sub){
   if (!auth.admin) { note.textContent = auth.name() ? "Esta área é só para a administração." : "Verificando o seu acesso…"; $("panelApp").hidden = true; return; }
   note.textContent = "Inscritos nos devocionais, membros com WhatsApp e indicações enviadas. As publicações você modera direto na Casa e na Mesa.";
   $("panelApp").hidden = false;
-  if (sub === "moderacao") loadMod(); else if (sub === "membros") loadMembros(); else if (sub === "alertas") loadAlertas(); else if (sub === "anunciantes") loadAnunc(); else if (sub === "ofertas") loadOfertasAdm(); else if (sub === "vips") loadVips(); else if (sub === "parceiros") loadParceiros(); else loadSubs();
+  if (sub === "moderacao") loadMod(); else if (sub === "membros") loadMembros(); else if (sub === "alertas") loadAlertas(); else if (sub === "anunciantes") loadAnunc(); else if (sub === "ofertas") loadOfertasAdm(); else if (sub === "vips") loadVips(); else if (sub === "parceiros") loadParceiros(); else if (sub === "emails") loadEmails(); else if (sub === "contatos") loadContatos(); else loadSubs();
   if (sub !== "moderacao") sb.from("indicacoes_membros").select("id", { count: "exact", head: true }).eq("aprovado", false).then(function(c){ var n = $("indN"); n.textContent = c.count ? String(c.count) : ""; n.hidden = !c.count; });
   if (sub !== "alertas") sb.from("alertas").select("id", { count: "exact", head: true }).eq("status", "aberto").then(function(c){ var n = $("alertaN"); n.textContent = c.count ? String(c.count) : ""; n.hidden = !c.count; });
 };
@@ -222,4 +222,93 @@ $("parcForm").addEventListener("submit", function(e){
     if (r.error) return setStatus(st, "Não foi possível salvar. Confira os dados" + (String(r.error.message || "").indexOf("nao_autorizado") > -1 ? " (só a administração)." : "."), "err");
     setStatus(st, "Parceiro salvo. Quando entrar com esse e-mail, o acesso já está liberado.", "ok"); parcLimpa(); loadParceiros();
   });
+});
+
+// --- E-mails semanais: programação (editar antes do envio, pausar, teste)
+var EM_ROTULO = { programado: "Programado", enviando: "Enviando…", enviado: "Enviado", perdido: "Perdido (passou do horário)", falhou: "Falhou", pausado: "Pausado" };
+function emDataBr(iso){ try { return new Date(iso).toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }); } catch(e){ return iso; } }
+function loadEmails(){
+  if (!sb) return;
+  sb.from("email_envios").select("id,quando,assunto,titulo,texto,versiculo,referencia,botao,link,status,total,erros").order("quando", { ascending: true }).then(function(r){
+    var box = $("emLista"); box.innerHTML = "";
+    if (r.error) { box.appendChild(h("p", "muted", "Falta rodar a atualização v29 no banco.")); return; }
+    var lista = r.data || []; $("emCount").textContent = "E-mails semanais · " + lista.filter(function(x){ return x.status === "programado"; }).length + " programados";
+    lista.forEach(function(x){
+      var el = h("div", "mod-item" + (x.status === "pausado" || x.status === "perdido" ? " off" : "")), body = h("div"), act = h("div", "confirm");
+      body.append(h("small", null, emDataBr(x.quando) + " · " + (EM_ROTULO[x.status] || x.status) + (x.total != null ? " · " + x.total + " enviados" + (x.erros ? ", " + x.erros + " com erro" : "") : "")), h("p", null, x.assunto));
+      if (x.status === "programado" || x.status === "pausado") {
+        var ed = btnAct("Editar", function(){
+          $("em-id").value = x.id; $("em-assunto").value = x.assunto; $("em-titulo").value = x.titulo; $("em-texto").value = x.texto; $("em-versiculo").value = x.versiculo || ""; $("em-ref").value = x.referencia || ""; $("em-botao").value = x.botao; $("em-link").value = x.link;
+          $("emForm").hidden = false; $("emForm").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        var pz = btnAct(x.status === "pausado" ? "Retomar" : "Pausar", function(){ sb.from("email_envios").update({ status: x.status === "pausado" ? "programado" : "pausado" }).eq("id", x.id).then(loadEmails); });
+        act.append(ed, pz);
+      }
+      el.append(body, act); box.appendChild(el);
+    });
+  });
+}
+$("emCancelar").addEventListener("click", function(){ $("emForm").hidden = true; });
+$("emForm").addEventListener("submit", function(e){
+  e.preventDefault(); var st = $("emStatus"), link = val("em-link");
+  if (!/^https:\/\/[^\s]+$/.test(link)) return setStatus(st, "O link do botão precisa começar com https://", "err");
+  if (val("em-assunto").length < 3 || val("em-titulo").length < 3 || val("em-texto").length < 3) return setStatus(st, "Preencha assunto, título e texto.", "err");
+  $("emSalvar").disabled = true;
+  sb.from("email_envios").update({ assunto: val("em-assunto"), titulo: val("em-titulo"), texto: $("em-texto").value.trim(), versiculo: val("em-versiculo") || null, referencia: val("em-ref") || null, botao: val("em-botao") || "Ler o livro na comunidade", link: link }).eq("id", val("em-id")).then(function(r){
+    $("emSalvar").disabled = false; if (r.error) return setStatus(st, "Não foi possível salvar.", "err");
+    setStatus(st, "Salvo.", "ok"); $("emForm").hidden = true; loadEmails();
+  });
+});
+$("emTeste").addEventListener("click", function(){
+  var st = $("emStatus"); setStatus(st, "Enviando o teste…"); $("emTeste").disabled = true;
+  sb.functions.invoke("enviar-semanal", { body: { teste: true } }).then(function(r){
+    $("emTeste").disabled = false;
+    if (r.error || !r.data || !r.data.ok) return setStatus(st, "Não foi possível enviar o teste. A função de envio ainda não foi ligada ou falta a chave do e-mail (veja _docs/EMAIL-SEMANAL.md).", "err");
+    setStatus(st, "Teste enviado para " + r.data.para + ". Veja a caixa de entrada e o spam.", "ok");
+  });
+});
+
+// --- Contatos: lista de quem deixou o WhatsApp (e aceitou o contato) para a equipe mandar a mensagem da semana por WhatsApp ou SMS
+var ctt = { lista: [] };
+function cttPrimeiroNome(n){ return String(n || "").trim().split(/\s+/)[0] || "tudo bem"; }
+function cttMsg(m){ return $("ctt-msg").value.replace(/\{nome\}/gi, cttPrimeiroNome(m.nome)); }
+function cttMarcas(){ try { return JSON.parse(localStorage.getItem("cgf-ctt-marcas") || "{}"); } catch(e){ return {}; } }
+function cttMarcaSalva(o){ try { localStorage.setItem("cgf-ctt-marcas", JSON.stringify(o)); } catch(e){} }
+function cttFone(m){ var d = String(m.whatsapp || "").replace(/\D/g, ""); return d; }
+function cttFormata(d){ var n = d.replace(/^55/, ""); return n.length >= 10 ? "(" + n.slice(0, 2) + ") " + n.slice(2, n.length - 4) + "-" + n.slice(-4) : d; }
+function cttRender(){
+  var box = $("cttLista"); box.innerHTML = ""; var marcas = cttMarcas();
+  ctt.lista.forEach(function(m){
+    var fone = cttFone(m), el = h("div", "mod-item"), body = h("div"), act = h("div", "confirm");
+    body.append(h("small", null, cttFormata(fone)), h("p", null, m.nome), marcas[fone] ? h("small", null, "✓ enviado " + new Date(marcas[fone]).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })) : h("small", null, ""));
+    var wa = h("a", "btn btn-wa btn-sm", "WhatsApp"); wa.href = "https://wa.me/" + fone + "?text=" + encodeURIComponent(cttMsg(m)); wa.target = "_blank"; wa.rel = "noopener noreferrer";
+    var sms = h("a", "btn btn-ghost btn-sm", "SMS"); sms.href = "sms:+" + fone + "?&body=" + encodeURIComponent(cttMsg(m));
+    var ok = h("button", "btn btn-ghost btn-sm", marcas[fone] ? "Desmarcar" : "✓ Enviado"); ok.type = "button";
+    ok.addEventListener("click", function(){ var o = cttMarcas(); if (o[fone]) delete o[fone]; else o[fone] = new Date().toISOString(); cttMarcaSalva(o); cttRender(); });
+    act.append(wa, sms, ok); el.append(avSpan(null, m.nome), body, act); box.appendChild(el);
+  });
+}
+function loadContatos(){
+  sb.rpc("membros_contatos").then(function(r){
+    var todos = r.data || []; ctt.lista = todos.filter(function(m){ return m.whatsapp; });
+    $("cttCount").textContent = ctt.lista.length + (ctt.lista.length === 1 ? " contato" : " contatos") + " de " + todos.length + " membros";
+    if (!ctt.lista.length) { $("cttLista").innerHTML = ""; $("cttLista").appendChild(h("p", "muted", "Ninguém deixou o WhatsApp ainda.")); }
+    if (!$("ctt-msg").value) {
+      var padrao = "Oi, {nome}! ☕ Aqui é da comunidade Café, Graça & Fralda.\n\nO livro está na mesa para você ler, sem pressa:\nhttps://cafegracaefralda.com.br/#inicio\n\nPara não receber mais, responda SAIR.";
+      $("ctt-msg").value = padrao;
+      sb.from("email_envios").select("titulo,texto,botao,link").eq("status", "programado").order("quando", { ascending: true }).limit(1).then(function(e){
+        var x = e && !e.error && e.data && e.data[0]; if (!x || $("ctt-msg").value !== padrao) return;
+        $("ctt-msg").value = "Oi, {nome}! ☕ " + x.titulo + "\n\n" + String(x.texto).split(/\n{2,}/)[0] + "\n\n" + x.botao + ": " + x.link + "\n\nPara não receber mais, responda SAIR."; cttRender();
+      });
+    }
+    cttRender();
+  });
+}
+$("ctt-msg").addEventListener("input", cttRender);
+$("cttZerar").addEventListener("click", function(){ cttMarcaSalva({}); cttRender(); });
+$("cttCopiar").addEventListener("click", function(){ copyText(ctt.lista.map(function(m){ return "+" + cttFone(m); }).join("\n"), "Números copiados"); });
+$("cttCsv").addEventListener("click", function(){
+  var linhas = ["nome;whatsapp;email;desde"].concat(ctt.lista.map(function(m){ return [m.nome, "+" + cttFone(m), m.email || "", new Date(m.desde).toISOString().slice(0, 10)].map(function(x){ return '"' + String(x).replace(/"/g, '""') + '"'; }).join(";"); }));
+  var blob = new Blob(["\ufeff" + linhas.join("\n")], { type: "text/csv;charset=utf-8" }), a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "contatos-cafe-graca-fralda.csv"; document.body.appendChild(a); a.click(); a.remove();
 });

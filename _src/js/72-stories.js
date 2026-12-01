@@ -74,6 +74,7 @@ function showStory(){
   var md = storyMidia(s), vid = $("storyVid"), img = $("storyImg");
   if (md.video) { img.hidden = true; img.removeAttribute("src"); vid.hidden = false; vid.src = stories.urls[md.video] || ""; vid.currentTime = 0; }
   else { vid.hidden = true; vid.pause(); vid.removeAttribute("src"); img.hidden = false; img.src = stories.urls[md.foto] || ""; }
+  var sv = $("svStage"); if (sv) sv.style.setProperty("--sbg", md.video || !stories.urls[md.foto] ? "none" : 'url("' + stories.urls[md.foto] + '")');   // fundo desfocado: a foto aparece inteira, sem cortar
   $("storyCapView").textContent = s.origem ? "↻ Compartilhado de um story" : (s.legenda || ""); $("storyCapView").hidden = !(s.origem || s.legenda);
   storyOverlay(s, md);
   var acts = $("storyActs"); acts.innerHTML = "";

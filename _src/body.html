@@ -63,6 +63,7 @@
           <a data-wa="Oi! Vim pela comunidade Café, Graça & Fralda e quero falar com a administração." href="https://wa.me/5581992702353" target="_blank" rel="noopener">Falar com a administração</a>
           <a href="#inicio" id="menuPublicar" hidden>Publicar na Casa</a>
           <a href="#painel" id="menuPainel" hidden>Painel</a>
+          <button type="button" id="menuEmails" aria-pressed="true">E-mail semanal: ligado</button>
           <button type="button" id="menuOut">Sair</button>
         </div>
       </div>
@@ -563,6 +564,8 @@
           <button type="button" role="tab" data-sub="moderacao" aria-selected="false">Indicações<span class="badge-n" id="indN" hidden></span></button>
           <button type="button" role="tab" data-sub="vips" aria-selected="false">VIPs</button>
           <button type="button" role="tab" data-sub="parceiros" aria-selected="false">Parceiros</button>
+          <button type="button" role="tab" data-sub="emails" aria-selected="false">E-mails</button>
+          <button type="button" role="tab" data-sub="contatos" aria-selected="false">Contatos</button>
         </div>
         <div data-sub-panel="inscritos" class="on">
           <div class="cols-title"><span class="label" id="pSubCount">Inscritos</span><span style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm" type="button" id="copyMails">Copiar e-mails</button><button class="btn btn-ghost btn-sm" type="button" id="copyPhones">Copiar WhatsApps</button></span></div>
@@ -599,6 +602,28 @@
             <p class="status" id="parcStatus" role="status"></p>
           </form>
           <div class="mod-list" id="parcLista"></div>
+        </div>
+        <div data-sub-panel="emails">
+          <div class="cols-title"><span class="label" id="emCount">E-mails semanais</span><span style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm" type="button" id="emTeste">Enviar teste para mim</button></span></div>
+          <p class="hint">Toda quarta, 20h30, o texto programado vai para quem está na comunidade (e não pediu para sair). Edite antes do envio. Passou de 12 horas do horário, o envio vira "perdido" e não sai.</p>
+          <p class="status" id="emStatus" role="status"></p>
+          <form class="card parc-form" id="emForm" autocomplete="off" novalidate hidden>
+            <input type="hidden" id="em-id">
+            <div class="field"><label for="em-assunto">Assunto</label><input id="em-assunto" maxlength="150"></div>
+            <div class="field"><label for="em-titulo">Título dentro do e-mail</label><input id="em-titulo" maxlength="150"></div>
+            <div class="field"><label for="em-texto">Texto (linha em branco separa os parágrafos)</label><textarea id="em-texto" rows="5" maxlength="3000"></textarea></div>
+            <div class="row2"><div class="field"><label for="em-versiculo">Versículo (NVI)</label><input id="em-versiculo" maxlength="500"></div><div class="field"><label for="em-ref">Referência</label><input id="em-ref" maxlength="60"></div></div>
+            <div class="row2"><div class="field"><label for="em-botao">Texto do botão</label><input id="em-botao" maxlength="60"></div><div class="field"><label for="em-link">Link do botão (https://)</label><input id="em-link" maxlength="400"></div></div>
+            <div class="col-acts"><button class="btn btn-terra" type="submit" id="emSalvar">Salvar</button><button class="btn btn-ghost" type="button" id="emCancelar">Cancelar</button></div>
+          </form>
+          <div class="mod-list" id="emLista"></div>
+        </div>
+        <div data-sub-panel="contatos">
+          <div class="cols-title"><span class="label" id="cttCount">Contatos</span><span style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm" type="button" id="cttCopiar">Copiar números</button><button class="btn btn-ghost btn-sm" type="button" id="cttCsv">Baixar planilha</button></span></div>
+          <p class="hint">Só aparece quem informou o WhatsApp e aceitou o contato da equipe. Ajuste a mensagem e toque em <b>WhatsApp</b> ou <b>SMS</b> ao lado de cada pessoa: o texto já vai pronto, com o primeiro nome. Marque ✓ quem já recebeu. O envio é feito por você, uma pessoa por vez (o WhatsApp bloqueia envio em massa automático).</p>
+          <div class="field"><label for="ctt-msg">Mensagem (<code>{nome}</code> vira o primeiro nome)</label><textarea id="ctt-msg" rows="7" maxlength="1500"></textarea></div>
+          <div class="col-acts"><button class="btn btn-ghost btn-sm" type="button" id="cttZerar">Limpar as marcações ✓</button></div>
+          <div class="mod-list" id="cttLista"></div>
         </div>
         <div data-sub-panel="vips">
           <div class="cols-title"><span class="label" id="vipCount">VIPs</span></div>
@@ -659,7 +684,13 @@
       <div class="lw-or"><span>ou com o e-mail</span></div>
       <form class="form" id="lwForm" novalidate>
         <div class="field"><label for="lw-mail">Seu e-mail</label><input id="lw-mail" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" maxlength="120"></div>
-        <button class="btn btn-terra btn-block" type="submit" id="lwSend">Receber link de acesso</button>
+        <button class="btn btn-terra btn-block" type="submit" id="lwSend">Receber código por e-mail</button>
+      </form>
+      <form class="form lw-code" id="lwCodeForm" novalidate hidden>
+        <p class="hint" id="lwCodeDica">Digite o código de 6 números que enviamos para o seu e-mail.</p>
+        <div class="field"><label for="lw-code">Código</label><input id="lw-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" placeholder="000000" aria-label="Código de 6 números"></div>
+        <button class="btn btn-terra btn-block" type="submit" id="lwCodeGo">Entrar</button>
+        <button class="btn btn-ghost btn-block" type="button" id="lwCodeNovo">Receber outro código</button>
       </form>
       <p class="status" id="lwStatus" role="status"></p>
     </div>
@@ -708,6 +739,11 @@
     <div class="col-acts"><button class="btn btn-terra" type="submit" id="colPublicar">Publicar</button><button class="btn btn-ghost" type="button" id="colRascunho">Salvar rascunho</button></div>
     <p class="status" id="colStatus" role="status"></p>
   </form>
+</div></dialog>
+<dialog class="sheet-dlg" id="emailsDlg" aria-labelledby="emailsTitulo"><div class="sheet-box">
+  <h3 id="emailsTitulo">E-mail semanal</h3>
+  <p id="emailsTexto">Pronto, você não vai mais receber os e-mails semanais da comunidade.</p>
+  <div class="col-acts"><button class="btn btn-terra" type="button" id="emailsVoltar">Voltar a receber</button><button class="btn btn-ghost" type="button" id="emailsFechar">Fechar</button></div>
 </div></dialog>
 <dialog class="sheet-dlg" id="anDlg" aria-labelledby="anTitle"><div class="sheet-box">
   <button class="story-x sheet-x" type="button" id="anClose" aria-label="Fechar">×</button>
