@@ -6316,6 +6316,51 @@ $("emTeste").addEventListener("click", function(){
   });
 });
 
+// --- Contatos: lista de quem deixou o WhatsApp (e aceitou o contato) para a equipe mandar a mensagem da semana por WhatsApp ou SMS
+var ctt = { lista: [] };
+function cttPrimeiroNome(n){ return String(n || "").trim().split(/\s+/)[0] || "tudo bem"; }
+function cttMsg(m){ return $("ctt-msg").value.replace(/\{nome\}/gi, cttPrimeiroNome(m.nome)); }
+function cttMarcas(){ try { return JSON.parse(localStorage.getItem("cgf-ctt-marcas") || "{}"); } catch(e){ return {}; } }
+function cttMarcaSalva(o){ try { localStorage.setItem("cgf-ctt-marcas", JSON.stringify(o)); } catch(e){} }
+function cttFone(m){ var d = String(m.whatsapp || "").replace(/\D/g, ""); return d; }
+function cttFormata(d){ var n = d.replace(/^55/, ""); return n.length >= 10 ? "(" + n.slice(0, 2) + ") " + n.slice(2, n.length - 4) + "-" + n.slice(-4) : d; }
+function cttRender(){
+  var box = $("cttLista"); box.innerHTML = ""; var marcas = cttMarcas();
+  ctt.lista.forEach(function(m){
+    var fone = cttFone(m), el = h("div", "mod-item"), body = h("div"), act = h("div", "confirm");
+    body.append(h("small", null, cttFormata(fone)), h("p", null, m.nome), marcas[fone] ? h("small", null, "✓ enviado " + new Date(marcas[fone]).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })) : h("small", null, ""));
+    var wa = h("a", "btn btn-wa btn-sm", "WhatsApp"); wa.href = "https://wa.me/" + fone + "?text=" + encodeURIComponent(cttMsg(m)); wa.target = "_blank"; wa.rel = "noopener noreferrer";
+    var sms = h("a", "btn btn-ghost btn-sm", "SMS"); sms.href = "sms:+" + fone + "?&body=" + encodeURIComponent(cttMsg(m));
+    var ok = h("button", "btn btn-ghost btn-sm", marcas[fone] ? "Desmarcar" : "✓ Enviado"); ok.type = "button";
+    ok.addEventListener("click", function(){ var o = cttMarcas(); if (o[fone]) delete o[fone]; else o[fone] = new Date().toISOString(); cttMarcaSalva(o); cttRender(); });
+    act.append(wa, sms, ok); el.append(avSpan(null, m.nome), body, act); box.appendChild(el);
+  });
+}
+function loadContatos(){
+  sb.rpc("membros_contatos").then(function(r){
+    var todos = r.data || []; ctt.lista = todos.filter(function(m){ return m.whatsapp; });
+    $("cttCount").textContent = ctt.lista.length + (ctt.lista.length === 1 ? " contato" : " contatos") + " de " + todos.length + " membros";
+    if (!ctt.lista.length) { $("cttLista").innerHTML = ""; $("cttLista").appendChild(h("p", "muted", "Ninguém deixou o WhatsApp ainda.")); }
+    if (!$("ctt-msg").value) {
+      var padrao = "Oi, {nome}! ☕ Aqui é da comunidade Café, Graça & Fralda.\n\nO livro está na mesa para você ler, sem pressa:\nhttps://cafegracaefralda.com.br/#inicio\n\nPara não receber mais, responda SAIR.";
+      $("ctt-msg").value = padrao;
+      sb.from("email_envios").select("titulo,texto,botao,link").eq("status", "programado").order("quando", { ascending: true }).limit(1).then(function(e){
+        var x = e && !e.error && e.data && e.data[0]; if (!x || $("ctt-msg").value !== padrao) return;
+        $("ctt-msg").value = "Oi, {nome}! ☕ " + x.titulo + "\n\n" + String(x.texto).split(/\n{2,}/)[0] + "\n\n" + x.botao + ": " + x.link + "\n\nPara não receber mais, responda SAIR."; cttRender();
+      });
+    }
+    cttRender();
+  });
+}
+$("ctt-msg").addEventListener("input", cttRender);
+$("cttZerar").addEventListener("click", function(){ cttMarcaSalva({}); cttRender(); });
+$("cttCopiar").addEventListener("click", function(){ copyText(ctt.lista.map(function(m){ return "+" + cttFone(m); }).join("\n"), "Números copiados"); });
+$("cttCsv").addEventListener("click", function(){
+  var linhas = ["nome;whatsapp;email;desde"].concat(ctt.lista.map(function(m){ return [m.nome, "+" + cttFone(m), m.email || "", new Date(m.desde).toISOString().slice(0, 10)].map(function(x){ return '"' + String(x).replace(/"/g, '""') + '"'; }).join(";"); }));
+  var blob = new Blob(["\ufeff" + linhas.join("\n")], { type: "text/csv;charset=utf-8" }), a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "contatos-cafe-graca-fralda.csv"; document.body.appendChild(a); a.click(); a.remove();
+});
+
 
 // Cartão de parceria: a administração gera uma imagem (logo + indicação) e a mensagem pronta para mandar no WhatsApp à pessoa indicada.
 var cartao = { x: null, blob: null, texto: "", fone: "" };
