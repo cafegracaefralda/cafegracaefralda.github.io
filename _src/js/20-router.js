@@ -1,6 +1,6 @@
 // Telas: cada área é uma tela (como num aplicativo). O endereço (#mesa, #mensagens...) escolhe a tela e a aba.
 var VIEWS = ["inicio", "mesa", "perfil", "mensagens", "indicacoes", "palestra", "painel", "colunas"];
-var ALIAS = { anunciar: "inicio", anuncio: "inicio", dacasa: "inicio", prateleira: "inicio", lazer: "indicacoes", quintal: "indicacoes", vizinhanca: "indicacoes", devocional: "inicio", novidades: "inicio", artigos: "inicio", textos: "inicio", stories: "mesa",
+var ALIAS = { parceiros: "colunas", anunciar: "inicio", anuncio: "inicio", dacasa: "inicio", prateleira: "inicio", lazer: "indicacoes", quintal: "indicacoes", vizinhanca: "indicacoes", devocional: "inicio", novidades: "inicio", artigos: "inicio", textos: "inicio", stories: "mesa",
               feed: "mesa", mural: "mesa", comunidade: "mesa", postagens: "mesa", chat: "mesa", comentarios: "mesa", privado: "mensagens",
               casa: "indicacoes", cafe: "indicacoes", agendar: "indicacoes", cadeira: "indicacoes", profissional: "indicacoes", contato: "indicacoes", sobre: "inicio", palestras: "palestra", convite: "palestra", app: "inicio", aprendemos: "inicio", manifesto: "inicio" };
 var route = { view: "", sub: "" };

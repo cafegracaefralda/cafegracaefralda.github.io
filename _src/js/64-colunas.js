@@ -41,11 +41,11 @@ function colCard(c, naCasa){
   var capa = colCapa(c.capa);
   if (capa) { var im = h("img", "col-capa-img"); im.src = capa; im.alt = ""; im.loading = "lazy"; im.addEventListener("error", function(){ im.remove(); }); var al = h("a", "col-capa-link"); al.href = "#coluna/" + c.id; al.appendChild(im); el.appendChild(al); }
   var corpo = h("div", "col-corpo");
-  if (naCasa) corpo.appendChild(h("span", "col-tag", "Coluna"));
+  if (naCasa) corpo.appendChild(h("span", "col-tag", "Parceiro"));
   corpo.appendChild(colAutorLinha(p));
   var t = h("h3", null); var ta = h("a", null, c.titulo); ta.href = "#coluna/" + c.id; t.appendChild(ta); corpo.appendChild(t);
   if (c.resumo) corpo.appendChild(h("p", "col-resumo", c.resumo));
-  var rod = h("div", "col-rodape"); var ler = h("a", "btn btn-ghost btn-sm", "Ler coluna"); ler.href = "#coluna/" + c.id;
+  var rod = h("div", "col-rodape"); var ler = h("a", "btn btn-ghost btn-sm", "Ler"); ler.href = "#coluna/" + c.id;
   rod.append(ler, h("small", null, ago(c.criado_em) + (c.publicada === false ? " · rascunho" : "")));
   corpo.appendChild(rod); el.appendChild(corpo);
   return el;
@@ -72,7 +72,7 @@ function colRender(){
   var mb = $("colMinhas"); mb.innerHTML = ""; mb.hidden = true;
   var minhas = colv.items.filter(function(c){ return c.user_id === uid(); });
   if (euParc && minhas.length && !colv.autor) {
-    mb.hidden = false; mb.appendChild(h("span", "label", "Minhas colunas"));
+    mb.hidden = false; mb.appendChild(h("span", "label", "Minhas publicações"));
     minhas.forEach(function(c){
       var row = h("div", "col-minha"), tx = h("div"); tx.append(h("b", null, c.titulo), h("small", null, (c.publicada ? "Publicada " : "Rascunho ") + ago(c.criado_em)));
       var ed = h("button", "btn btn-ghost btn-sm", "Editar"); ed.type = "button"; ed.addEventListener("click", function(){ colEditar(c.id); });
@@ -82,7 +82,7 @@ function colRender(){
   }
   var vis = colv.items.filter(function(c){ return c.publicada !== false && (!colv.autor || c.parceiro_id === colv.autor) && (!colv.filtro || c.parceiro_id === colv.filtro); });
   if (!vis.length) {
-    var e = h("div", "empty card"); e.append(h("h3", null, colv.erro ? "Em breve" : colv.loaded ? "Ainda não há colunas" : "Carregando…"), h("p", null, colv.erro ? "As colunas estão sendo preparadas." : colv.loaded ? "Quando um parceiro da Casa publicar, aparece aqui." : ""));
+    var e = h("div", "empty card"); e.append(h("h3", null, colv.erro ? "Em breve" : colv.loaded ? "Ainda não há publicações" : "Carregando…"), h("p", null, colv.erro ? "Esta área está sendo preparada." : colv.loaded ? "Quando um parceiro da Casa publicar, aparece aqui." : ""));
     grid.appendChild(e); return;
   }
   vis.forEach(function(c){ grid.appendChild(colCard(c)); });
@@ -96,7 +96,7 @@ function colAutorCard(p, grande){
   var lk = h("div", "col-autor-links");
   if (p.instagram) { var ig = h("a", "btn btn-ghost btn-sm", "Instagram"); ig.href = "https://instagram.com/" + String(p.instagram).replace(/^@/, "").replace(/[^\w.]/g, ""); ig.target = "_blank"; ig.rel = "noopener noreferrer"; lk.appendChild(ig); }
   if (p.whatsapp) { var wa = h("a", "btn btn-wa btn-sm", "WhatsApp"); wa.href = "https://wa.me/" + p.whatsapp; wa.target = "_blank"; wa.rel = "noopener noreferrer"; lk.appendChild(wa); }
-  if (!grande) { var vc = h("a", "btn btn-ghost btn-sm", "Ver todas as colunas"); vc.href = "#autor/" + p.id; lk.appendChild(vc); }
+  if (!grande) { var vc = h("a", "btn btn-ghost btn-sm", "Ver tudo de " + p.nome.split(" ").slice(0, 2).join(" ")); vc.href = "#autor/" + p.id; lk.appendChild(vc); }
   if (lk.childNodes.length) tx.appendChild(lk);
   d.append(av, tx); return d;
 }
@@ -121,13 +121,13 @@ function colAbrir(id){
     sb.from("coluna_curtidas").select("user_id").eq("coluna_id", id),
     sb.from("coluna_comentarios").select("id,user_id,nome,texto,criado_em").eq("coluna_id", id).order("criado_em", { ascending: true })
   ]).then(function(r){
-    var c = r[0].data; if (!c) { box.innerHTML = ""; var e = h("div", "empty card"); e.append(h("h3", null, "Coluna não encontrada"), h("p", null, "Ela pode ter sido retirada.")); var v = h("a", "btn btn-terra", "Ver as colunas"); v.href = "#colunas"; e.appendChild(v); box.appendChild(e); return; }
+    var c = r[0].data; if (!c) { box.innerHTML = ""; var e = h("div", "empty card"); e.append(h("h3", null, "Publicação não encontrada"), h("p", null, "Ela pode ter sido retirada.")); var v = h("a", "btn btn-terra", "Ver os parceiros"); v.href = "#parceiros"; e.appendChild(v); box.appendChild(e); return; }
     colv.full[id] = c; colLeitura(c, (r[1].data || []).map(function(x){ return x.user_id; }), r[2].data || []);
   });
 }
 function colLeitura(c, curtidas, cms){
   var box = $("colLeitor"); box.innerHTML = ""; var p = colv.parc[c.parceiro_id];
-  var topo = h("a", "col-voltar", "← Colunas"); topo.href = "#colunas"; box.appendChild(topo);
+  var topo = h("a", "col-voltar", "← Parceiros"); topo.href = "#parceiros"; box.appendChild(topo);
   var capa = colCapa(c.capa); if (capa) { var im = h("img", "col-hero"); im.src = capa; im.alt = ""; im.addEventListener("error", function(){ im.remove(); }); box.appendChild(im); }
   box.appendChild(h("h1", "col-titulo", c.titulo));
   var meta = h("div", "col-meta"); meta.append(p ? p.nome : "Café, Graça & Fralda", " · ", colDataBr(c.criado_em), " · ", colMinutos(c.texto) + " min de leitura"); if (c.publicada === false) meta.append(" · rascunho");
@@ -144,9 +144,9 @@ function colLeitura(c, curtidas, cms){
     else { curtidas.push(uid()); colLeitura(c, curtidas, cms); sb.from("coluna_curtidas").insert({ coluna_id: c.id }).then(function(x){ if (x.error) { curtidas.splice(curtidas.indexOf(uid()), 1); colLeitura(c, curtidas, cms); } }); }
   }, meu ? "liked" : ""); lk.setAttribute("aria-pressed", meu);
   var cap = capa;
-  var sh = igBtn(function(){ return { tag: "Coluna", title: c.titulo, body: c.resumo || String(c.texto || "").slice(0, 160), nome: p ? p.nome : "", url: colUrl(c), img: cap, wa: waLink("*" + c.titulo + "*\n" + (p ? "Coluna de " + p.nome + " no Café, Graça & Fralda.\n" : "") + "\nLeia: " + colUrl(c), "") }; }, "ig-b sh-b", "i-share", "Compartilhar");
+  var sh = igBtn(function(){ return { tag: "Parceiro", title: c.titulo, body: c.resumo || String(c.texto || "").slice(0, 160), nome: p ? p.nome : "", url: colUrl(c), img: cap, wa: waLink("*" + c.titulo + "*\n" + (p ? "Publicação de " + p.nome + " no Café, Graça & Fralda.\n" : "") + "\nLeia: " + colUrl(c), "") }; }, "ig-b sh-b", "i-share", "Compartilhar");
   acts.append(lk, h("span", "sp"), sh);
-  if (c.user_id === uid()) { var ed = h("button", "btn btn-ghost btn-sm", "Editar coluna"); ed.type = "button"; ed.addEventListener("click", function(){ colEditar(c.id); }); acts.insertBefore(ed, acts.querySelector(".sp")); }
+  if (c.user_id === uid()) { var ed = h("button", "btn btn-ghost btn-sm", "Editar publicação"); ed.type = "button"; ed.addEventListener("click", function(){ colEditar(c.id); }); acts.insertBefore(ed, acts.querySelector(".sp")); }
   box.appendChild(acts);
   box.appendChild(h("div", "post-count col-conta", curtidas.length ? (curtidas.length === 1 ? "1 curtida" : curtidas.length + " curtidas") : "Seja a primeira pessoa a curtir"));
   // comentários
@@ -179,14 +179,14 @@ function colContaPalavras(){ var n = $("col-texto").value.trim() ? $("col-texto"
 $("col-texto").addEventListener("input", function(){ colContaPalavras(); try { localStorage.setItem("cgf-col-rascunho", JSON.stringify({ t: $("col-titulo").value, r: $("col-resumo").value, x: $("col-texto").value })); } catch(e){} });
 function colCapaMostra(){ var im = $("col-capa-img"), u = colEd.capaUrl || colCapa(colEd.capa); im.hidden = !u; if (u) im.src = u; $("col-capa-x").hidden = !u; $("col-capa-btn").textContent = u ? "Trocar foto" : "Escolher foto"; }
 function colNova(){
-  colEd = { id: "", capa: "", capaBlob: null, capaUrl: "" }; $("colDlgTitulo").textContent = "Escrever coluna";
+  colEd = { id: "", capa: "", capaBlob: null, capaUrl: "" }; $("colDlgTitulo").textContent = "Nova publicação";
   var rasc = null; try { rasc = JSON.parse(localStorage.getItem("cgf-col-rascunho") || "null"); } catch(e){}
   $("col-titulo").value = rasc ? rasc.t || "" : ""; $("col-resumo").value = rasc ? rasc.r || "" : ""; $("col-texto").value = rasc ? rasc.x || "" : "";
   setStatus($("colStatus"), ""); colCapaMostra(); colContaPalavras(); $("colunaDlg").showModal();
 }
 function colEditar(id){
   var c = colv.full[id]; var ir = function(c){
-    colEd = { id: c.id, capa: c.capa || "", capaBlob: null, capaUrl: "" }; $("colDlgTitulo").textContent = "Editar coluna";
+    colEd = { id: c.id, capa: c.capa || "", capaBlob: null, capaUrl: "" }; $("colDlgTitulo").textContent = "Editar publicação";
     $("col-titulo").value = c.titulo; $("col-resumo").value = c.resumo || ""; $("col-texto").value = c.texto; setStatus($("colStatus"), ""); colCapaMostra(); colContaPalavras(); $("colunaDlg").showModal();
   };
   if (c && c.texto) return ir(c);
@@ -204,7 +204,7 @@ function colSalvar(publicar){
   var st = $("colStatus"), titulo = $("col-titulo").value.trim(), resumo = $("col-resumo").value.trim(), texto = $("col-texto").value.trim();
   if (titulo.length < 3) return setStatus(st, "Escreva um título.", "err");
   if (texto.length < 20) return setStatus(st, "O texto está curto demais.", "err");
-  if (!auth.parceiro && !colEd.id) return setStatus(st, "Só parceiros da Casa escrevem colunas.", "err");
+  if (!auth.parceiro && !colEd.id) return setStatus(st, "Só parceiros da Casa publicam aqui.", "err");
   $("colPublicar").disabled = $("colRascunho").disabled = true; setStatus(st, "Salvando…");
   var capaPath = colEd.capa || null, up = Promise.resolve();
   if (colEd.capaBlob) { capaPath = uid() + "/" + newUuid() + ".jpg"; up = sb.storage.from("prateleira").upload(capaPath, colEd.capaBlob, { contentType: "image/jpeg", upsert: false }).then(function(u){ if (u && u.error) throw new Error("capa"); }); }
@@ -214,10 +214,10 @@ function colSalvar(publicar){
     row.parceiro_id = auth.parceiro.id; return sb.from("colunas").insert(row).select("id").maybeSingle();
   }).then(function(r){
     $("colPublicar").disabled = $("colRascunho").disabled = false;
-    if (r.error) return setStatus(st, String(r.error.message || "").indexOf("muito_rapido") > -1 ? "Calma! Muitas colunas em pouco tempo." : "Não foi possível salvar agora. Tente de novo.", "err");
+    if (r.error) return setStatus(st, String(r.error.message || "").indexOf("muito_rapido") > -1 ? "Calma! Muitas publicações em pouco tempo." : "Não foi possível salvar agora. Tente de novo.", "err");
     try { localStorage.removeItem("cgf-col-rascunho"); } catch(e){}
-    $("colunaDlg").close(); toast(publicar ? "Coluna publicada." : "Rascunho salvo."); colv.full = {};
-    var d = Array.isArray(r.data) ? r.data[0] : r.data, id = d && d.id; colCarregaLista().then(function(){ if (id && publicar) go("coluna/" + id); else { if (!isShown("colunas")) go("colunas"); colRender(); } });
+    $("colunaDlg").close(); toast(publicar ? "Publicado." : "Rascunho salvo."); colv.full = {};
+    var d = Array.isArray(r.data) ? r.data[0] : r.data, id = d && d.id; colCarregaLista().then(function(){ if (id && publicar) go("coluna/" + id); else { if (!isShown("colunas")) go("parceiros"); colRender(); } });
     if (typeof loadHome === "function") loadHome(true);
   }).catch(function(){ $("colPublicar").disabled = $("colRascunho").disabled = false; setStatus(st, "Não foi possível enviar a capa. Tente outra foto.", "err"); });
 }
