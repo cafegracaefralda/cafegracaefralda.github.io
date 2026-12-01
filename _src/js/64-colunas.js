@@ -153,6 +153,7 @@ function colLeitura(c, curtidas, cms){
   var cb = h("section", "post-cmts col-cmts"); cb.appendChild(h("h3", null, cms.length ? (cms.length === 1 ? "1 comentário" : cms.length + " comentários") : "Comentários"));
   cms.forEach(function(m){
     var row = h("div", "post-cmt"), body = h("div"), pp = h("p"); pp.append(nameLink(m.user_id === uid() ? "Você" : m.nome, m.user_id), richText(m.texto)); pp.appendChild(h("small", "c-time", ago(m.criado_em)));
+    if (auth.user && m.user_id !== uid() && m.nome) { var rp = h("button", "link", "Responder"); rp.type = "button"; rp.setAttribute("aria-label", "Responder " + m.nome); rp.addEventListener("click", function(){ var ip = document.querySelector("#colLeitor .post-cmt-form input"); if (ip) aplicaResposta(ip, m.nome, c.id); }); pp.appendChild(rp); }
     if (m.user_id === uid() || c.user_id === uid() || auth.admin) {
       var d = h("button", "link", "Apagar"); d.type = "button";
       d.addEventListener("click", function(){ sb.from("coluna_comentarios").delete().eq("id", m.id).then(function(x){ if (x.error) return toast("Não foi possível apagar."); var j = cms.indexOf(m); if (j > -1) cms.splice(j, 1); colLeitura(c, curtidas, cms); }); });

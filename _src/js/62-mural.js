@@ -282,6 +282,22 @@ function renderPost(p){
   el.appendChild(h("time", "post-quando", ago(p.criado_em)));
   return el;
 }
+// Responder um comentário: o campo de comentar abre com "@Nome " (a pessoa recebe o aviso da menção)
+var respostaPara = {};
+function aplicaResposta(inp, nome, id){
+  delete respostaPara[id]; var pre = "@" + nome + " "; if (inp.value.indexOf(pre) !== 0) inp.value = pre + inp.value;
+  inp.placeholder = "Respondendo a " + nome + "…"; inp.focus(); try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch(e){}
+  try { inp.scrollIntoView({ block: "center", behavior: "smooth" }); } catch(e){}
+}
+function respondeA(id, nome, mapaAberto, redesenha){
+  respostaPara[id] = nome;
+  if (!mapaAberto[id]) { mapaAberto[id] = true; redesenha(); return; }
+  var inp = document.querySelector('[id$="' + id + '"] .post-cmt-form input'); if (inp) aplicaResposta(inp, nome, id);
+}
+function botaoResponder(id, c, mapaAberto, redesenha){
+  var rp = h("button", "link", "Responder"); rp.type = "button"; rp.setAttribute("aria-label", "Responder " + c.nome);
+  rp.addEventListener("click", function(){ respondeA(id, c.nome, mapaAberto, redesenha); }); return rp;
+}
 function renderCmts(p, cm, open){
   var box = h("div", "post-cmts"), list = open ? cm : cm.slice(-1);
   if (!open && cm.length > 1) { var all = h("button", "link", "Ver todos os " + cm.length + " comentários"); all.type = "button"; all.style.cssText = "font-size:13px;font-weight:500;color:var(--muted);text-decoration:none;justify-self:start"; all.addEventListener("click", function(){ feed.open[p.id] = true; renderFeed(); }); box.appendChild(all); }
@@ -289,6 +305,7 @@ function renderCmts(p, cm, open){
     var row = h("div", "post-cmt"), body = h("div"), pp = h("p");
     pp.append(nameLink(c.user_id === uid() ? "Você" : c.nome, c.user_id), richText(c.texto)); pp.appendChild(h("small", "c-time", ago(c.criado_em) + (c.editado_em ? " · editado" : "")));
     if (c.user_id === uid() && podeEditar(c.criado_em)) { var ce = h("button", "link", "Editar"); ce.type = "button"; ce.addEventListener("click", function(){ editarInline(pp, c.texto, 600, function(v){ return salvarTexto("post_comentarios", c.id, v, function(n){ c.texto = n.texto; c.editado_em = n.editado_em; renderFeed(); }); }); }); pp.appendChild(ce); }
+    if (auth.user && c.user_id !== uid() && c.nome) pp.appendChild(botaoResponder(p.id, c, feed.open, function(){ updatePost(p); }));
     if (open && (c.user_id === uid() || auth.admin)) {
       var d = h("button", "link", "Apagar"); d.type = "button";
       d.addEventListener("click", function(){ sb.from("post_comentarios").delete().eq("id", c.id).then(function(r){ if (r.error) return toast("Não foi possível apagar."); feed.cmts[p.id] = feed.cmts[p.id].filter(function(x){ return x.id !== c.id; }); renderFeed(); }); });
@@ -299,6 +316,7 @@ function renderCmts(p, cm, open){
   if (open) {
     var f = h("form", "post-cmt-form"), inp = h("input"); inp.placeholder = "Escreva um comentário…"; inp.maxLength = 600; inp.setAttribute("aria-label", "Comentário");
     var send = h("button", "cm-send", "↑"); send.type = "submit"; send.setAttribute("aria-label", "Enviar comentário"); f.append(avSpan(uid(), auth.name(), "avatar me-av"), inp, send);
+    if (respostaPara[p.id]) { var rn = respostaPara[p.id]; setTimeout(function(){ aplicaResposta(inp, rn, p.id); }, 0); }
     f.addEventListener("submit", function(e){
       e.preventDefault(); var t = inp.value.trim(); if (!t) return; send.disabled = true;
       sb.from("post_comentarios").insert({ post_id: p.id, texto: t }).select("id,post_id,user_id,nome,texto,criado_em,editado_em").then(function(r){

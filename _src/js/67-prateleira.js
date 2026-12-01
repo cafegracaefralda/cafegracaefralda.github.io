@@ -281,6 +281,7 @@ function renderPubCmts(p, cm, open){
     var row = h("div", "post-cmt"), body = h("div"), pp = h("p");
     pp.append(c.user_id ? nameLink(auth.user && c.user_id === uid() ? "Você" : c.nome, c.user_id) : h("b", null, c.nome), richText(c.texto)); pp.appendChild(h("small", "c-time", ago(c.criado_em) + (c.editado_em ? " · editado" : "")));
     if (auth.user && c.user_id === uid() && podeEditar(c.criado_em)) { var ce = h("button", "link", "Editar"); ce.type = "button"; ce.addEventListener("click", function(){ editarInline(pp, c.texto, 600, function(v){ return salvarTexto("pub_comentarios", c.id, v, function(n){ c.texto = n.texto; c.editado_em = n.editado_em; renderPubs(); }); }); }); pp.appendChild(ce); }
+    if (auth.user && c.user_id && c.user_id !== uid() && c.nome) pp.appendChild(botaoResponder(p.id, c, pub.open, function(){ updatePub(p); }));
     if (open && auth.user && (c.user_id === uid() || auth.admin)) {
       var d = h("button", "link", "Apagar"); d.type = "button";
       d.addEventListener("click", function(){ sb.from("pub_comentarios").delete().eq("id", c.id).then(function(r){ if (r.error) return toast("Não foi possível apagar."); pub.cmts[p.id] = pub.cmts[p.id].filter(function(x){ return x.id !== c.id; }); renderPubs(); }); });
@@ -291,7 +292,8 @@ function renderPubCmts(p, cm, open){
   if (open) {
     if (!auth.user) { var lg = h("p", "hint", "Entre com o Google para comentar."); box.appendChild(lg); return box; }
     var f = h("form", "post-cmt-form"), inp = h("input"); inp.placeholder = "Escreva um comentário…"; inp.maxLength = 600; inp.setAttribute("aria-label", "Comentário");
-    var send = h("button", "cm-send", "↑"); send.type = "submit"; send.setAttribute("aria-label", "Enviar comentário"); f.append(avSpan(uid(), auth.name(), "avatar me-av"), inp, send);   // igual ao da Mesa
+    var send = h("button", "cm-send", "↑"); send.type = "submit"; send.setAttribute("aria-label", "Enviar comentário"); f.append(avSpan(uid(), auth.name(), "avatar me-av"), inp, send);
+    if (respostaPara[p.id]) { var rn = respostaPara[p.id]; setTimeout(function(){ aplicaResposta(inp, rn, p.id); }, 0); }   // igual ao da Mesa
     f.addEventListener("submit", function(e){
       e.preventDefault(); var t = inp.value.trim(); if (!t) return; send.disabled = true;
       sb.from("pub_comentarios").insert({ pub_id: p.id, texto: t }).select("id,pub_id,user_id,nome,texto,criado_em,editado_em").then(function(r){
