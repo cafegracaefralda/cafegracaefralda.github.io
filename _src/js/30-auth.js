@@ -29,7 +29,7 @@ auth.signIn = function(){
   }).then(function(r){ if (r && r.error) toast("Não foi possível entrar com o Google agora."); });
 };
 $("lwGoogle").addEventListener("click", auth.signIn);
-// Entrar por e-mail com CÓDIGO de 6 números (sem senha e sem link para abrir em outro navegador)
+// Entrar por e-mail com CÓDIGO (6 a 8 números, conforme o Supabase) (sem senha e sem link para abrir em outro navegador)
 var lwMail = "";
 function lwEnviaCodigo(){
   var st = $("lwStatus"), m = lwMail || val("lw-mail").toLowerCase();
@@ -38,7 +38,7 @@ function lwEnviaCodigo(){
   sb.auth.signInWithOtp({ email: m, options: { emailRedirectTo: location.origin + location.pathname } }).then(function(r){
     $("lwSend").disabled = false; $("lwCodeNovo").disabled = false;
     if (r && r.error) return setStatus(st, /rate|seconds|many/i.test(String(r.error.message || "")) ? "Espere um minutinho e peça o código de novo." : "Não foi possível enviar agora. Tente de novo ou entre com o Google.", "err");
-    $("lwForm").hidden = true; $("lwCodeForm").hidden = false; $("lwCodeDica").textContent = "Enviamos um código de 6 números para " + m + ". Digite aqui (olhe também no spam).";
+    $("lwForm").hidden = true; $("lwCodeForm").hidden = false; $("lwCodeDica").textContent = "Enviamos um código para " + m + ". Digite aqui (olhe também no spam).";
     $("lw-code").value = ""; $("lw-code").focus(); setStatus(st, "", "");
   });
 }
@@ -46,7 +46,7 @@ $("lwForm").addEventListener("submit", function(e){ e.preventDefault(); lwMail =
 $("lwCodeNovo").addEventListener("click", function(){ lwEnviaCodigo(); });
 $("lwCodeForm").addEventListener("submit", function(e){
   e.preventDefault(); var st = $("lwStatus"), c = $("lw-code").value.replace(/\D/g, "");
-  if (c.length < 6) return setStatus(st, "Digite os 6 números do código.", "err");
+  if (c.length < 6) return setStatus(st, "Digite o código que chegou no e-mail.", "err");
   $("lwCodeGo").disabled = true; setStatus(st, "Entrando…");
   sb.auth.verifyOtp({ email: lwMail, token: c, type: "email" }).then(function(r){
     $("lwCodeGo").disabled = false;
