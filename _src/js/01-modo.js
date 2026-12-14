@@ -21,3 +21,4 @@ if (MODO === "site") {
   var fora = function(){ var hs = location.hash; if (hs && !/^#(inicio|indicacoes|pub|painel)(\/|$)/.test(hs)) location.replace("#inicio"); };
   window.addEventListener("hashchange", fora); fora();
 }
+if (MODO === "site") { var h1x = document.querySelector("#v-inicio > .wrap > h1.sr-only"); if (h1x) h1x.parentNode.removeChild(h1x); }   // o título grande do topo já é o h1
