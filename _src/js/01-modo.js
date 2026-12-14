@@ -16,7 +16,8 @@ if (MODO === "site") {   // no site, o menu fica dentro do cabeçalho
 Array.prototype.forEach.call(document.querySelectorAll("[data-rola]"), function(b){ b.addEventListener("click", function(){ var el = document.getElementById(b.getAttribute("data-rola")); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }); });
 // No site, Mesa Grande e Mensagens ficam fora do menu (o código continua guardado para o modo app)
 if (MODO === "site") {
-  Array.prototype.forEach.call(document.querySelectorAll('#nav a[href="#mesa"],#nav a[href="#mensagens"],#tabbar a[href="#mesa"],#tabbar a[href="#mensagens"]'), function(a){ a.hidden = true; a.style.display = "none"; });
-  var fora = function(){ if (/^#(mesa|mensagens|privado)(\/|$)/.test(location.hash)) location.replace("#inicio"); };
+  Array.prototype.forEach.call(document.querySelectorAll('#nav a[href="#mesa"],#nav a[href="#mensagens"],#nav a[href="#parceiros"],#nav #navAnunciar,#nav .nav-admin,#tabbar a'), function(a){ a.hidden = true; a.style.display = "none"; });
+  // Site tradicional: só Início (livro + postagem da semana) e Vizinhança. O resto fica guardado (volta com ?modo=app).
+  var fora = function(){ var hs = location.hash; if (hs && !/^#(inicio|indicacoes|pub|painel)(\/|$)/.test(hs)) location.replace("#inicio"); };
   window.addEventListener("hashchange", fora); fora();
 }

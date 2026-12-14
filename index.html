@@ -2162,6 +2162,11 @@ body.modo-site .home-duo .feed-list .empty.card{width:100%;margin:0!important;bo
 body.modo-site .home-duo #secLivros .feed-list .empty.card{border-color:rgba(255,255,255,.32)!important;background:rgba(255,255,255,.06)!important}
 body.modo-site .home-duo .feed-list .empty.card p{font-family:inherit!important;font-style:normal!important;font-size:14.5px!important;line-height:1.55!important}
 
+/* ===== SITE TRADICIONAL: só Início (livro + postagem da semana) e Vizinhança ===== */
+body.modo-site #hdrNew,body.modo-site #hdrSearch,body.modo-site .bell-wrap,body.modo-site .search-pop,body.modo-site .aviso-bar,body.modo-site .app-band,body.modo-site .wa-float{display:none!important}
+body.modo-site #homeSobre,body.modo-site #homeDevo,body.modo-site #homeList,body.modo-site #secDestaque,body.modo-site #homeFixados,body.modo-site .home-head,body.modo-site #homeNovidades,body.modo-site .home-feed>.sec-head,body.modo-site #v-inicio .ofertas-bar,body.modo-site #v-inicio .seg{display:none!important}
+body.modo-site .home-duo #secLivros{order:-1}
+
 </style>
 </head>
 <body>
@@ -2284,7 +2289,7 @@ body.modo-site .home-duo .feed-list .empty.card p{font-family:inherit!important;
           <h1 class="in">Entre o café<br>e a fralda<span class="comma">,</span><br><em class="swoosh">tem graça.</em></h1>
           <p class="lede in">Há 10 anos eu e a Gabi estamos construindo uma família: três filhos, muitas madrugadas e uma fé que a gente não negocia. Aqui eu divido o que vou aprendendo, de um jeito simples, para qualquer pessoa que quer um lar mais leve e mais firme.</p>
           <div class="ctas in">
-            <a class="btn btn-dark" href="#inicio" data-rola="homeList"><svg><use href="#i-book"/></svg>Ler a postagem da semana</a>
+            <a class="btn btn-dark" href="#inicio" data-rola="secLivros"><svg><use href="#i-book"/></svg>Ver o livro</a>
             <a class="btn btn-wa" data-wa="Oi, Denny! Vim pelo site Café, Graça & Fralda e queria conversar." href="https://wa.me/5581992702353" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Chamar no WhatsApp</a>
           </div>
           <ul class="trio in" aria-label="O que o nome quer dizer">
@@ -3345,8 +3350,9 @@ if (MODO === "site") {   // no site, o menu fica dentro do cabeçalho
 Array.prototype.forEach.call(document.querySelectorAll("[data-rola]"), function(b){ b.addEventListener("click", function(){ var el = document.getElementById(b.getAttribute("data-rola")); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }); });
 // No site, Mesa Grande e Mensagens ficam fora do menu (o código continua guardado para o modo app)
 if (MODO === "site") {
-  Array.prototype.forEach.call(document.querySelectorAll('#nav a[href="#mesa"],#nav a[href="#mensagens"],#tabbar a[href="#mesa"],#tabbar a[href="#mensagens"]'), function(a){ a.hidden = true; a.style.display = "none"; });
-  var fora = function(){ if (/^#(mesa|mensagens|privado)(\/|$)/.test(location.hash)) location.replace("#inicio"); };
+  Array.prototype.forEach.call(document.querySelectorAll('#nav a[href="#mesa"],#nav a[href="#mensagens"],#nav a[href="#parceiros"],#nav #navAnunciar,#nav .nav-admin,#tabbar a'), function(a){ a.hidden = true; a.style.display = "none"; });
+  // Site tradicional: só Início (livro + postagem da semana) e Vizinhança. O resto fica guardado (volta com ?modo=app).
+  var fora = function(){ var hs = location.hash; if (hs && !/^#(inicio|indicacoes|pub|painel)(\/|$)/.test(hs)) location.replace("#inicio"); };
   window.addEventListener("hashchange", fora); fora();
 }
 

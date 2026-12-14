@@ -2126,3 +2126,8 @@ body.modo-site .home-duo .post{max-width:none}
 body.modo-site .home-duo .feed-list .empty.card{width:100%;margin:0!important;box-sizing:border-box;align-items:flex-start!important;text-align:left!important;padding:22px 24px!important;border:1px dashed rgba(60,40,25,.3)!important;background:rgba(255,255,255,.75)!important;max-width:none!important}
 body.modo-site .home-duo #secLivros .feed-list .empty.card{border-color:rgba(255,255,255,.32)!important;background:rgba(255,255,255,.06)!important}
 body.modo-site .home-duo .feed-list .empty.card p{font-family:inherit!important;font-style:normal!important;font-size:14.5px!important;line-height:1.55!important}
+
+/* ===== SITE TRADICIONAL: só Início (livro + postagem da semana) e Vizinhança ===== */
+body.modo-site #hdrNew,body.modo-site #hdrSearch,body.modo-site .bell-wrap,body.modo-site .search-pop,body.modo-site .aviso-bar,body.modo-site .app-band,body.modo-site .wa-float{display:none!important}
+body.modo-site #homeSobre,body.modo-site #homeDevo,body.modo-site #homeList,body.modo-site #secDestaque,body.modo-site #homeFixados,body.modo-site .home-head,body.modo-site #homeNovidades,body.modo-site .home-feed>.sec-head,body.modo-site #v-inicio .ofertas-bar,body.modo-site #v-inicio .seg{display:none!important}
+body.modo-site .home-duo #secLivros{order:-1}
