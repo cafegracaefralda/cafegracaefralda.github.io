@@ -14,3 +14,9 @@ if (MODO === "site") {   // no site, o menu fica dentro do cabeçalho
 }
 // botões que rolam até uma seção da página
 Array.prototype.forEach.call(document.querySelectorAll("[data-rola]"), function(b){ b.addEventListener("click", function(){ var el = document.getElementById(b.getAttribute("data-rola")); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }); });
+// No site, Mesa Grande e Mensagens ficam fora do menu (o código continua guardado para o modo app)
+if (MODO === "site") {
+  Array.prototype.forEach.call(document.querySelectorAll('#nav a[href="#mesa"],#nav a[href="#mensagens"],#tabbar a[href="#mesa"],#tabbar a[href="#mensagens"]'), function(a){ a.hidden = true; a.style.display = "none"; });
+  var fora = function(){ if (/^#(mesa|mensagens|privado)(\/|$)/.test(location.hash)) location.replace("#inicio"); };
+  window.addEventListener("hashchange", fora); fora();
+}

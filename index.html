@@ -2096,6 +2096,72 @@ body.modo-site .lesson-src{font-size:13px;color:#9a8b7c;margin-top:14px}
   body.modo-site .lesson .devo{padding-left:0}
 }
 
+/* ===== Site limpo: tela de início refinada ===== */
+body.modo-site{background:#FFFDFA}
+body.modo-site .top{background:rgba(255,253,250,.94);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid rgba(60,40,25,.08)}
+body.modo-site #v-inicio .wrap{max-width:1120px}
+body.modo-site .home-classico#homeHero{padding:clamp(36px,6vw,84px) 0 clamp(28px,4vw,56px)}
+body.modo-site .hero-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(32px,6vw,96px);align-items:center}
+body.modo-site .hero-grid h1{font-size:clamp(46px,6.2vw,88px);line-height:.98;letter-spacing:-.02em;margin:18px 0 22px}
+body.modo-site .hero-grid .lede{max-width:520px;font-size:clamp(16px,1.35vw,18.5px);line-height:1.65;color:#6b5d50}
+body.modo-site .hero .ctas,body.modo-site .hero-grid .ctas{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px}
+body.modo-site .pill{background:transparent;border-color:rgba(60,40,25,.16)}
+body.modo-site .arch{width:min(100%,400px)}
+body.modo-site .arch::before{border-color:rgba(182,91,58,.28)}
+body.modo-site .arch-img{box-shadow:0 24px 60px -28px rgba(60,40,25,.35)}
+body.modo-site .float-quote{box-shadow:0 12px 34px -16px rgba(60,40,25,.35);border:1px solid rgba(60,40,25,.06)}
+/* Café · Graça · Fralda */
+body.modo-site .trio{list-style:none;margin:clamp(30px,4vw,48px) 0 0;padding:26px 0 0;border-top:1px solid rgba(60,40,25,.12);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2.4vw,32px)}
+body.modo-site .trio li{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+body.modo-site .trio-ic{width:34px;height:34px;display:grid;place-items:center;color:#B65B3A}
+body.modo-site .trio-ic svg{width:26px;height:26px}
+body.modo-site .trio b{font:600 11px/1 "DM Mono",ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:#2B1F18}
+body.modo-site .trio p{margin:6px 0 0;font-size:14px;line-height:1.55;color:#7a6c5f}
+/* seções de A Casa */
+body.modo-site .home-sec{padding:clamp(28px,4vw,52px) 0;border-top:1px solid rgba(60,40,25,.10)}
+body.modo-site .sec-head{margin-bottom:22px;max-width:640px}
+body.modo-site .sec-head h2{font-size:clamp(28px,3.2vw,42px);letter-spacing:-.01em;margin:6px 0 6px}
+body.modo-site .sec-head .label{font:500 11px/1 "DM Mono",ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:#B65B3A}
+body.modo-site .empty.card{background:transparent;border:1px dashed rgba(60,40,25,.22);box-shadow:none;border-radius:18px}
+body.modo-site .mesa-band{background:#F7F1E9;border:0;border-radius:22px}
+body.modo-site .learn,body.modo-site .post{box-shadow:none}
+body.modo-site .btn{letter-spacing:.005em}
+@media(max-width:760px){
+  body.modo-site .hero-grid{grid-template-columns:1fr}
+  body.modo-site .hero-grid h1{font-size:clamp(42px,12.5vw,60px)}
+  body.modo-site .trio{grid-template-columns:1fr;gap:18px}
+  body.modo-site .trio li{flex-direction:row;align-items:flex-start;gap:14px}
+}
+body.modo-site,body.modo-site .page,body.modo-site #main,body.modo-site .view{background:#FFFDFA!important}
+body.modo-site #v-inicio .prat-wrap,body.modo-site #v-inicio .home-feed,body.modo-site #v-inicio .feed-list{max-width:none;margin-left:0;margin-right:0}
+body.modo-site #v-inicio .post,body.modo-site #homeDevo{max-width:760px}
+body.modo-site .learn .photo{max-height:640px}
+@media(max-width:760px){body.modo-site .learn .photo{max-height:none}}
+/* Postagem da semana + Livro em PDF: dois cartões lado a lado */
+body.modo-site .home-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,28px);padding:clamp(8px,2vw,24px) 0 clamp(20px,3vw,40px);border-top:1px solid rgba(60,40,25,.10)}
+body.modo-site .home-duo[hidden]{display:none}
+body.modo-site .home-duo .home-sec{border:1px solid rgba(60,40,25,.12);border-radius:22px;padding:clamp(22px,3vw,34px);background:#FBF6EF;display:flex;flex-direction:column;min-width:0}
+body.modo-site .home-duo #secLivros{background:#2B1F18;border-color:#2B1F18;color:#F6EDE2}
+body.modo-site .home-duo #secLivros .sec-head h2{color:#fff}
+body.modo-site .home-duo #secLivros .sec-head .label{color:#E2A88F}
+body.modo-site .home-duo #secLivros .muted,body.modo-site .home-duo #secLivros .sec-head p{color:#CDBDAE}
+body.modo-site .home-duo .sec-head{margin-bottom:18px}
+body.modo-site .home-duo .sec-head h2{font-size:clamp(26px,2.6vw,36px);margin:8px 0}
+body.modo-site .home-duo .feed-list{flex:1;display:flex;flex-direction:column;gap:12px}
+body.modo-site .home-duo .empty.card{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;gap:6px;min-height:150px;padding:22px;border:1px dashed rgba(60,40,25,.28);background:rgba(255,255,255,.7);border-radius:16px}
+body.modo-site .home-duo .empty.card::before{content:"☕";font-size:26px;line-height:1;margin-bottom:6px}
+body.modo-site .home-duo #secLivros .empty.card{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.3)}
+body.modo-site .home-duo #secLivros .empty.card::before{content:"📖"}
+body.modo-site .home-duo .empty.card h3{font:600 20px/1.25 var(--serif);color:#2B1F18;margin:0}
+body.modo-site .home-duo .empty.card p{font:400 14.5px/1.55 inherit;color:#6b5d50;margin:0}
+body.modo-site .home-duo #secLivros .empty.card h3{color:#fff}
+body.modo-site .home-duo #secLivros .empty.card p{color:#D9CBBE}
+body.modo-site .home-duo .post{max-width:none}
+@media(max-width:820px){body.modo-site .home-duo{grid-template-columns:1fr}}
+body.modo-site .home-duo .feed-list .empty.card{width:100%;margin:0!important;box-sizing:border-box;align-items:flex-start!important;text-align:left!important;padding:22px 24px!important;border:1px dashed rgba(60,40,25,.3)!important;background:rgba(255,255,255,.75)!important;max-width:none!important}
+body.modo-site .home-duo #secLivros .feed-list .empty.card{border-color:rgba(255,255,255,.32)!important;background:rgba(255,255,255,.06)!important}
+body.modo-site .home-duo .feed-list .empty.card p{font-family:inherit!important;font-style:normal!important;font-size:14.5px!important;line-height:1.55!important}
+
 </style>
 </head>
 <body>
@@ -2234,6 +2300,7 @@ body.modo-site .lesson-src{font-size:13px;color:#9a8b7c;margin-top:14px}
       </div>
 
       </section>
+        <div class="site-only home-duo" id="homeDuo">
         <section class="site-only home-sec" id="secSemana">
           <div class="sec-head"><span class="label">Toda quarta, às 20h30</span><h2>Postagem da semana</h2><p class="muted">Um post novo, baseado no livro, com tarefa em família, uma conversa e indicações da comunidade.</p></div>
           <div id="semanaBox" class="feed-list"></div>
@@ -2242,6 +2309,7 @@ body.modo-site .lesson-src{font-size:13px;color:#9a8b7c;margin-top:14px}
           <div class="sec-head"><span class="label">Leitura</span><h2>Livro em PDF</h2><p class="muted">O livro da Casa em PDF, para ler e baixar.</p></div>
           <div id="livrosBox" class="feed-list"></div>
         </section>
+        </div>
       <section class="site-only home-classico" id="homeSobre">
       <div class="mesa-band">
         <div>
@@ -3275,6 +3343,12 @@ if (MODO === "site") {   // no site, o menu fica dentro do cabeçalho
 }
 // botões que rolam até uma seção da página
 Array.prototype.forEach.call(document.querySelectorAll("[data-rola]"), function(b){ b.addEventListener("click", function(){ var el = document.getElementById(b.getAttribute("data-rola")); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }); });
+// No site, Mesa Grande e Mensagens ficam fora do menu (o código continua guardado para o modo app)
+if (MODO === "site") {
+  Array.prototype.forEach.call(document.querySelectorAll('#nav a[href="#mesa"],#nav a[href="#mensagens"],#tabbar a[href="#mesa"],#tabbar a[href="#mensagens"]'), function(a){ a.hidden = true; a.style.display = "none"; });
+  var fora = function(){ if (/^#(mesa|mensagens|privado)(\/|$)/.test(location.hash)) location.replace("#inicio"); };
+  window.addEventListener("hashchange", fora); fora();
+}
 
 
 // Conteúdo do site: devocionais, indicações e calendário.
