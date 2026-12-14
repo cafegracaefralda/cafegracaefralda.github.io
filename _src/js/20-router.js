@@ -13,6 +13,7 @@ function parseHash(){
   if ((v === "post" || v === "pub" || v === "coluna" || v === "autor") && /^[0-9a-f-]{36}$/i.test(s)) { deepLink = { tipo: v, id: s }; v = v === "post" ? "mesa" : v === "pub" ? "inicio" : "colunas"; s = ""; }
   if (ALIAS[v]) { var a = ALIAS[v].split(":"); v = a[0]; s = s || a[1] || ""; }
   if (VIEWS.indexOf(v) < 0) v = "inicio";
+  if (typeof MODO !== "undefined" && MODO === "site" && ["inicio", "indicacoes", "palestra", "painel"].indexOf(v) < 0) { v = "inicio"; s = ""; }
   return { view: v, sub: s };
 }
 function isShown(view){ return route.view === view; }

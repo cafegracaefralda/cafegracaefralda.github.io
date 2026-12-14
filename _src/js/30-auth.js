@@ -14,7 +14,7 @@ function applyAuthUI(){
   $("menuEmail").textContent = auth.user ? auth.user.email || "" : "";
   $("menuPainel").hidden = !auth.admin; $("menuPublicar").hidden = !auth.admin; $("homePublicar").hidden = !auth.admin;
   if (!inn) $("acctMenu").hidden = true;
-  var wall = $("loginWall"); wall.classList.remove("boot"); wall.hidden = inn || !sb;
+  var wall = $("loginWall"); wall.classList.remove("boot"); wall.hidden = inn || !sb || (MODO === "site" && !auth.convite);
   document.body.classList.toggle("wall-on", !wall.hidden);
   var gates = [["feedGate", "feedApp"], ["lazerGate", "lazerApp"], ["dmGate", "dmApp"]];
   gates.forEach(function(g){ $(g[0]).hidden = inn; $(g[1]).hidden = !inn; });
@@ -22,7 +22,7 @@ function applyAuthUI(){
 
 auth.signIn = function(){
   if (!sb) { toast("O login não está disponível agora. Fale comigo no WhatsApp."); return; }
-  lsSet("cgf-after", !location.hash || location.hash === "#inicio" ? "#mesa" : location.hash);
+  lsSet("cgf-after", !location.hash || location.hash === "#inicio" ? (MODO === "site" ? "#inicio" : "#mesa") : location.hash);
   sb.auth.signInWithOAuth({
     provider: "google",
     options: { redirectTo: location.origin + location.pathname }
@@ -51,7 +51,7 @@ $("lwCodeForm").addEventListener("submit", function(e){
   sb.auth.verifyOtp({ email: lwMail, token: c, type: "email" }).then(function(r){
     $("lwCodeGo").disabled = false;
     if (r && r.error) return setStatus(st, "Código incorreto ou vencido. Confira ou peça outro.", "err");
-    lsSet("cgf-after", !location.hash || location.hash === "#inicio" ? "#mesa" : location.hash); setStatus(st, "", "");
+    lsSet("cgf-after", !location.hash || location.hash === "#inicio" ? (MODO === "site" ? "#inicio" : "#mesa") : location.hash); setStatus(st, "", "");
   });
 });
 auth.signOut = function(){ if (sb) sb.auth.signOut(); };
@@ -62,7 +62,7 @@ function setSession(session){
   auth.admin = false; auth.vip = false; auth.parceiro = null;
   var primeira = !auth.ready;
   auth.ready = true;
-  if (primeira && auth.user && !location.hash) { history.replaceState(null, "", "#mesa"); if (typeof renderRoute === "function") renderRoute(); }
+  if (primeira && auth.user && !location.hash) { history.replaceState(null, "", MODO === "site" ? "#inicio" : "#mesa"); if (typeof renderRoute === "function") renderRoute(); }
   emitAuth();
   if (auth.user && sb) {
     sb.rpc("eh_admin").then(function(r){ auth.admin = !!(r && r.data === true); emitAuth(); });
@@ -113,7 +113,7 @@ function oneTapIniciar(){
           client_id: GOOGLE_CLIENT_ID, nonce: hash, auto_select: true, cancel_on_tap_outside: false, use_fedcm_for_prompt: true, itp_support: true,
           callback: function(resp){
             if (!resp || !resp.credential) return;
-            lsSet("cgf-after", !location.hash || location.hash === "#inicio" ? "#mesa" : location.hash);
+            lsSet("cgf-after", !location.hash || location.hash === "#inicio" ? (MODO === "site" ? "#inicio" : "#mesa") : location.hash);
             sb.auth.signInWithIdToken({ provider: "google", token: resp.credential, nonce: cru }).then(function(r){ if (r && r.error) toast("Não foi possível entrar agora. Use o botão Entrar com o Google."); });
           }
         });
@@ -130,3 +130,15 @@ function renovaSessao(){ if (!sb || !auth.user) return; sb.auth.getSession().the
 document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "visible") renovaSessao(); });
 window.addEventListener("pageshow", renovaSessao);
 window.addEventListener("online", renovaSessao);
+
+// Site tradicional: o convite para entrar (e receber o devocional por e-mail) aparece uma vez; "Agora não" deixa ver o site sem login.
+auth.convite = false;
+(function(){
+  if (typeof MODO === "undefined" || MODO !== "site") return;
+  var visto = false; try { visto = localStorage.getItem("cgf-convite") === "1"; } catch(e){}
+  auth.convite = !visto;
+  var skip = $("lwSkip");
+  function fechar(){ auth.convite = false; try { localStorage.setItem("cgf-convite", "1"); } catch(e){} applyAuthUI(); }
+  if (skip) skip.addEventListener("click", fechar);
+  Array.prototype.forEach.call(document.querySelectorAll("[data-convite]"), function(b){ b.addEventListener("click", function(){ auth.convite = true; applyAuthUI(); }); });
+})();
