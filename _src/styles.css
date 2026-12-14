@@ -5,7 +5,7 @@
   --terra:#B65B3A; --terra-soft:#F3E3DA; --terra-light:#D9845F; --line:#E7E0D7;
   --night:#1F1C19; --night-ink:#F4EFE8; --night-muted:#A69C91;
   --ok:#2F7A4B; --err:#B3261E; --wa:#25D366;
-  --serif:"Cormorant Garamond","Iowan Old Style",Georgia,serif;
+  --serif:"Fraunces","Iowan Old Style",Georgia,serif;
   --sans:"Plus Jakarta Sans","Segoe UI",system-ui,-apple-system,sans-serif;
   --mono:"DM Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
   --r-lg:22px; --r-md:14px; --shadow:0 24px 50px -30px rgba(60,40,25,.35);
@@ -109,9 +109,9 @@ body:not(.painel-mode) #v-painel{display:none}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,5vw,80px);align-items:center}
 .pill{display:inline-flex;align-items:center;gap:10px;padding:7px 15px;border:1px solid #E5CDBF;border-radius:999px;background:var(--surface);font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--terra)}
 .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--terra)}
-.hero h1{font-size:clamp(46px,6vw,92px);line-height:.96;margin-top:22px;letter-spacing:-.02em}
-.hero h1 em{font-style:italic;color:var(--terra)}
-.hero h1 .comma{color:var(--terra)}
+.hero h1,.hero .hero-title{font-size:clamp(46px,6vw,92px);line-height:.96;margin-top:22px;letter-spacing:-.02em}
+.hero .hero-title em,.hero h1 em{font-style:italic;color:var(--terra)}
+.hero .hero-title .comma,.hero h1 .comma{color:var(--terra)}
 .swoosh{position:relative;display:inline-block;padding-bottom:.08em}
 .swoosh::after{content:"";position:absolute;left:-.02em;right:-.02em;bottom:-.04em;height:.2em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8c24-7 46-7 70-3s50 5 76 0 38-3 50-1' fill='none' stroke='%23D9845F' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/100% 100%}
 .lede{margin-top:20px;max-width:520px;color:var(--muted);font-size:17px}
@@ -427,7 +427,7 @@ textarea{min-height:96px;resize:vertical}
 @media (max-width:600px){
   .row2{grid-template-columns:1fr}
   .df-side{display:none}
-  .hero h1{margin-top:16px}
+  .hero h1,.hero .hero-title{margin-top:16px}
   .lede{font-size:16px;margin-top:14px}
   .ctas{margin-top:18px}
   .arch{width:min(66%,270px)}
@@ -2067,7 +2067,7 @@ body.modo-site .top{background:rgba(255,253,250,.94);backdrop-filter:saturate(1.
 body.modo-site #v-inicio .wrap{max-width:1120px}
 body.modo-site .home-classico#homeHero{padding:clamp(36px,6vw,84px) 0 clamp(28px,4vw,56px)}
 body.modo-site .hero-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(32px,6vw,96px);align-items:center}
-body.modo-site .hero-grid h1{font-size:clamp(46px,6.2vw,88px);line-height:.98;letter-spacing:-.02em;margin:18px 0 22px}
+body.modo-site .hero-grid .hero-title{font-size:clamp(46px,6.2vw,88px);line-height:.98;letter-spacing:-.02em;margin:18px 0 22px}
 body.modo-site .hero-grid .lede{max-width:520px;font-size:clamp(16px,1.35vw,18.5px);line-height:1.65;color:#6b5d50}
 body.modo-site .hero .ctas,body.modo-site .hero-grid .ctas{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px}
 body.modo-site .pill{background:transparent;border-color:rgba(60,40,25,.16)}
@@ -2093,7 +2093,7 @@ body.modo-site .learn,body.modo-site .post{box-shadow:none}
 body.modo-site .btn{letter-spacing:.005em}
 @media(max-width:760px){
   body.modo-site .hero-grid{grid-template-columns:1fr}
-  body.modo-site .hero-grid h1{font-size:clamp(42px,12.5vw,60px)}
+  body.modo-site .hero-grid .hero-title{font-size:clamp(42px,12.5vw,60px)}
   body.modo-site .trio{grid-template-columns:1fr;gap:18px}
   body.modo-site .trio li{flex-direction:row;align-items:flex-start;gap:14px}
 }
@@ -2146,3 +2146,64 @@ body.modo-site .home-convite[hidden]{display:none!important}
 body.modo-site .home-convite h2{font-size:clamp(22px,2.4vw,30px);margin:6px 0}
 body.modo-site .home-convite p{color:#6b5d50;max-width:560px;margin:0}
 @media(max-width:700px){body.modo-site .home-convite{flex-direction:column;align-items:flex-start}}
+
+/* =====================================================================
+   SISTEMA EDITORIAL (site tradicional)
+   Papel quente, cartões brancos, linhas finas, terracota + sálvia.
+   Serifada (Fraunces) para títulos, sans (Plus Jakarta Sans) para leitura e interface.
+   ===================================================================== */
+body.modo-site{
+  --bg:#FAF8F5; --surface:#FFFFFF; --sand:#F3EEE7; --line:rgba(0,0,0,.06);
+  --ink:#241E19; --muted:#6B625A; --terra:#B25A3A; --terra-soft:#F6E8E0;
+  --sage:#6F8A74; --sage-soft:#E9EFEA;
+  --r-lg:16px; --r-md:12px; --shadow:0 1px 2px rgba(36,30,25,.04);
+  --card-b:1px solid rgba(0,0,0,.06);
+  background:var(--bg);color:var(--ink);font-size:16px;line-height:1.7;
+}
+body.modo-site h1,body.modo-site h2,body.modo-site h3{letter-spacing:-.02em;line-height:1.12;font-weight:500;font-optical-sizing:auto}
+body.modo-site,body.modo-site .page,body.modo-site #main,body.modo-site .view{background:#FAF8F5!important}
+/* respiro entre seções */
+body.modo-site .home-duo{padding:clamp(40px,6vw,72px) 0 clamp(8px,2vw,24px);border-top:0;gap:clamp(16px,2.4vw,24px)}
+body.modo-site #homeConvite{margin-top:clamp(40px,6vw,72px);margin-bottom:0}
+body.modo-site .mesa-band{margin-top:clamp(56px,8vw,96px)}
+body.modo-site .learn{margin-top:clamp(40px,6vw,72px);margin-bottom:clamp(56px,8vw,96px)}
+/* cartões */
+body.modo-site .home-duo .home-sec,body.modo-site .learn,body.modo-site .post,body.modo-site .card,body.modo-site .vz-card,body.modo-site .mesa-band{border:var(--card-b);border-radius:16px;box-shadow:var(--shadow)}
+body.modo-site .home-duo .home-sec{padding:clamp(24px,3vw,32px);background:#FFFFFF}
+body.modo-site .home-duo #secSemana{background:#FFFFFF}
+body.modo-site .home-duo #secLivros{background:#2A221D;border-color:#2A221D}
+body.modo-site .mesa-band,body.modo-site .home-convite{background:var(--sage-soft);border:0}
+body.modo-site .learn{background:#FFFFFF}
+body.modo-site .home-duo .feed-list .empty.card{border:1px dashed rgba(0,0,0,.14)!important;background:#FAF8F5!important;border-radius:12px}
+body.modo-site .home-duo #secLivros .feed-list .empty.card{background:rgba(255,255,255,.05)!important}
+/* rótulos e pílulas */
+body.modo-site .label,body.modo-site .sec-head .label,body.modo-site .ref{letter-spacing:.16em}
+body.modo-site .tags li,body.modo-site .pill{border:1px solid rgba(0,0,0,.08);background:#fff;border-radius:9999px}
+body.modo-site .btn{border-radius:9999px;min-height:44px;transition:transform .18s,box-shadow .18s,background .18s,color .18s}
+body.modo-site .btn:hover{transform:translateY(-1px)}
+body.modo-site .btn:active{transform:translateY(0) scale(.985)}
+body.modo-site .btn-terra{background:var(--terra);border-color:var(--terra)}
+body.modo-site :focus-visible{outline:2px solid var(--terra);outline-offset:3px;border-radius:8px}
+/* leitura confortável */
+body.modo-site .hero-grid .lede,body.modo-site .sec-head p,body.modo-site .mesa-band p,body.modo-site .learn .muted{max-width:62ch}
+body.modo-site .devo p,body.modo-site .lesson .devo p,body.modo-site .post-text,body.modo-site #homeSobre p{max-width:65ch;font-size:16.5px;line-height:1.7}
+body.modo-site .devo-verse{font-family:var(--serif);font-size:19px;line-height:1.5}
+body.modo-site .sec-head h2{margin-bottom:8px}
+/* cabeçalho */
+body.modo-site .top{background:rgba(250,248,245,.9);border-bottom:1px solid rgba(0,0,0,.06)}
+body.modo-site .top .nav a{border-radius:9999px;padding:9px 16px;min-height:40px;transition:background .18s,color .18s}
+body.modo-site .top .nav a[aria-current="page"]{background:var(--terra-soft);color:var(--terra)}
+/* carregamento: esqueleto suave em vez de pulo */
+@keyframes cgf-shimmer{0%{background-position:-240px 0}100%{background-position:240px 0}}
+body.modo-site .empty.card.skel{min-height:150px;position:relative;overflow:hidden;color:transparent!important}
+body.modo-site .empty.card.skel>*{opacity:0}
+body.modo-site .empty.card.skel::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.03) 0,rgba(0,0,0,.07) 120px,rgba(0,0,0,.03) 240px);background-size:480px 100%;animation:cgf-shimmer 1.4s linear infinite;font-size:0}
+body.modo-site .home-duo #secLivros .empty.card.skel::before{background:linear-gradient(90deg,rgba(255,255,255,.04) 0,rgba(255,255,255,.1) 120px,rgba(255,255,255,.04) 240px);background-size:480px 100%}
+body.modo-site .view.on{animation:cgf-fade .28s ease both}
+@keyframes cgf-fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){body.modo-site *,body.modo-site *::before{animation:none!important;transition:none!important}}
+@media(max-width:700px){
+  body.modo-site .hero-grid .hero-title{font-size:clamp(40px,11.5vw,56px)}
+  body.modo-site .home-duo .home-sec,body.modo-site .learn{padding:20px}
+  body.modo-site .lesson summary{min-height:56px}
+}

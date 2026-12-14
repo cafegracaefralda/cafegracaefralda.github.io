@@ -17,12 +17,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "_src"
 BASE_URL = "https://cafegracaefralda.com.br/"
 TITLE = "Café, Graça & Fralda"
-HOME_TITLE = "Café, Graça & Fralda | Devocional de 5 minutos para pais e famílias"
-DESCRIPTION = ("Comunidade de famílias de todo o Brasil: devocional de 5 minutos toda quarta, conversas privadas entre pais, "
-               "Mesa com stories, lazer em família por cidade, indicações de confiança e fé na vida real.")
+HOME_TITLE = "Café, Graça & Fralda | Devocional toda quarta para pais e famílias"
+DESCRIPTION = ("Um texto curto toda quarta, no seu e-mail, sobre família, pais e filhos, com uma tarefa para fazer em casa. "
+               "Fé na vida real, para quem tem criança pequena, casa cheia e pouco sono.")
 KEYWORDS = "devocional para pais, devocional família, paternidade cristã, maternidade cristã, casamento cristão, criar filhos na fé, devocional de 5 minutos, comunidade de famílias, lazer em família"
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500'
+         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500'
          '&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">')
 MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
 WA = "5581992702353"
@@ -143,15 +143,15 @@ if ("serviceWorker" in navigator) {{
 
 # ---------- uma página para cada devocional ----------
 PAGE_CSS = """
-:root{--bg:#F8F5F0;--surface:#fff;--sand:#F1ECE5;--ink:#1D1A17;--muted:#6E655C;--terra:#B65B3A;--line:#E7E0D7;--wa:#25D366;
---serif:"Cormorant Garamond","Iowan Old Style",Georgia,serif;--sans:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;--mono:"DM Mono",ui-monospace,monospace}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.7;-webkit-font-smoothing:antialiased}
+:root{--bg:#FAF8F5;--surface:#fff;--sand:#F3EEE7;--ink:#241E19;--muted:#6E655C;--terra:#B65B3A;--line:#E7E0D7;--wa:#25D366;
+--serif:"Fraunces","Iowan Old Style",Georgia,serif;--sans:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;--mono:"DM Mono",ui-monospace,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.75;-webkit-font-smoothing:antialiased}
 a{color:inherit}.top{border-bottom:1px solid var(--line);background:var(--bg)}
 .top .in{max-width:1000px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .logo{display:flex;align-items:center;gap:12px;text-decoration:none;font-family:var(--serif);font-size:24px;font-weight:600}
 .mark{width:46px;height:46px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center}.mark svg{width:31px;height:31px}
 .back{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--muted)}
-main{max-width:720px;margin:0 auto;padding:44px 20px 70px}
+main{max-width:720px;margin:0 auto;padding:56px 20px 88px}article p,.lede{max-width:65ch}
 .label{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--terra);margin:0}
 h1{font-family:var(--serif);font-weight:500;font-size:clamp(38px,6vw,58px);line-height:1.04;margin:10px 0 14px;letter-spacing:-.01em}
 .lede{font-size:19px;color:var(--muted);margin:0 0 26px}

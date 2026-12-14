@@ -16,7 +16,7 @@ function ytId(url){
 function renderSecoes(){
   var sb1 = $("semanaBox"), lb = $("livrosBox"); if (!sb1 || !lb) return; sb1.innerHTML = ""; lb.innerHTML = "";
   var s = semana.items.slice().sort(function(a, b){ return a.criado_em < b.criado_em ? 1 : -1; });
-  if (!s.length) { var e = h("div", "empty card"); e.append(h("h3", null, semana.loaded ? "A primeira postagem da semana chega na próxima quarta" : "Carregando…"), h("p", null, semana.loaded ? "Toda quarta, às 20h30, publicamos um post novo aqui e mandamos por e-mail." : "")); sb1.appendChild(e); }
+  if (!s.length) { var e = h("div", "empty card"); if (!semana.loaded) e.classList.add("skel"); e.append(h("h3", null, semana.loaded ? "O primeiro texto sai na próxima quarta" : "Carregando…"), h("p", null, semana.loaded ? "Às 20h30 ele chega aqui e no e-mail de quem quiser receber." : "")); sb1.appendChild(e); }
   else {
     sb1.appendChild(renderPub(s[0], "sem-"));
     if (s.length > 1) {
@@ -28,7 +28,7 @@ function renderSecoes(){
     }
   }
   var l = livros.items.slice().sort(function(a, b){ return a.criado_em < b.criado_em ? 1 : -1; });
-  if (!l.length) { var e2 = h("div", "empty card"); e2.append(h("h3", null, livros.loaded ? "Em breve" : "Carregando…"), h("p", null, livros.loaded ? "O livro da Casa, em PDF, vai aparecer aqui para você ler e baixar." : "")); lb.appendChild(e2); }
+  if (!l.length) { var e2 = h("div", "empty card"); if (!livros.loaded) e2.classList.add("skel"); e2.append(h("h3", null, livros.loaded ? "O livro está quase pronto" : "Carregando…"), h("p", null, livros.loaded ? "Quando ele estiver pronto, você lê e baixa por aqui." : "")); lb.appendChild(e2); }
   else l.forEach(function(p){ lb.appendChild(renderPub(p, "liv-")); });
 }
 function pubImgUrl(p){ var f = (p.fotos && p.fotos[0]) || (p.tipo === "foto" ? p.arquivo : ""); return f ? pubFileUrl(f) : ""; }
