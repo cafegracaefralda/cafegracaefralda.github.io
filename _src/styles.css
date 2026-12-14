@@ -2129,5 +2129,12 @@ body.modo-site .home-duo .feed-list .empty.card p{font-family:inherit!important;
 
 /* ===== SITE TRADICIONAL: só Início (livro + postagem da semana) e Vizinhança ===== */
 body.modo-site #hdrNew,body.modo-site #hdrSearch,body.modo-site .bell-wrap,body.modo-site .search-pop,body.modo-site .aviso-bar,body.modo-site .app-band,body.modo-site .wa-float{display:none!important}
-body.modo-site #homeSobre,body.modo-site #homeDevo,body.modo-site #homeList,body.modo-site #secDestaque,body.modo-site #homeFixados,body.modo-site .home-head,body.modo-site #homeNovidades,body.modo-site .home-feed>.sec-head,body.modo-site #v-inicio .ofertas-bar,body.modo-site #v-inicio .seg{display:none!important}
+body.modo-site #homeDevo,body.modo-site #homeList,body.modo-site #secDestaque,body.modo-site #homeFixados,body.modo-site .home-head,body.modo-site #homeNovidades,body.modo-site .home-feed>.sec-head,body.modo-site #v-inicio .ofertas-bar,body.modo-site #v-inicio .seg{display:none!important}
 body.modo-site .home-duo #secLivros{order:-1}
+body.modo-site #homeSobre{display:block!important;padding-top:0}
+/* postagem da semana completa: quando há post, o cartão ocupa a largura toda, sem corte */
+body.modo-site .home-duo #secSemana:has(.post){grid-column:1/-1}
+body.modo-site .home-duo #secSemana .post{max-width:none;max-height:none}
+body.modo-site .home-duo #secSemana .post *{-webkit-line-clamp:unset!important;max-height:none!important}
+body.modo-site .home-duo #secSemana .post-text,body.modo-site .home-duo #secSemana .post .txt{display:block!important;overflow:visible!important;white-space:pre-wrap}
+body.modo-site .home-duo:has(#secSemana .post){grid-template-columns:1fr}
