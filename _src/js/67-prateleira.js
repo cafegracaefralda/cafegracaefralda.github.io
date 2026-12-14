@@ -28,7 +28,7 @@ function renderSecoes(){
     }
   }
   var l = livros.items.slice().sort(function(a, b){ return a.criado_em < b.criado_em ? 1 : -1; });
-  if (!l.length) { var e2 = h("div", "empty card"); e2.append(h("h3", null, livros.loaded ? "Em breve" : "Carregando…"), h("p", null, livros.loaded ? "Os livros da Casa vão aparecer aqui, para ler no seu ritmo." : "")); lb.appendChild(e2); }
+  if (!l.length) { var e2 = h("div", "empty card"); e2.append(h("h3", null, livros.loaded ? "Em breve" : "Carregando…"), h("p", null, livros.loaded ? "O livro da Casa, em PDF, vai aparecer aqui para você ler e baixar." : "")); lb.appendChild(e2); }
   else l.forEach(function(p){ lb.appendChild(renderPub(p, "liv-")); });
 }
 function pubImgUrl(p){ var f = (p.fotos && p.fotos[0]) || (p.tipo === "foto" ? p.arquivo : ""); return f ? pubFileUrl(f) : ""; }

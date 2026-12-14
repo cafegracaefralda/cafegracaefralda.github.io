@@ -106,12 +106,63 @@
   <section class="view" id="v-inicio" data-view="inicio">
     <div class="wrap">
       <h1 class="sr-only">Café, Graça &amp; Fralda: entre o café e a fralda, tem graça.</h1>
-      <section class="site-only home-hero" id="homeHero">
-        <span class="label">Comunidade cristã para toda família</span>
-        <h2>Entre o café e a fralda, tem graça.</h2>
-        <p>Um lugar para conversar, aprender e indicar o que ajuda a criar filhos e cuidar da casa, com fé e sem pressa.</p>
-        <div class="hero-btns"><a class="btn btn-terra" href="#mesa">Entrar na Mesa</a><button class="btn btn-ghost" type="button" data-rola="secLivros">Ver os livros</button><button class="btn btn-ghost" type="button" data-rola="secSemana">Postagem da semana</button></div>
+      <section class="site-only home-classico" id="homeHero">
+<div class="hero hero-grid">
+        <div>
+          <span class="pill in">Café, Graça &amp; Fralda · com Denny Silva</span>
+          <h1 class="in">Entre o café<br>e a fralda<span class="comma">,</span><br><em class="swoosh">tem graça.</em></h1>
+          <p class="lede in">Há 10 anos eu e a Gabi estamos construindo uma família: três filhos, muitas madrugadas e uma fé que a gente não negocia. Aqui eu divido o que vou aprendendo, de um jeito simples, para qualquer pessoa que quer um lar mais leve e mais firme.</p>
+          <div class="ctas in">
+            <a class="btn btn-dark" href="#inicio" data-rola="homeList"><svg><use href="#i-book"/></svg>Ler a postagem da semana</a>
+            <a class="btn btn-wa" data-wa="Oi, Denny! Vim pelo site Café, Graça & Fralda e queria conversar." href="https://wa.me/5581992702353" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Chamar no WhatsApp</a>
+          </div>
+          <ul class="trio in" aria-label="O que o nome quer dizer">
+            <li><span class="trio-ic"><svg><use href="#i-cup"/></svg></span><div><b>Café</b><p>A pausa da madrugada e a conversa que ninguém queria ter.</p></div></li>
+            <li><span class="trio-ic"><svg><use href="#i-heart"/></svg></span><div><b>Graça</b><p>O que sustenta quando a força acaba: perdão e recomeço.</p></div></li>
+            <li><span class="trio-ic"><svg><use href="#i-diaper"/></svg></span><div><b>Fralda</b><p>A rotina de cuidar, onde a fé deixa de ser teoria.</p></div></li>
+          </ul>
+        </div>
+        <div class="arch in">
+          <div class="arch-img"><img src="img/familia-1.jpg" alt="Denny, Gabi, os gêmeos e o bebê recém-nascido sorrindo juntos" width="1280" height="853"></div>
+          <div class="float-quote"><p>“Filhos são herança do Senhor.”</p><span class="ref">Salmos 127:3</span></div>
+        </div>
+      </div>
+
       </section>
+        <section class="site-only home-sec" id="secSemana">
+          <div class="sec-head"><span class="label">Toda quarta, às 20h30</span><h2>Postagem da semana</h2><p class="muted">Um post novo, baseado no livro, com tarefa em família, uma conversa e indicações da comunidade.</p></div>
+          <div id="semanaBox" class="feed-list"></div>
+        </section>
+        <section class="site-only home-sec" id="secLivros">
+          <div class="sec-head"><span class="label">Leitura</span><h2>Livro em PDF</h2><p class="muted">O livro da Casa em PDF, para ler e baixar.</p></div>
+          <div id="livrosBox" class="feed-list"></div>
+        </section>
+      <section class="site-only home-classico" id="homeSobre">
+      <div class="mesa-band">
+        <div>
+          <span class="label">Por que “mesa”?</span>
+          <h2>Na nossa casa, tudo acontece à mesa.</h2>
+          <p>O café da madrugada, a conversa difícil, a oração antes de dormir. Este espaço é essa mesa, aberta para você. Eu falo de Deus porque foi Ele quem mudou a minha casa, e você é livre para tirar as suas próprias conclusões.</p>
+        </div>
+        <div>
+          <p style="margin-bottom:10px"><b style="color:var(--ink)">Você não precisa ser cristão para puxar uma cadeira.</b></p>
+          <ul class="tags" aria-label="Quem senta nesta mesa">
+            <li>Cristão de longa data</li><li>Afastado da igreja</li><li>Só curioso</li><li>Nunca abri uma Bíblia</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="learn">
+        <div class="photo"><img src="img/pai-e-filhos.jpg" alt="Denny segurando os gêmeos no colo, com o bebê recém-nascido entre eles" width="853" height="1280" loading="lazy"></div>
+        <div>
+          <span class="label">10 anos construindo uma família</span>
+          <h2>Ideias do livro, para a mesa de casa</h2>
+          <p class="muted">Nada de fórmula. Só o que a vida em casa e a Palavra ensinam. Toque para abrir.</p>
+          {{LESSONS}}
+        </div>
+      </div>
+      </section>
+
       <div data-sub-panel="postagens" class="on">
       <div class="view-head home-head" hidden><h2 id="homeOi">Bom ter você aqui ☕</h2><p class="home-sub">Um café, um versículo e a conversa da semana.</p><a class="btn btn-terra btn-sm" id="homePublicar" href="#inicio" hidden>Publicar na Casa</a></div>
       <div class="prat-wrap home-feed">
@@ -142,14 +193,6 @@
       <div id="homeMesa"></div>
         <div class="sec-head site-only" id="secDestaque" hidden><span class="label">Em destaque</span><h2>Fixado pela Casa</h2></div>
         <div class="feed-list" id="homeFixados" aria-live="polite"></div>
-        <section class="site-only home-sec" id="secSemana">
-          <div class="sec-head"><span class="label">Toda quarta, às 20h30</span><h2>Postagem da semana</h2><p class="muted">Um post novo, baseado no livro, com tarefa em família, uma conversa e indicações da comunidade.</p></div>
-          <div id="semanaBox" class="feed-list"></div>
-        </section>
-        <section class="site-only home-sec" id="secLivros">
-          <div class="sec-head"><span class="label">Leitura</span><h2>Livros</h2><p class="muted">Os livros da Casa, para ler no seu ritmo.</p></div>
-          <div id="livrosBox" class="feed-list"></div>
-        </section>
         <div class="sec-head site-only"><span class="label">Toda semana</span><h2>Devocional da semana</h2></div>
         <article class="post oficial destaque" id="homeDevo"></article>
         <div class="sec-head site-only"><span class="label">A Casa</span><h2>Novidades</h2></div>

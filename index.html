@@ -2072,6 +2072,30 @@ body.modo-site .top .nav a{white-space:nowrap!important}
 }
 body.modo-site{overflow-x:hidden}
 
+/* Início (site): faixa "mesa" e lições do livro, desenho fino */
+body.modo-site .mesa-band{background:var(--surface);border:1px solid rgba(60,40,25,.12);border-radius:20px;box-shadow:0 1px 0 rgba(60,40,25,.04)}
+body.modo-site .learn{margin-top:clamp(28px,4vw,52px);padding:clamp(22px,3.4vw,46px);background:var(--surface);border:1px solid rgba(60,40,25,.12);border-radius:22px;gap:clamp(24px,4vw,56px);align-items:stretch}
+body.modo-site .learn .photo{position:relative;top:auto;aspect-ratio:auto;min-height:100%;border-radius:14px;overflow:hidden}
+body.modo-site .learn .photo img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+body.modo-site .learn h2{font-size:clamp(28px,3vw,40px);letter-spacing:-.01em}
+body.modo-site .lessons{border-top:0;margin-top:20px;counter-reset:l}
+body.modo-site .lesson{border:0;border-top:1px solid rgba(60,40,25,.14)}
+body.modo-site .lesson:last-child{border-bottom:1px solid rgba(60,40,25,.14)}
+body.modo-site .lesson summary{grid-template-columns:34px minmax(0,1fr) 30px;gap:14px;padding:18px 2px}
+body.modo-site .lesson-n{font:500 12px/1.9 "DM Mono",ui-monospace,monospace;letter-spacing:.08em;color:var(--terra)}
+body.modo-site .lesson h3{font-size:clamp(20px,1.9vw,25px);line-height:1.2}
+body.modo-site .lesson-sub{font-size:14.5px;margin-top:4px}
+body.modo-site .lesson-cap{display:block;margin-top:8px;font:500 10.5px/1 "DM Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#9a8b7c}
+body.modo-site .lesson-x{width:30px;height:30px;border-color:rgba(60,40,25,.25)}
+body.modo-site .lesson .devo{padding:2px 0 22px 48px}
+body.modo-site .lesson-src{font-size:13px;color:#9a8b7c;margin-top:14px}
+@media(max-width:760px){
+  body.modo-site .learn{padding:18px;border-radius:18px}
+  body.modo-site .learn .photo{min-height:0;aspect-ratio:16/10}
+  body.modo-site .lesson summary{grid-template-columns:26px minmax(0,1fr) 28px;gap:10px}
+  body.modo-site .lesson .devo{padding-left:0}
+}
+
 </style>
 </head>
 <body>
@@ -2187,12 +2211,193 @@ body.modo-site{overflow-x:hidden}
   <section class="view" id="v-inicio" data-view="inicio">
     <div class="wrap">
       <h1 class="sr-only">Café, Graça &amp; Fralda: entre o café e a fralda, tem graça.</h1>
-      <section class="site-only home-hero" id="homeHero">
-        <span class="label">Comunidade cristã para toda família</span>
-        <h2>Entre o café e a fralda, tem graça.</h2>
-        <p>Um lugar para conversar, aprender e indicar o que ajuda a criar filhos e cuidar da casa, com fé e sem pressa.</p>
-        <div class="hero-btns"><a class="btn btn-terra" href="#mesa">Entrar na Mesa</a><button class="btn btn-ghost" type="button" data-rola="secLivros">Ver os livros</button><button class="btn btn-ghost" type="button" data-rola="secSemana">Postagem da semana</button></div>
+      <section class="site-only home-classico" id="homeHero">
+<div class="hero hero-grid">
+        <div>
+          <span class="pill in">Café, Graça &amp; Fralda · com Denny Silva</span>
+          <h1 class="in">Entre o café<br>e a fralda<span class="comma">,</span><br><em class="swoosh">tem graça.</em></h1>
+          <p class="lede in">Há 10 anos eu e a Gabi estamos construindo uma família: três filhos, muitas madrugadas e uma fé que a gente não negocia. Aqui eu divido o que vou aprendendo, de um jeito simples, para qualquer pessoa que quer um lar mais leve e mais firme.</p>
+          <div class="ctas in">
+            <a class="btn btn-dark" href="#inicio" data-rola="homeList"><svg><use href="#i-book"/></svg>Ler a postagem da semana</a>
+            <a class="btn btn-wa" data-wa="Oi, Denny! Vim pelo site Café, Graça & Fralda e queria conversar." href="https://wa.me/5581992702353" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Chamar no WhatsApp</a>
+          </div>
+          <ul class="trio in" aria-label="O que o nome quer dizer">
+            <li><span class="trio-ic"><svg><use href="#i-cup"/></svg></span><div><b>Café</b><p>A pausa da madrugada e a conversa que ninguém queria ter.</p></div></li>
+            <li><span class="trio-ic"><svg><use href="#i-heart"/></svg></span><div><b>Graça</b><p>O que sustenta quando a força acaba: perdão e recomeço.</p></div></li>
+            <li><span class="trio-ic"><svg><use href="#i-diaper"/></svg></span><div><b>Fralda</b><p>A rotina de cuidar, onde a fé deixa de ser teoria.</p></div></li>
+          </ul>
+        </div>
+        <div class="arch in">
+          <div class="arch-img"><img src="img/familia-1.jpg" alt="Denny, Gabi, os gêmeos e o bebê recém-nascido sorrindo juntos" width="1280" height="853"></div>
+          <div class="float-quote"><p>“Filhos são herança do Senhor.”</p><span class="ref">Salmos 127:3</span></div>
+        </div>
+      </div>
+
       </section>
+        <section class="site-only home-sec" id="secSemana">
+          <div class="sec-head"><span class="label">Toda quarta, às 20h30</span><h2>Postagem da semana</h2><p class="muted">Um post novo, baseado no livro, com tarefa em família, uma conversa e indicações da comunidade.</p></div>
+          <div id="semanaBox" class="feed-list"></div>
+        </section>
+        <section class="site-only home-sec" id="secLivros">
+          <div class="sec-head"><span class="label">Leitura</span><h2>Livro em PDF</h2><p class="muted">O livro da Casa em PDF, para ler e baixar.</p></div>
+          <div id="livrosBox" class="feed-list"></div>
+        </section>
+      <section class="site-only home-classico" id="homeSobre">
+      <div class="mesa-band">
+        <div>
+          <span class="label">Por que “mesa”?</span>
+          <h2>Na nossa casa, tudo acontece à mesa.</h2>
+          <p>O café da madrugada, a conversa difícil, a oração antes de dormir. Este espaço é essa mesa, aberta para você. Eu falo de Deus porque foi Ele quem mudou a minha casa, e você é livre para tirar as suas próprias conclusões.</p>
+        </div>
+        <div>
+          <p style="margin-bottom:10px"><b style="color:var(--ink)">Você não precisa ser cristão para puxar uma cadeira.</b></p>
+          <ul class="tags" aria-label="Quem senta nesta mesa">
+            <li>Cristão de longa data</li><li>Afastado da igreja</li><li>Só curioso</li><li>Nunca abri uma Bíblia</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="learn">
+        <div class="photo"><img src="img/pai-e-filhos.jpg" alt="Denny segurando os gêmeos no colo, com o bebê recém-nascido entre eles" width="853" height="1280" loading="lazy"></div>
+        <div>
+          <span class="label">10 anos construindo uma família</span>
+          <h2>Ideias do livro, para a mesa de casa</h2>
+          <p class="muted">Nada de fórmula. Só o que a vida em casa e a Palavra ensinam. Toque para abrir.</p>
+          <div class="lessons">
+          <details class="lesson">
+            <summary>
+              <span class="lesson-n" aria-hidden="true">01</span>
+              <span><h3>Fé não se herda como sobrenome.</h3><span class="lesson-sub">Você pode formar seu filho, mas não pode salvá-lo, e isso é um alívio.</span><span class="lesson-cap">Capítulo 12</span></span>
+              <span class="lesson-x" aria-hidden="true"><svg><use href="#i-plus"/></svg></span>
+            </summary>
+            <div class="devo">
+              <span class="label">O que a Bíblia diz sobre isso</span>
+              <blockquote class="devo-verse">“Eu plantei, Apolo regou, mas foi Deus quem fez crescer.”<span class="ref">1 Coríntios 3:6 (NVI)</span></blockquote>
+              <p>Dá para passar adiante o sobrenome, o time de futebol e a receita do bolo de domingo. A fé é dom. Deus cria, os pais formam, somente Deus salva.</p><p>Isso não é desculpa para largar a enxada. É o que dá coragem para plantar com alegria e dormir sem desespero. Deus costuma usar meios: Lóide e Eunice contaram a história a Timóteo, e Deus fez o resto.</p>
+              <div class="devo-box"><span class="label">Para hoje</span><p>Depois que as crianças dormirem, olhe para elas por trinta segundos e ore: “Fiz o que pude hoje. Entrego a vida deles nas tuas mãos.”</p></div>
+              <span class="label">Se quiser, ore assim</span>
+              <p class="devo-pray">Senhor, eu planto, tu fazes crescer. Guarda o coração dos meus filhos e descansa o meu. Amém.</p>
+              <p class="lesson-src">Do livro <i>Entre o Café e a Fralda, tem Graça</i>, capítulo 12.</p>
+            </div>
+          </details>
+          <details class="lesson">
+            <summary>
+              <span class="lesson-n" aria-hidden="true">02</span>
+              <span><h3>O “nada” nunca é nada.</h3><span class="lesson-sub">É birra ou o cérebro ainda está em obras?</span><span class="lesson-cap">Capítulo 8</span></span>
+              <span class="lesson-x" aria-hidden="true"><svg><use href="#i-plus"/></svg></span>
+            </summary>
+            <div class="devo">
+              <span class="label">O que a Bíblia diz sobre isso</span>
+              <blockquote class="devo-verse">“Jesus ia crescendo em sabedoria, estatura e graça diante de Deus e dos homens.”<span class="ref">Lucas 2:52 (NVI)</span></blockquote>
+              <p>Imagine uma casa de dois andares. No térreo moram o medo, a raiva e o impulso. Lá em cima, o raciocínio e o autocontrole. A escada entre os dois ainda está em obras durante toda a infância.</p><p>Quando a tempestade sobe, o andar de cima fica sem energia para pensar. Por isso, primeiro acolha. Depois ajude a pensar e firme o limite. Seu filho não é um adulto pequeno.</p>
+              <div class="devo-box"><span class="label">Para hoje</span><p>Antes de corrigir um choro “do nada”, pergunte: é fome, sono ou cansaço? Ele está tentando dizer algo que não sabe dizer? Precisa de colo antes de precisar de regra?</p></div>
+              <span class="label">Se quiser, ore assim</span>
+              <p class="devo-pray">Pai, me dá paciência para ver o que está por trás do choro e sabedoria para guiar com firmeza e ternura. Amém.</p>
+              <p class="lesson-src">Do livro <i>Entre o Café e a Fralda, tem Graça</i>, capítulo 8.</p>
+            </div>
+          </details>
+          <details class="lesson">
+            <summary>
+              <span class="lesson-n" aria-hidden="true">03</span>
+              <span><h3>O peso da boca.</h3><span class="lesson-sub">Abençoar em vez de rotular.</span><span class="lesson-cap">Capítulo 6</span></span>
+              <span class="lesson-x" aria-hidden="true"><svg><use href="#i-plus"/></svg></span>
+            </summary>
+            <div class="devo">
+              <span class="label">O que a Bíblia diz sobre isso</span>
+              <blockquote class="devo-verse">“Não saia da boca de vocês nenhuma palavra torpe, mas apenas a que for útil para edificar os outros, conforme a necessidade.”<span class="ref">Efésios 4:29 (NVI)</span></blockquote>
+              <p>Para o adulto cansado, “você é muito teimoso!” foi um desabafo de cinco segundos. Para a criança, cuja identidade ainda está sendo esculpida, é uma sentença sobre quem ela é.</p><p>Raquel chamou o filho recém-nascido de Benoni, “filho da minha dor”. Jacó mudou o nome para Benjamim, “filho da minha mão direita”. Recusou o rótulo de dor e deu ao filho um nome de honra.</p>
+              <div class="devo-box"><span class="label">Para hoje</span><p>Coloque a mão no ombro do seu filho, olhe nos olhos e declare em voz alta três qualidades que Deus colocou nele.</p></div>
+              <span class="label">Se quiser, ore assim</span>
+              <p class="devo-pray">Senhor, guarda a minha boca. Que as minhas palavras construam a casa que eu quero ver crescer. Amém.</p>
+              <p class="lesson-src">Do livro <i>Entre o Café e a Fralda, tem Graça</i>, capítulo 6.</p>
+            </div>
+          </details>
+          <details class="lesson">
+            <summary>
+              <span class="lesson-n" aria-hidden="true">04</span>
+              <span><h3>Deus não mora só no domingo.</h3><span class="lesson-sub">Ele também está na hora do banho.</span><span class="lesson-cap">Capítulo 11</span></span>
+              <span class="lesson-x" aria-hidden="true"><svg><use href="#i-plus"/></svg></span>
+            </summary>
+            <div class="devo">
+              <span class="label">O que a Bíblia diz sobre isso</span>
+              <blockquote class="devo-verse">“O Senhor o abençoe e o guarde; o Senhor faça resplandecer o seu rosto sobre você e lhe conceda graça.”<span class="ref">Números 6:24-25 (NVI)</span></blockquote>
+              <p>O frade Irmão Lourenço descobriu, lavando panelas num mosteiro, que o tempo do trabalho não precisa ficar separado do tempo da oração. Se Deus estava entre as panelas, está também entre as fraldas e a espuma do banho.</p><p>Jesus não é o fiscal da bagunça. Ele ensinava o Reino com pão na cozinha, moeda perdida na sala e semente no quintal.</p>
+              <div class="devo-box"><span class="label">Para hoje</span><p>Faça uma oração de quinze segundos com seu filho antes de dormir, agradecendo por uma alegria do dia.</p></div>
+              <span class="label">Se quiser, ore assim</span>
+              <p class="devo-pray">Jesus, entra na minha rotina comum. Que a minha casa seja um lugar onde o teu nome é fácil de dizer. Amém.</p>
+              <p class="lesson-src">Do livro <i>Entre o Café e a Fralda, tem Graça</i>, capítulo 11.</p>
+            </div>
+          </details>
+          <details class="lesson">
+            <summary>
+              <span class="lesson-n" aria-hidden="true">05</span>
+              <span><h3>Ele não precisa de um pai perfeito.</h3><span class="lesson-sub">Precisa de um que volte.</span><span class="lesson-cap">Capítulo 14</span></span>
+              <span class="lesson-x" aria-hidden="true"><svg><use href="#i-plus"/></svg></span>
+            </summary>
+            <div class="devo">
+              <span class="label">O que a Bíblia diz sobre isso</span>
+              <blockquote class="devo-verse">“Como um pai tem compaixão de seus filhos, assim o Senhor tem compaixão dos que o temem.”<span class="ref">Salmos 103:13 (NVI)</span></blockquote>
+              <p>O pediatra e psicanalista Winnicott falava em cuidado “suficientemente bom”: crianças não precisam de pais infalíveis, mas de adultos confiáveis que consertam o vínculo quando falham.</p><p>Presença real não é estar disponível o dia todo. É estar inteiro nos minutos em que você está ali. E o que ensina é ver os pais pedirem perdão um ao outro no café da manhã.</p>
+              <div class="devo-box"><span class="label">Para hoje</span><p>Quinze minutos hoje no universo do seu filho, com o celular em outro cômodo. E deixe a louça esperar.</p></div>
+              <span class="label">Se quiser, ore assim</span>
+              <p class="devo-pray">Pai, obrigado por voltar para mim tantas vezes. Ensina-me a voltar para os meus. Amém.</p>
+              <p class="lesson-src">Do livro <i>Entre o Café e a Fralda, tem Graça</i>, capítulo 14.</p>
+            </div>
+          </details>
+          <details class="lesson">
+            <summary>
+              <span class="lesson-n" aria-hidden="true">06</span>
+              <span><h3>Disciplina é reforma, não demolição.</h3><span class="lesson-sub">Disciplina que forma, e não só faz parar.</span><span class="lesson-cap">Capítulo 9</span></span>
+              <span class="lesson-x" aria-hidden="true"><svg><use href="#i-plus"/></svg></span>
+            </summary>
+            <div class="devo">
+              <span class="label">O que a Bíblia diz sobre isso</span>
+              <blockquote class="devo-verse">“Pais, não irritem seus filhos, para que não desanimem.”<span class="ref">Colossenses 3:21 (NVI)</span></blockquote>
+              <p>Parar um comportamento à força é fácil. Formar o coração por trás dele exige conversa. Paulo escreveu a pais de uma cultura dura e pediu um freio: não irritar, nutrir, formar.</p><p>Disciplina não é descarga emocional nem humilhação pública. É reparação: derramou o suco? Ajuda a secar. Quebrou algo por raiva? Ajuda a consertar.</p>
+              <div class="devo-box"><span class="label">Para hoje</span><p>Ao corrigir, respire fundo três vezes e use no máximo duas frases: uma sobre o fato e outra sobre a reparação.</p></div>
+              <span class="label">Se quiser, ore assim</span>
+              <p class="devo-pray">Senhor, que a minha correção seja ponte e não muro. Amém.</p>
+              <p class="lesson-src">Do livro <i>Entre o Café e a Fralda, tem Graça</i>, capítulo 9.</p>
+            </div>
+          </details>
+          <details class="lesson">
+            <summary>
+              <span class="lesson-n" aria-hidden="true">07</span>
+              <span><h3>Quando o filho se afasta, a porta fica destrancada.</h3><span class="lesson-sub">Os pais da Bíblia não tinham filhos automáticos.</span><span class="lesson-cap">Capítulo 13</span></span>
+              <span class="lesson-x" aria-hidden="true"><svg><use href="#i-plus"/></svg></span>
+            </summary>
+            <div class="devo">
+              <span class="label">O que a Bíblia diz sobre isso</span>
+              <blockquote class="devo-verse">“Estando ainda longe, seu pai o viu e, cheio de compaixão, correu para abraçá-lo e beijá-lo.”<span class="ref">Lucas 15:20 (NVI)</span></blockquote>
+              <p>Adão e Eva criaram Caim, Isaque viu Esaú escolher outro caminho, Davi chorou por Absalão. O padrão não é fórmula. Ezequiel 18 liberta os pais da culpa total e os filhos de qualquer determinismo.</p><p>Na parábola do filho pródigo, o pai não trancou a porta nem preparou um discurso de “eu avisei”. Ficou olhando para a estrada.</p>
+              <div class="devo-box"><span class="label">Para hoje</span><p>Diga hoje a quem anda distante: “Tudo bem sentir isso. Eu continuo te amando.” Sem se defender, sem cobrar.</p></div>
+              <span class="label">Se quiser, ore assim</span>
+              <p class="devo-pray">Pai, guarda os que amo, onde quer que estejam. Mantém a minha porta aberta e o meu coração manso. Amém.</p>
+              <p class="lesson-src">Do livro <i>Entre o Café e a Fralda, tem Graça</i>, capítulo 13.</p>
+            </div>
+          </details>
+          <details class="lesson">
+            <summary>
+              <span class="lesson-n" aria-hidden="true">08</span>
+              <span><h3>Que geração estamos formando?</h3><span class="lesson-sub">Um dia a casa vai ficar quieta.</span><span class="lesson-cap">Capítulo 16</span></span>
+              <span class="lesson-x" aria-hidden="true"><svg><use href="#i-plus"/></svg></span>
+            </summary>
+            <div class="devo">
+              <span class="label">O que a Bíblia diz sobre isso</span>
+              <blockquote class="devo-verse">“Como flechas na mão do guerreiro são os filhos nascidos na juventude.”<span class="ref">Salmos 127:4 (NVI)</span></blockquote>
+              <p>A infância não é o destino final. É a pista de decolagem. O menino que hoje pede ajuda para calçar o tênis um dia pedirá as chaves do carro.</p><p>O objetivo dos pais não é ser indispensável para sempre, mas ficar desnecessário na supervisão diária e profundamente querido por toda a vida. Elogie a atitude, não só o resultado.</p>
+              <div class="devo-box"><span class="label">Para hoje</span><p>Escreva uma carta à mão para cada filho, para ser aberta aos dezoito anos ou quando formar a própria família.</p></div>
+              <span class="label">Se quiser, ore assim</span>
+              <p class="devo-pray">Senhor, ajuda-me a formar gente que ame a ti e ao próximo, e a soltar na hora certa. Amém.</p>
+              <p class="lesson-src">Do livro <i>Entre o Café e a Fralda, tem Graça</i>, capítulo 16.</p>
+            </div>
+          </details>
+</div>
+
+        </div>
+      </div>
+      </section>
+
       <div data-sub-panel="postagens" class="on">
       <div class="view-head home-head" hidden><h2 id="homeOi">Bom ter você aqui ☕</h2><p class="home-sub">Um café, um versículo e a conversa da semana.</p><a class="btn btn-terra btn-sm" id="homePublicar" href="#inicio" hidden>Publicar na Casa</a></div>
       <div class="prat-wrap home-feed">
@@ -2223,14 +2428,6 @@ body.modo-site{overflow-x:hidden}
       <div id="homeMesa"></div>
         <div class="sec-head site-only" id="secDestaque" hidden><span class="label">Em destaque</span><h2>Fixado pela Casa</h2></div>
         <div class="feed-list" id="homeFixados" aria-live="polite"></div>
-        <section class="site-only home-sec" id="secSemana">
-          <div class="sec-head"><span class="label">Toda quarta, às 20h30</span><h2>Postagem da semana</h2><p class="muted">Um post novo, baseado no livro, com tarefa em família, uma conversa e indicações da comunidade.</p></div>
-          <div id="semanaBox" class="feed-list"></div>
-        </section>
-        <section class="site-only home-sec" id="secLivros">
-          <div class="sec-head"><span class="label">Leitura</span><h2>Livros</h2><p class="muted">Os livros da Casa, para ler no seu ritmo.</p></div>
-          <div id="livrosBox" class="feed-list"></div>
-        </section>
         <div class="sec-head site-only"><span class="label">Toda semana</span><h2>Devocional da semana</h2></div>
         <article class="post oficial destaque" id="homeDevo"></article>
         <div class="sec-head site-only"><span class="label">A Casa</span><h2>Novidades</h2></div>
@@ -5767,7 +5964,7 @@ function renderSecoes(){
     }
   }
   var l = livros.items.slice().sort(function(a, b){ return a.criado_em < b.criado_em ? 1 : -1; });
-  if (!l.length) { var e2 = h("div", "empty card"); e2.append(h("h3", null, livros.loaded ? "Em breve" : "Carregando…"), h("p", null, livros.loaded ? "Os livros da Casa vão aparecer aqui, para ler no seu ritmo." : "")); lb.appendChild(e2); }
+  if (!l.length) { var e2 = h("div", "empty card"); e2.append(h("h3", null, livros.loaded ? "Em breve" : "Carregando…"), h("p", null, livros.loaded ? "O livro da Casa, em PDF, vai aparecer aqui para você ler e baixar." : "")); lb.appendChild(e2); }
   else l.forEach(function(p){ lb.appendChild(renderPub(p, "liv-")); });
 }
 function pubImgUrl(p){ var f = (p.fotos && p.fotos[0]) || (p.tipo === "foto" ? p.arquivo : ""); return f ? pubFileUrl(f) : ""; }
