@@ -1,15 +1,35 @@
 // Prateleira: publicações da comunidade (texto, foto, vídeo, PDF, YouTube, link) e as oficiais (com selo). Qualquer pessoa lê; publicar, curtir e comentar exige login.
 var home = { items: [], more: false, loaded: false, tok: 0 };
+var semana = { items: [], more: false, loaded: false, tok: 0, tipos: ["semana"] }, livros = { items: [], more: false, loaded: false, tok: 0, tipos: ["livro"] };   // espaços próprios do modo site
 var pubFiltro = "all";
 var pub = { items: [], likes: {}, cmts: {}, open: {}, loaded: false, more: false, tok: 0, focus: "", file: null, busy: false };
 var PUB_PAGE = 12, PUB_URL = "https://cafegracaefralda.com.br/";
-var TIPO_OF = { aviso: "📣 Aviso", devocional: "📖 Devocional", evento: "📅 Evento", parceiro: "🤝 Parceiro" };
+var TIPO_OF = { aviso: "📣 Aviso", devocional: "📖 Devocional", evento: "📅 Evento", parceiro: "🤝 Parceiro", semana: "📅 Postagem da semana", livro: "📚 Livro" };
 var TIPO_PUB = { texto: "Publicação", foto: "📷 Foto", video: "🎬 Vídeo", audio: "🎧 Áudio", pdf: "📄 PDF", youtube: "▶️ YouTube", link: "🔗 Link" };
 
 function pubFileUrl(path){ try { return sb.storage.from("prateleira").getPublicUrl(path).data.publicUrl; } catch(e){ return ""; } }
 function ytId(url){
   var m = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/))([A-Za-z0-9_-]{11})/.exec(String(url || ""));
   return m ? m[1] : "";
+}
+// Modo site: espaço exclusivo da postagem da semana e dos livros
+function renderSecoes(){
+  var sb1 = $("semanaBox"), lb = $("livrosBox"); if (!sb1 || !lb) return; sb1.innerHTML = ""; lb.innerHTML = "";
+  var s = semana.items.slice().sort(function(a, b){ return a.criado_em < b.criado_em ? 1 : -1; });
+  if (!s.length) { var e = h("div", "empty card"); e.append(h("h3", null, semana.loaded ? "A primeira postagem da semana chega na próxima quarta" : "Carregando…"), h("p", null, semana.loaded ? "Toda quarta, às 20h30, publicamos um post novo aqui e mandamos por e-mail." : "")); sb1.appendChild(e); }
+  else {
+    sb1.appendChild(renderPub(s[0], "sem-"));
+    if (s.length > 1) {
+      sb1.appendChild(h("h3", "sec-sub", "Postagens anteriores"));
+      s.slice(1).forEach(function(p){
+        var d = h("details", "ant"), sm = h("summary", null, (p.titulo || "Postagem") + " · " + ago(p.criado_em));
+        d.appendChild(sm); d.addEventListener("toggle", function(){ if (d.open && !d.querySelector(".post")) d.appendChild(renderPub(p, "sem-")); }); sb1.appendChild(d);
+      });
+    }
+  }
+  var l = livros.items.slice().sort(function(a, b){ return a.criado_em < b.criado_em ? 1 : -1; });
+  if (!l.length) { var e2 = h("div", "empty card"); e2.append(h("h3", null, livros.loaded ? "Em breve" : "Carregando…"), h("p", null, livros.loaded ? "Os livros da Casa vão aparecer aqui, para ler no seu ritmo." : "")); lb.appendChild(e2); }
+  else l.forEach(function(p){ lb.appendChild(renderPub(p, "liv-")); });
 }
 function pubImgUrl(p){ var f = (p.fotos && p.fotos[0]) || (p.tipo === "foto" ? p.arquivo : ""); return f ? pubFileUrl(f) : ""; }
 function pubUrl(p){ return SITE_URL + "#pub/" + p.id; }
@@ -119,7 +139,7 @@ function fetchPubs(st, reset, soOficial){
   var cols = "id,autor,oficial,tipo,titulo,texto,arquivo,arquivo_nome,youtube,link,link_texto,fixado,aprovado,criado_em,editado_em" + (auth.user ? ",user_id" : "");
   function consulta(cs, vip){
     var q = sb.from("pubs").select(cs).order("fixado", { ascending: false }).order("criado_em", { ascending: false }).range(base.length, base.length + PUB_PAGE - 1);
-    if (soOficial) q = vip ? q.or("oficial.eq.true,vip.eq.true") : q.eq("oficial", true);
+    if (st.tipos) q = q.in("tipo", st.tipos).eq("oficial", true); else if (soOficial) q = vip ? q.or("oficial.eq.true,vip.eq.true") : q.eq("oficial", true);
     return q;
   }
   consulta(cols + ",topo_em,fotos,videos,docs,docs_nomes,vip", true).then(function(r){ return r.error ? consulta(cols + ",fotos,videos,docs,docs_nomes,vip", true) : r; }).then(function(r){ return r.error ? consulta(cols + ",fotos,videos,docs,docs_nomes") : r; }).then(function(r){ return r.error ? consulta(cols) : r; }).then(function(r){
@@ -140,7 +160,7 @@ function fetchPubs(st, reset, soOficial){
   });
 }
 function loadPubs(reset){ fetchPubs(pub, reset, false); }
-function loadHome(reset){ fetchPubs(home, reset, true); if (reset !== false) { loadHomeMesa(); if (typeof loadHomeColunas === "function") loadHomeColunas(); } }
+function loadHome(reset){ fetchPubs(home, reset, true); if (MODO === "site") { fetchPubs(semana, reset, true); fetchPubs(livros, reset, true); } if (reset !== false) { loadHomeMesa(); if (typeof loadHomeColunas === "function") loadHomeColunas(); } }
 // Posts da administração com PDF (ex.: lançamentos) também aparecem em A Casa, com as fotos e o PDF
 var homeMesaTok = 0;
 function loadHomeMesa(){
@@ -233,10 +253,13 @@ function renderPubs(){
   renderList($("pubList"), vis, "", ["Nada por aqui ainda", ""]);
   // Novidades: postagens da Casa e anúncios aprovados, juntos (fixados primeiro, depois do mais novo para o mais antigo)
   var hb = $("homeList"), hf = $("homeFixados"); hb.innerHTML = ""; hf.innerHTML = "";
-  var mix = home.items.map(function(p){ return { t: p.fixado ? (p.topo_em || p.criado_em) : p.criado_em, f: p.fixado ? 1 : 0, pub: p }; }).concat((typeof of !== "undefined" ? of.items : []).map(function(o){ return { t: o.criado_em, f: 0, of: o }; })).concat((typeof colv !== "undefined" ? colv.casa : []).map(function(c){ return { t: c.criado_em, f: 0, col: c }; }));
+  var emSecao = function(p){ return MODO === "site" && (p.tipo === "semana" || p.tipo === "livro"); };
+  var mix = home.items.filter(function(p){ return !emSecao(p); }).map(function(p){ return { t: p.fixado ? (p.topo_em || p.criado_em) : p.criado_em, f: p.fixado ? 1 : 0, pub: p }; }).concat((typeof of !== "undefined" ? of.items : []).map(function(o){ return { t: o.criado_em, f: 0, of: o }; })).concat((typeof colv !== "undefined" ? colv.casa : []).map(function(c){ return { t: c.criado_em, f: 0, col: c }; }));
   mix.sort(function(a2, b2){ return (b2.f - a2.f) || (a2.t < b2.t ? 1 : a2.t > b2.t ? -1 : 0); });
   mix.forEach(function(x){ (x.f ? hf : hb).appendChild(x.col ? colCard(x.col, true) : x.pub ? renderPub(x.pub, "home-") : ofCard(x.of)); });   // fixadas ficam acima do devocional da semana
-  if (home.focus) { var he = $("home-pub-" + home.focus); if (he) { home.focus = ""; he.classList.add("focus"); he.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(function(){ he.classList.remove("focus"); }, 2500); } }
+  if (MODO === "site") renderSecoes();
+  $("secDestaque").hidden = !hf.childNodes.length;
+  if (home.focus) { var he = $("home-pub-" + home.focus) || $("sem-pub-" + home.focus) || $("liv-pub-" + home.focus); if (he) { var dt = he.closest("details"); if (dt) dt.open = true; home.focus = ""; he.classList.add("focus"); he.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(function(){ he.classList.remove("focus"); }, 2500); } }
   if (pub.focus) { var fe = $("pub-" + pub.focus); if (fe) { pub.focus = ""; fe.classList.add("focus"); fe.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(function(){ fe.classList.remove("focus"); }, 2400); } }
 }
 function renderPub(p, prefix){
@@ -307,7 +330,7 @@ function renderPubCmts(p, cm, open){
 }
 function updatePub(p){
   var done = false;
-  ["", "home-"].forEach(function(pre){ var old = $(pre + "pub-" + p.id); if (old) { done = swapMidia(old, renderPub(p, pre)) || done; } });
+  ["", "home-", "sem-", "liv-"].forEach(function(pre){ var old = $(pre + "pub-" + p.id); if (old) { done = swapMidia(old, renderPub(p, pre)) || done; } });
   if (!done) renderPubs();
 }
 function togglePubLike(p){

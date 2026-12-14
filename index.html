@@ -1977,6 +1977,101 @@ dialog.col-dlg .sheet-box{max-height:92dvh;overflow-y:auto}
 .sv-stage{position:relative;z-index:2}
 .sv-stage img,.sv-stage video{pointer-events:none}
 
+/* ======================================================================
+   MODO SITE (padrão): menu no topo, seções, sem barra de aplicativo.
+   A versão app continua aqui embaixo e no ramo "versao-app": abra com ?modo=app.
+   ====================================================================== */
+.site-only{display:none}
+body.modo-site .site-only{display:block}
+body.modo-site .site-only[hidden]{display:none}
+body.modo-site .tabbar{display:none!important}
+body.modo-site .page{padding-left:0!important;padding-bottom:0!important}
+body.modo-site .wa-float{bottom:18px!important}
+body.modo-site .toast{bottom:24px!important}
+body.modo-site{background:#FBF7F1}
+body.modo-site .top{background:rgba(255,253,249,.96);border-bottom:1px solid rgba(60,40,25,.10)}
+body.modo-site .top .wrap{max-width:1180px;gap:14px;padding-block:10px;padding-inline:20px}
+body.modo-site .logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+body.modo-site .logo .sr-only{position:static!important;width:auto!important;height:auto!important;clip:auto!important;margin:0!important;overflow:visible!important;white-space:nowrap;font-family:var(--serif);font-weight:600;font-size:23px;color:#2B1F18}
+body.modo-site .logo-mark{width:44px;height:44px}
+body.modo-site .hdr-ic{background:none}
+body.modo-site #hdrNew{width:auto;height:40px;padding:0 16px;border-radius:999px;background:#B65B3A;color:#fff;display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
+body.modo-site #hdrNew[hidden]{display:none}
+body.modo-site #hdrNew::after{content:"Publicar"}
+body.modo-site #hdrNew svg{width:18px;height:18px;color:#fff}
+/* menu */
+body.modo-site .top .nav{background:none;border:0;box-shadow:none;padding:0;margin:0 auto 0 8px;overflow:visible}
+body.modo-site .top .nav a{box-shadow:none!important;font-size:15px;font-weight:600;color:#2B1F18}
+@media (min-width:1000px){
+  body.modo-site .top .nav{position:static!important;display:flex!important;flex-direction:row!important;width:auto!important;max-height:none;gap:2px;z-index:auto}
+  body.modo-site .top .nav a{padding:9px 14px!important;border-radius:999px;background:none;display:inline-flex}
+  body.modo-site .top .nav a svg{display:none}
+  body.modo-site .top .nav a span:not(.badge-n){display:inline!important}
+  body.modo-site .top .nav a:hover{background:rgba(182,91,58,.08)}
+  body.modo-site .top .nav a[aria-current="page"]{background:#F3E4D3;color:#A24A2B}
+  body.modo-site .top .nav #navAnunciar,body.modo-site .top .nav .nav-admin{display:none}
+  body.modo-site .top .nav .badge-n{position:static;margin-left:6px;transform:none}
+  body.modo-site .menu-btn{display:none!important}
+}
+@media (max-width:999px){
+  body.modo-site .top .wrap{padding-inline:14px}
+  body.modo-site .logo .sr-only{font-size:19px}
+  body.modo-site .menu-btn{display:grid!important;order:3}
+  body.modo-site .top .nav{display:none!important}
+  body.modo-site .top .nav.open{display:flex!important;position:absolute!important;top:100%;left:0;right:0;bottom:auto!important;width:auto!important;flex-direction:column;align-items:stretch;gap:0;background:#FFFDF9;border-bottom:1px solid rgba(60,40,25,.12);padding:6px 16px 14px!important;box-shadow:0 24px 40px -22px rgba(29,26,23,.4);max-height:calc(100dvh - 70px);overflow:auto;border-radius:0;margin:0}
+  body.modo-site .top .nav a{padding:15px 4px!important;border-radius:0!important;border-bottom:1px solid rgba(60,40,25,.08)!important;font-size:17px;background:none!important}
+  body.modo-site .top .nav a[aria-current="page"]{color:#A24A2B}
+  body.modo-site .top .nav a svg{width:22px;height:22px}
+  body.modo-site .top-actions{margin-left:auto;gap:8px}
+  body.modo-site #hdrNew::after{content:""}
+  body.modo-site #hdrNew{width:40px;padding:0;justify-content:center}
+  body.modo-site .acct-btn .nm{display:none}
+}
+/* conteúdo: largura de site, seções com respiro */
+body.modo-site .view .wrap{max-width:1180px}
+body.modo-site .view{padding-block:36px 56px}
+body.modo-site .home-hero{padding:46px 28px;margin:6px 0 34px;border-radius:28px;background:linear-gradient(135deg,#F9E8DA 0%,#F3E4D3 55%,#EFD9C6 100%);text-align:center;position:relative;overflow:hidden}
+body.modo-site .home-hero:before{content:"☕";position:absolute;right:-18px;top:-30px;font-size:220px;opacity:.07;transform:rotate(-14deg);pointer-events:none}
+body.modo-site .home-hero h2{font-family:var(--serif);font-size:clamp(34px,6vw,60px);line-height:1.05;margin:8px auto 14px;max-width:16ch}
+body.modo-site .home-hero p{max-width:56ch;margin:0 auto 22px;font-size:clamp(16px,2vw,19px);color:#5a4a3f}
+body.modo-site .hero-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+body.modo-site .home-sec{margin:0 0 44px}
+body.modo-site .sec-head{margin:0 0 16px;display:grid;gap:4px}
+body.modo-site .sec-head h2{font-family:var(--serif);font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0}
+body.modo-site .sec-head .muted{margin:2px 0 0;max-width:64ch}
+body.modo-site .sec-head.site-only{margin-top:30px}
+body.modo-site .prat-wrap{max-width:820px;margin-inline:auto}
+body.modo-site .home-hero,body.modo-site .prat-wrap{width:100%}
+body.modo-site .sec-sub{font-family:var(--serif);font-size:22px;margin:22px 0 8px}
+body.modo-site details.ant{background:#fff;border:1px solid rgba(60,40,25,.09);border-radius:16px;margin:0 0 10px;overflow:hidden}
+body.modo-site details.ant>summary{cursor:pointer;padding:14px 18px;font-weight:600;list-style:none}
+body.modo-site details.ant>summary::-webkit-details-marker{display:none}
+body.modo-site details.ant>summary::after{content:"+";float:right;color:#B65B3A;font-size:22px;line-height:1}
+body.modo-site details.ant[open]>summary::after{content:"–"}
+/* posts do modo site: cartões inteiros (sem borda a borda de celular) */
+body.modo-site .post,body.modo-site .mesa-main .post,body.modo-site #v-inicio .post{border-radius:18px!important;border:1px solid rgba(60,40,25,.09)!important;border-left-width:1px!important;border-right-width:1px!important}
+body.modo-site .feed-list,body.modo-site #feedList{gap:14px!important}
+body.modo-site .mesa-main .card.compose,body.modo-site #postForm{border-radius:18px!important;margin:0 0 14px!important}
+body.modo-site #postForm .cbox-bar{display:flex!important}
+body.modo-site #postForm .compose-top .avatar{display:grid!important}
+/* rodapé de site */
+body.modo-site .footer{margin-top:40px}
+body.modo-site .top .nav a{white-space:nowrap!important}
+/* celular, modo site: cabeçalho que cabe e conteúdo com margem */
+@media (max-width:999px){
+  body.modo-site #v-inicio .wrap,body.modo-site .view .wrap{padding-left:18px!important;padding-right:18px!important}
+  body.modo-site .home-hero{padding:34px 18px}
+  body.modo-site .top .wrap{overflow:visible}
+}
+@media (max-width:560px){
+  body.modo-site .logo .sr-only{display:none!important}
+  body.modo-site #hdrSearch{display:none!important}
+  body.modo-site .top .wrap{gap:8px}
+  body.modo-site .top-actions{gap:6px}
+  body.modo-site .logo{margin-right:auto}
+}
+body.modo-site{overflow-x:hidden}
+
 </style>
 </head>
 <body>
@@ -2092,6 +2187,12 @@ dialog.col-dlg .sheet-box{max-height:92dvh;overflow-y:auto}
   <section class="view" id="v-inicio" data-view="inicio">
     <div class="wrap">
       <h1 class="sr-only">Café, Graça &amp; Fralda: entre o café e a fralda, tem graça.</h1>
+      <section class="site-only home-hero" id="homeHero">
+        <span class="label">Comunidade cristã para toda família</span>
+        <h2>Entre o café e a fralda, tem graça.</h2>
+        <p>Um lugar para conversar, aprender e indicar o que ajuda a criar filhos e cuidar da casa, com fé e sem pressa.</p>
+        <div class="hero-btns"><a class="btn btn-terra" href="#mesa">Entrar na Mesa</a><button class="btn btn-ghost" type="button" data-rola="secLivros">Ver os livros</button><button class="btn btn-ghost" type="button" data-rola="secSemana">Postagem da semana</button></div>
+      </section>
       <div data-sub-panel="postagens" class="on">
       <div class="view-head home-head" hidden><h2 id="homeOi">Bom ter você aqui ☕</h2><p class="home-sub">Um café, um versículo e a conversa da semana.</p><a class="btn btn-terra btn-sm" id="homePublicar" href="#inicio" hidden>Publicar na Casa</a></div>
       <div class="prat-wrap home-feed">
@@ -2112,7 +2213,7 @@ dialog.col-dlg .sheet-box{max-height:92dvh;overflow-y:auto}
             </div>
           </div>
         </div>
-        <div class="casa-opts"><select id="casaTipo" aria-label="Tipo da postagem"><option value="aviso">Aviso</option><option value="devocional">Devocional</option><option value="evento">Evento</option><option value="parceiro">Parceiro (propaganda)</option></select>
+        <div class="casa-opts"><select id="casaTipo" aria-label="Tipo da postagem"><option value="aviso">Aviso</option><option value="devocional">Devocional</option><option value="semana">Postagem da semana</option><option value="livro">Livro</option><option value="evento">Evento</option><option value="parceiro">Parceiro (propaganda)</option></select>
           <label class="hint" for="casaFixar"><input id="casaFixar" type="checkbox">Fixar no topo</label></div>
         <input type="file" id="casaFotoIn" accept="image/*" multiple hidden>
         <input type="file" id="casaVideoIn" accept="video/mp4,video/webm" multiple hidden>
@@ -2120,8 +2221,19 @@ dialog.col-dlg .sheet-box{max-height:92dvh;overflow-y:auto}
         <p class="status" id="casaStatus" role="status"></p>
       </form>
       <div id="homeMesa"></div>
+        <div class="sec-head site-only" id="secDestaque" hidden><span class="label">Em destaque</span><h2>Fixado pela Casa</h2></div>
         <div class="feed-list" id="homeFixados" aria-live="polite"></div>
+        <section class="site-only home-sec" id="secSemana">
+          <div class="sec-head"><span class="label">Toda quarta, às 20h30</span><h2>Postagem da semana</h2><p class="muted">Um post novo, baseado no livro, com tarefa em família, uma conversa e indicações da comunidade.</p></div>
+          <div id="semanaBox" class="feed-list"></div>
+        </section>
+        <section class="site-only home-sec" id="secLivros">
+          <div class="sec-head"><span class="label">Leitura</span><h2>Livros</h2><p class="muted">Os livros da Casa, para ler no seu ritmo.</p></div>
+          <div id="livrosBox" class="feed-list"></div>
+        </section>
+        <div class="sec-head site-only"><span class="label">Toda semana</span><h2>Devocional da semana</h2></div>
         <article class="post oficial destaque" id="homeDevo"></article>
+        <div class="sec-head site-only"><span class="label">A Casa</span><h2>Novidades</h2></div>
         <div class="feed-list" id="homeList" aria-live="polite"></div>
         <button class="btn btn-ghost feed-more" type="button" id="homeMore" hidden>Ver mais</button>
       </div>
@@ -2948,6 +3060,24 @@ function errCode(err){
   for (var i = 0; i < codes.length; i++) if (m.indexOf(codes[i]) > -1) return codes[i];
   return "";
 }
+
+
+// Modo de exibição: "site" (padrão: menu no topo e seções) ou "app" (barra embaixo, estilo aplicativo).
+// A versão app está guardada: para ver ou usar, abra o endereço com ?modo=app (volta com ?modo=site). Para mudar o padrão, troque MODO_PADRAO.
+var MODO_PADRAO = "site";
+var MODO = MODO_PADRAO;
+try {
+  var qm = /[?&]modo=(app|site)\b/.exec(location.search);
+  if (qm) localStorage.setItem("cgf-modo", qm[1]);
+  MODO = localStorage.getItem("cgf-modo") || MODO_PADRAO;
+} catch(e){}
+if (MODO !== "app" && MODO !== "site") MODO = MODO_PADRAO;
+document.body.classList.add("modo-" + MODO);
+if (MODO === "site") {   // no site, o menu fica dentro do cabeçalho
+  (function(){ var nv = document.getElementById("nav"), tw = document.querySelector(".top .wrap"), ta = document.querySelector(".top-actions"); if (nv && tw && ta) tw.insertBefore(nv, ta); })();
+}
+// botões que rolam até uma seção da página
+Array.prototype.forEach.call(document.querySelectorAll("[data-rola]"), function(b){ b.addEventListener("click", function(){ var el = document.getElementById(b.getAttribute("data-rola")); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }); });
 
 
 // Conteúdo do site: devocionais, indicações e calendário.
@@ -5609,16 +5739,36 @@ auth.on(function(){
 
 // Prateleira: publicações da comunidade (texto, foto, vídeo, PDF, YouTube, link) e as oficiais (com selo). Qualquer pessoa lê; publicar, curtir e comentar exige login.
 var home = { items: [], more: false, loaded: false, tok: 0 };
+var semana = { items: [], more: false, loaded: false, tok: 0, tipos: ["semana"] }, livros = { items: [], more: false, loaded: false, tok: 0, tipos: ["livro"] };   // espaços próprios do modo site
 var pubFiltro = "all";
 var pub = { items: [], likes: {}, cmts: {}, open: {}, loaded: false, more: false, tok: 0, focus: "", file: null, busy: false };
 var PUB_PAGE = 12, PUB_URL = "https://cafegracaefralda.com.br/";
-var TIPO_OF = { aviso: "📣 Aviso", devocional: "📖 Devocional", evento: "📅 Evento", parceiro: "🤝 Parceiro" };
+var TIPO_OF = { aviso: "📣 Aviso", devocional: "📖 Devocional", evento: "📅 Evento", parceiro: "🤝 Parceiro", semana: "📅 Postagem da semana", livro: "📚 Livro" };
 var TIPO_PUB = { texto: "Publicação", foto: "📷 Foto", video: "🎬 Vídeo", audio: "🎧 Áudio", pdf: "📄 PDF", youtube: "▶️ YouTube", link: "🔗 Link" };
 
 function pubFileUrl(path){ try { return sb.storage.from("prateleira").getPublicUrl(path).data.publicUrl; } catch(e){ return ""; } }
 function ytId(url){
   var m = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/))([A-Za-z0-9_-]{11})/.exec(String(url || ""));
   return m ? m[1] : "";
+}
+// Modo site: espaço exclusivo da postagem da semana e dos livros
+function renderSecoes(){
+  var sb1 = $("semanaBox"), lb = $("livrosBox"); if (!sb1 || !lb) return; sb1.innerHTML = ""; lb.innerHTML = "";
+  var s = semana.items.slice().sort(function(a, b){ return a.criado_em < b.criado_em ? 1 : -1; });
+  if (!s.length) { var e = h("div", "empty card"); e.append(h("h3", null, semana.loaded ? "A primeira postagem da semana chega na próxima quarta" : "Carregando…"), h("p", null, semana.loaded ? "Toda quarta, às 20h30, publicamos um post novo aqui e mandamos por e-mail." : "")); sb1.appendChild(e); }
+  else {
+    sb1.appendChild(renderPub(s[0], "sem-"));
+    if (s.length > 1) {
+      sb1.appendChild(h("h3", "sec-sub", "Postagens anteriores"));
+      s.slice(1).forEach(function(p){
+        var d = h("details", "ant"), sm = h("summary", null, (p.titulo || "Postagem") + " · " + ago(p.criado_em));
+        d.appendChild(sm); d.addEventListener("toggle", function(){ if (d.open && !d.querySelector(".post")) d.appendChild(renderPub(p, "sem-")); }); sb1.appendChild(d);
+      });
+    }
+  }
+  var l = livros.items.slice().sort(function(a, b){ return a.criado_em < b.criado_em ? 1 : -1; });
+  if (!l.length) { var e2 = h("div", "empty card"); e2.append(h("h3", null, livros.loaded ? "Em breve" : "Carregando…"), h("p", null, livros.loaded ? "Os livros da Casa vão aparecer aqui, para ler no seu ritmo." : "")); lb.appendChild(e2); }
+  else l.forEach(function(p){ lb.appendChild(renderPub(p, "liv-")); });
 }
 function pubImgUrl(p){ var f = (p.fotos && p.fotos[0]) || (p.tipo === "foto" ? p.arquivo : ""); return f ? pubFileUrl(f) : ""; }
 function pubUrl(p){ return SITE_URL + "#pub/" + p.id; }
@@ -5728,7 +5878,7 @@ function fetchPubs(st, reset, soOficial){
   var cols = "id,autor,oficial,tipo,titulo,texto,arquivo,arquivo_nome,youtube,link,link_texto,fixado,aprovado,criado_em,editado_em" + (auth.user ? ",user_id" : "");
   function consulta(cs, vip){
     var q = sb.from("pubs").select(cs).order("fixado", { ascending: false }).order("criado_em", { ascending: false }).range(base.length, base.length + PUB_PAGE - 1);
-    if (soOficial) q = vip ? q.or("oficial.eq.true,vip.eq.true") : q.eq("oficial", true);
+    if (st.tipos) q = q.in("tipo", st.tipos).eq("oficial", true); else if (soOficial) q = vip ? q.or("oficial.eq.true,vip.eq.true") : q.eq("oficial", true);
     return q;
   }
   consulta(cols + ",topo_em,fotos,videos,docs,docs_nomes,vip", true).then(function(r){ return r.error ? consulta(cols + ",fotos,videos,docs,docs_nomes,vip", true) : r; }).then(function(r){ return r.error ? consulta(cols + ",fotos,videos,docs,docs_nomes") : r; }).then(function(r){ return r.error ? consulta(cols) : r; }).then(function(r){
@@ -5749,7 +5899,7 @@ function fetchPubs(st, reset, soOficial){
   });
 }
 function loadPubs(reset){ fetchPubs(pub, reset, false); }
-function loadHome(reset){ fetchPubs(home, reset, true); if (reset !== false) { loadHomeMesa(); if (typeof loadHomeColunas === "function") loadHomeColunas(); } }
+function loadHome(reset){ fetchPubs(home, reset, true); if (MODO === "site") { fetchPubs(semana, reset, true); fetchPubs(livros, reset, true); } if (reset !== false) { loadHomeMesa(); if (typeof loadHomeColunas === "function") loadHomeColunas(); } }
 // Posts da administração com PDF (ex.: lançamentos) também aparecem em A Casa, com as fotos e o PDF
 var homeMesaTok = 0;
 function loadHomeMesa(){
@@ -5842,10 +5992,13 @@ function renderPubs(){
   renderList($("pubList"), vis, "", ["Nada por aqui ainda", ""]);
   // Novidades: postagens da Casa e anúncios aprovados, juntos (fixados primeiro, depois do mais novo para o mais antigo)
   var hb = $("homeList"), hf = $("homeFixados"); hb.innerHTML = ""; hf.innerHTML = "";
-  var mix = home.items.map(function(p){ return { t: p.fixado ? (p.topo_em || p.criado_em) : p.criado_em, f: p.fixado ? 1 : 0, pub: p }; }).concat((typeof of !== "undefined" ? of.items : []).map(function(o){ return { t: o.criado_em, f: 0, of: o }; })).concat((typeof colv !== "undefined" ? colv.casa : []).map(function(c){ return { t: c.criado_em, f: 0, col: c }; }));
+  var emSecao = function(p){ return MODO === "site" && (p.tipo === "semana" || p.tipo === "livro"); };
+  var mix = home.items.filter(function(p){ return !emSecao(p); }).map(function(p){ return { t: p.fixado ? (p.topo_em || p.criado_em) : p.criado_em, f: p.fixado ? 1 : 0, pub: p }; }).concat((typeof of !== "undefined" ? of.items : []).map(function(o){ return { t: o.criado_em, f: 0, of: o }; })).concat((typeof colv !== "undefined" ? colv.casa : []).map(function(c){ return { t: c.criado_em, f: 0, col: c }; }));
   mix.sort(function(a2, b2){ return (b2.f - a2.f) || (a2.t < b2.t ? 1 : a2.t > b2.t ? -1 : 0); });
   mix.forEach(function(x){ (x.f ? hf : hb).appendChild(x.col ? colCard(x.col, true) : x.pub ? renderPub(x.pub, "home-") : ofCard(x.of)); });   // fixadas ficam acima do devocional da semana
-  if (home.focus) { var he = $("home-pub-" + home.focus); if (he) { home.focus = ""; he.classList.add("focus"); he.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(function(){ he.classList.remove("focus"); }, 2500); } }
+  if (MODO === "site") renderSecoes();
+  $("secDestaque").hidden = !hf.childNodes.length;
+  if (home.focus) { var he = $("home-pub-" + home.focus) || $("sem-pub-" + home.focus) || $("liv-pub-" + home.focus); if (he) { var dt = he.closest("details"); if (dt) dt.open = true; home.focus = ""; he.classList.add("focus"); he.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(function(){ he.classList.remove("focus"); }, 2500); } }
   if (pub.focus) { var fe = $("pub-" + pub.focus); if (fe) { pub.focus = ""; fe.classList.add("focus"); fe.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(function(){ fe.classList.remove("focus"); }, 2400); } }
 }
 function renderPub(p, prefix){
@@ -5916,7 +6069,7 @@ function renderPubCmts(p, cm, open){
 }
 function updatePub(p){
   var done = false;
-  ["", "home-"].forEach(function(pre){ var old = $(pre + "pub-" + p.id); if (old) { done = swapMidia(old, renderPub(p, pre)) || done; } });
+  ["", "home-", "sem-", "liv-"].forEach(function(pre){ var old = $(pre + "pub-" + p.id); if (old) { done = swapMidia(old, renderPub(p, pre)) || done; } });
   if (!done) renderPubs();
 }
 function togglePubLike(p){

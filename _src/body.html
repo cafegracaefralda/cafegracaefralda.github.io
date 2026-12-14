@@ -106,6 +106,12 @@
   <section class="view" id="v-inicio" data-view="inicio">
     <div class="wrap">
       <h1 class="sr-only">Café, Graça &amp; Fralda: entre o café e a fralda, tem graça.</h1>
+      <section class="site-only home-hero" id="homeHero">
+        <span class="label">Comunidade cristã para toda família</span>
+        <h2>Entre o café e a fralda, tem graça.</h2>
+        <p>Um lugar para conversar, aprender e indicar o que ajuda a criar filhos e cuidar da casa, com fé e sem pressa.</p>
+        <div class="hero-btns"><a class="btn btn-terra" href="#mesa">Entrar na Mesa</a><button class="btn btn-ghost" type="button" data-rola="secLivros">Ver os livros</button><button class="btn btn-ghost" type="button" data-rola="secSemana">Postagem da semana</button></div>
+      </section>
       <div data-sub-panel="postagens" class="on">
       <div class="view-head home-head" hidden><h2 id="homeOi">Bom ter você aqui ☕</h2><p class="home-sub">Um café, um versículo e a conversa da semana.</p><a class="btn btn-terra btn-sm" id="homePublicar" href="#inicio" hidden>Publicar na Casa</a></div>
       <div class="prat-wrap home-feed">
@@ -126,7 +132,7 @@
             </div>
           </div>
         </div>
-        <div class="casa-opts"><select id="casaTipo" aria-label="Tipo da postagem"><option value="aviso">Aviso</option><option value="devocional">Devocional</option><option value="evento">Evento</option><option value="parceiro">Parceiro (propaganda)</option></select>
+        <div class="casa-opts"><select id="casaTipo" aria-label="Tipo da postagem"><option value="aviso">Aviso</option><option value="devocional">Devocional</option><option value="semana">Postagem da semana</option><option value="livro">Livro</option><option value="evento">Evento</option><option value="parceiro">Parceiro (propaganda)</option></select>
           <label class="hint" for="casaFixar"><input id="casaFixar" type="checkbox">Fixar no topo</label></div>
         <input type="file" id="casaFotoIn" accept="image/*" multiple hidden>
         <input type="file" id="casaVideoIn" accept="video/mp4,video/webm" multiple hidden>
@@ -134,8 +140,19 @@
         <p class="status" id="casaStatus" role="status"></p>
       </form>
       <div id="homeMesa"></div>
+        <div class="sec-head site-only" id="secDestaque" hidden><span class="label">Em destaque</span><h2>Fixado pela Casa</h2></div>
         <div class="feed-list" id="homeFixados" aria-live="polite"></div>
+        <section class="site-only home-sec" id="secSemana">
+          <div class="sec-head"><span class="label">Toda quarta, às 20h30</span><h2>Postagem da semana</h2><p class="muted">Um post novo, baseado no livro, com tarefa em família, uma conversa e indicações da comunidade.</p></div>
+          <div id="semanaBox" class="feed-list"></div>
+        </section>
+        <section class="site-only home-sec" id="secLivros">
+          <div class="sec-head"><span class="label">Leitura</span><h2>Livros</h2><p class="muted">Os livros da Casa, para ler no seu ritmo.</p></div>
+          <div id="livrosBox" class="feed-list"></div>
+        </section>
+        <div class="sec-head site-only"><span class="label">Toda semana</span><h2>Devocional da semana</h2></div>
         <article class="post oficial destaque" id="homeDevo"></article>
+        <div class="sec-head site-only"><span class="label">A Casa</span><h2>Novidades</h2></div>
         <div class="feed-list" id="homeList" aria-live="polite"></div>
         <button class="btn btn-ghost feed-more" type="button" id="homeMore" hidden>Ver mais</button>
       </div>
