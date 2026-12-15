@@ -2242,6 +2242,11 @@ body.modo-site .view.on{animation:cgf-fade .28s ease both}
   body.modo-site .home-duo .home-sec,body.modo-site .learn{padding:20px}
   body.modo-site .lesson summary{min-height:56px}
 }
+body.modo-site .home-viz{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:clamp(56px,8vw,96px);padding:clamp(24px,3.4vw,40px);background:var(--sage-soft);border-radius:16px}
+body.modo-site .home-viz h2{font-size:clamp(26px,2.8vw,36px);margin:6px 0 8px}
+body.modo-site .home-viz p{color:var(--muted);max-width:56ch;margin:0}
+body.modo-site .home-viz .viz-btns{display:flex;flex-wrap:wrap;gap:10px;flex-shrink:0}
+@media(max-width:820px){body.modo-site .home-viz{flex-direction:column;align-items:flex-start}}
 
 </style>
 </head>
@@ -2396,20 +2401,14 @@ body.modo-site .view.on{animation:cgf-fade .28s ease both}
         <button class="btn btn-terra" type="button" data-convite>Quero receber</button>
       </section>
       <section class="site-only home-classico" id="homeSobre">
-      <div class="mesa-band">
+      <section class="site-only home-viz" id="homeViz">
         <div>
-          <span class="label">Por que “mesa”?</span>
-          <h2>Na nossa casa, tudo acontece à mesa.</h2>
-          <p>O café da madrugada, a conversa difícil, a oração antes de dormir. Este espaço é essa mesa, aberta para você. Eu falo de Deus porque foi Ele quem mudou a minha casa, e você é livre para tirar as suas próprias conclusões.</p>
+          <span class="label">Vizinhança</span>
+          <h2>Gente de confiança, indicada por famílias</h2>
+          <p>Médicos, psicólogos, escolas, igrejas e lugares que outras famílias já conhecem e recomendam. Procure por cidade e assunto, ou indique alguém que ajudou a sua casa.</p>
         </div>
-        <div>
-          <p style="margin-bottom:10px"><b style="color:var(--ink)">Você não precisa ser cristão para puxar uma cadeira.</b></p>
-          <ul class="tags" aria-label="Quem senta nesta mesa">
-            <li>Cristão de longa data</li><li>Afastado da igreja</li><li>Só curioso</li><li>Nunca abri uma Bíblia</li>
-          </ul>
-        </div>
-      </div>
-
+        <div class="viz-btns"><a class="btn btn-terra" href="#indicacoes">Ver indicações</a><a class="btn btn-ghost" href="#indicacoes" data-viz-indicar>Indicar um profissional</a></div>
+      </section>
       <div class="learn">
         <div class="photo"><img src="img/pai-e-filhos.jpg" alt="Denny segurando os gêmeos no colo, com o bebê recém-nascido entre eles" width="853" height="1280" loading="lazy"></div>
         <div>
@@ -3438,6 +3437,8 @@ if (MODO === "site") {
   var fora = function(){ var hs = location.hash; if (hs && !/^#(inicio|indicacoes|pub|painel)(\/|$)/.test(hs)) location.replace("#inicio"); };
   window.addEventListener("hashchange", fora); fora();
 }
+// Início (site): "Indicar um profissional" abre a Vizinhança já com o seletor de assunto
+Array.prototype.forEach.call(document.querySelectorAll("[data-viz-indicar]"), function(a){ a.addEventListener("click", function(){ setTimeout(function(){ var n = document.getElementById("vizNova"); if (n) n.click(); }, 450); }); });
 
 
 // Conteúdo do site: devocionais, indicações e calendário.
@@ -6425,7 +6426,7 @@ function renderPubCmts(p, cm, open){
     body.appendChild(pp); row.append(avLink(c.user_id, c.nome), body); box.appendChild(row);
   });
   if (open) {
-    if (!auth.user) { var lg = h("p", "hint", "Entre com o Google para comentar."); box.appendChild(lg); return box; }
+    if (!auth.user) { var lg = h("p", "hint", "Quer comentar? Entre com o Google ou com o e-mail. Para só ler, é só continuar por aqui. "); var lb2 = h("button", "btn btn-ghost btn-sm", "Entrar para comentar"); lb2.type = "button"; lb2.addEventListener("click", function(){ if (typeof MODO !== "undefined" && MODO === "site") { auth.convite = true; applyAuthUI(); } else auth.signIn(); }); lg.appendChild(lb2); box.appendChild(lg); return box; }
     var f = h("form", "post-cmt-form"), inp = h("input"); inp.placeholder = "Escreva um comentário…"; inp.maxLength = 600; inp.setAttribute("aria-label", "Comentário");
     var send = h("button", "cm-send", "↑"); send.type = "submit"; send.setAttribute("aria-label", "Enviar comentário"); f.append(avSpan(uid(), auth.name(), "avatar me-av"), inp, send);
     if (respostaPara[p.id]) { var rn = respostaPara[p.id]; setTimeout(function(){ aplicaResposta(inp, rn, p.id); }, 0); }   // igual ao da Mesa
@@ -6480,7 +6481,7 @@ filterChips("pubFilters", function(f){ pubFiltro = f; renderPubs(); });
 var casa = { fotos: [], videos: [], docs: [], busy: false };
 var CASA_MAX = { fotos: 6, videos: 2, docs: 3 }, CASA_MB = 30;
 function casaSync(){
-  var on = !!(auth.user && (auth.admin || auth.vip)); $("casaForm").hidden = !on; $("casaTipo").parentNode.hidden = !auth.admin;
+  var on = !!(auth.user && (auth.admin || (auth.vip && !(typeof MODO !== "undefined" && MODO === "site")))); $("casaForm").hidden = !on; $("casaTipo").parentNode.hidden = !auth.admin;
   if (on) { $("casaAv").textContent = initial(auth.name()); avTag($("casaAv"), uid()); }
 }
 auth.on(casaSync); casaSync();

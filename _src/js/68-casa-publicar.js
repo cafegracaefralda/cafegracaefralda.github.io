@@ -2,7 +2,7 @@
 var casa = { fotos: [], videos: [], docs: [], busy: false };
 var CASA_MAX = { fotos: 6, videos: 2, docs: 3 }, CASA_MB = 30;
 function casaSync(){
-  var on = !!(auth.user && (auth.admin || auth.vip)); $("casaForm").hidden = !on; $("casaTipo").parentNode.hidden = !auth.admin;
+  var on = !!(auth.user && (auth.admin || (auth.vip && !(typeof MODO !== "undefined" && MODO === "site")))); $("casaForm").hidden = !on; $("casaTipo").parentNode.hidden = !auth.admin;
   if (on) { $("casaAv").textContent = initial(auth.name()); avTag($("casaAv"), uid()); }
 }
 auth.on(casaSync); casaSync();

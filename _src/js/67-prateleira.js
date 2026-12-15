@@ -313,7 +313,7 @@ function renderPubCmts(p, cm, open){
     body.appendChild(pp); row.append(avLink(c.user_id, c.nome), body); box.appendChild(row);
   });
   if (open) {
-    if (!auth.user) { var lg = h("p", "hint", "Entre com o Google para comentar."); box.appendChild(lg); return box; }
+    if (!auth.user) { var lg = h("p", "hint", "Quer comentar? Entre com o Google ou com o e-mail. Para só ler, é só continuar por aqui. "); var lb2 = h("button", "btn btn-ghost btn-sm", "Entrar para comentar"); lb2.type = "button"; lb2.addEventListener("click", function(){ if (typeof MODO !== "undefined" && MODO === "site") { auth.convite = true; applyAuthUI(); } else auth.signIn(); }); lg.appendChild(lb2); box.appendChild(lg); return box; }
     var f = h("form", "post-cmt-form"), inp = h("input"); inp.placeholder = "Escreva um comentário…"; inp.maxLength = 600; inp.setAttribute("aria-label", "Comentário");
     var send = h("button", "cm-send", "↑"); send.type = "submit"; send.setAttribute("aria-label", "Enviar comentário"); f.append(avSpan(uid(), auth.name(), "avatar me-av"), inp, send);
     if (respostaPara[p.id]) { var rn = respostaPara[p.id]; setTimeout(function(){ aplicaResposta(inp, rn, p.id); }, 0); }   // igual ao da Mesa

@@ -21,3 +21,5 @@ if (MODO === "site") {
   var fora = function(){ var hs = location.hash; if (hs && !/^#(inicio|indicacoes|pub|painel)(\/|$)/.test(hs)) location.replace("#inicio"); };
   window.addEventListener("hashchange", fora); fora();
 }
+// Início (site): "Indicar um profissional" abre a Vizinhança já com o seletor de assunto
+Array.prototype.forEach.call(document.querySelectorAll("[data-viz-indicar]"), function(a){ a.addEventListener("click", function(){ setTimeout(function(){ var n = document.getElementById("vizNova"); if (n) n.click(); }, 450); }); });
