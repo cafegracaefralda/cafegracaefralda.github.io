@@ -13,13 +13,24 @@ function ytId(url){
   return m ? m[1] : "";
 }
 // Modo site: espaço exclusivo da postagem da semana e dos livros
+var WA_NUM = "5581992702353", IG_URL = "https://www.instagram.com/denny___silva/";
+function contatoBotoes(){
+  var w = h("div", "post-contato");
+  var wa = h("a", "btn btn-wa btn-sm", "WhatsApp"); wa.href = "https://wa.me/" + WA_NUM + "?text=" + encodeURIComponent("Oi, Denny! Li a postagem da semana no Café, Graça & Fralda."); wa.target = "_blank"; wa.rel = "noopener";
+  var ig = h("a", "btn btn-ghost btn-sm", "Instagram"); ig.href = IG_URL; ig.target = "_blank"; ig.rel = "noopener";
+  var ic = function(a, id){ var s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), u = document.createElementNS("http://www.w3.org/2000/svg", "use"); u.setAttribute("href", "#" + id); s.appendChild(u); a.insertBefore(s, a.firstChild); };
+  ic(wa, "i-wa"); ic(ig, "i-ig");
+  w.append(h("span", "post-contato-t", "Fale com o autor"), wa, ig); return w;
+}
+function semRodape(t){ return String(t || "").replace(/\n*📲[^\n]*\s*$/, "").replace(/\n*Fale com o autor:[^\n]*\s*$/, ""); }
 function postaInicial(){
   var P = POSTA_INICIAL, el = h("article", "post oficial post-fixa");
   var top = h("div", "post-fixa-top"); top.append(h("b", null, "Café, Graça & Fralda"), h("small", null, "Postagem da semana · " + P.data));
   el.append(top, h("h3", "post-fixa-t", P.titulo));
-  P.texto.split("\n\n").forEach(function(par){ el.appendChild(h("p", "post-fixa-p", par)); });
+  semRodape(P.texto).split("\n\n").forEach(function(par){ el.appendChild(h("p", "post-fixa-p", par)); });
   var q = h("blockquote", "devo-verse", "“" + P.versiculo + "”"); q.appendChild(h("span", "ref", P.referencia)); el.appendChild(q);
-  el.appendChild(h("p", "hint", "Os comentários abrem quando a postagem da semana for publicada, toda quarta às 20h30."));
+  el.appendChild(contatoBotoes());
+  var cx = h("div", "post-cmt"); cx.append(h("b", null, "Conversa da semana"), h("p", "hint", "Os comentários abrem junto com a postagem publicada, toda quarta às 20h30. Quem quiser participar entra com o Google ou o e-mail; para só ler, é só continuar por aqui.")); el.appendChild(cx);
   return el;
 }
 function livroEstatico(){
@@ -28,7 +39,7 @@ function livroEstatico(){
   var b1 = h("a", "btn btn-terra", "Baixar o PDF"); b1.href = "livro/entre-o-cafe-e-a-fralda-tem-graca.pdf"; b1.setAttribute("download", "Entre-o-Cafe-e-a-Fralda-tem-Graca.pdf");
   var b2 = h("a", "btn btn-ghost", "Ler no navegador"); b2.href = "livro/entre-o-cafe-e-a-fralda-tem-graca.pdf"; b2.target = "_blank"; b2.rel = "noopener";
   var bt = h("div", "livro-btns"); bt.append(b1, b2);
-  tx.append(h("h3", null, "Entre o Café e a Fralda, tem Graça"), h("p", null, "16 capítulos curtos sobre criar filhos com fé, firmeza e ternura. Para ler com o café ainda quente."), bt, h("small", null, "PDF gratuito · 74 páginas"));
+  tx.append(h("h3", null, "Entre o Café e a Fralda, tem Graça"), h("p", null, "16 capítulos sobre criar filhos com fé, firmeza e ternura. Cada um tem uma tarefa para fazer em casa."), bt, h("small", null, "PDF gratuito · 74 páginas"));
   el.append(img, tx); return el;
 }
 function renderSecoes(){
@@ -302,7 +313,8 @@ function renderPub(p, prefix){
   if (menu.childNodes.length) { mb.addEventListener("click", function(e){ e.stopPropagation(); var open = menu.hidden; $$(".pmenu").forEach(function(m2){ m2.hidden = true; }); menu.hidden = !open; }); mw.append(mb, menu); top.appendChild(mw); }
   el.appendChild(top);
   if (p.titulo) el.appendChild(h("h3", "pub-title", p.titulo));
-  if (p.texto) { var ptx = h("p", "post-text"); var fr = richText(p.texto); ptx.appendChild(p.oficial ? linkify(fr) : fr); el.appendChild(ptx); }
+  if (p.texto) { var ptx = h("p", "post-text"); var fr = richText(prefix === "sem-" ? semRodape(p.texto) : p.texto); ptx.appendChild(p.oficial ? linkify(fr) : fr); el.appendChild(ptx); }
+  if (prefix === "sem-") el.appendChild(contatoBotoes());
   if (p.oficial && p.tipo === "parceiro") el.appendChild(h("p", "ad-note", "Indicação de parceiro (publicidade). Confira sempre antes de contratar."));
   var m = mediaOf(p); if (m) el.appendChild(m);
   extrasOf(p).forEach(function(x){ el.appendChild(x); });

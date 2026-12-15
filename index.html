@@ -2274,6 +2274,36 @@ body.modo-site .post-fixa-p{white-space:pre-wrap;max-width:65ch;margin:0 0 14px}
 body.modo-site .post-fixa .hint{color:var(--muted);font-size:14px;margin:16px 0 0}
 @media(max-width:520px){body.modo-site .livro-card{flex-direction:column;align-items:flex-start}body.modo-site .livro-card img{width:150px}}
 
+body.modo-site .post-contato{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:20px 0 4px;padding-top:18px;border-top:1px solid rgba(0,0,0,.06)}
+body.modo-site .post-contato-t{font:500 11px/1 "DM Mono",ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+body.modo-site .post-contato .btn svg{width:16px;height:16px}
+body.modo-site .post-cmt{margin-top:18px;padding:16px 18px;background:#FAF8F5;border-radius:12px}
+body.modo-site .post-cmt b{font-size:14px}
+body.modo-site .post-cmt .hint{margin:6px 0 0;font-size:14px;color:var(--muted)}
+
+/* revisão de detalhes: alinhamento, cartões sem borda dupla, blocos */
+body.modo-site #v-inicio .wrap,body.modo-site .view .wrap{max-width:1180px;padding-left:20px!important;padding-right:20px!important}
+body.modo-site .home-classico#homeHero{padding-top:clamp(28px,4vw,56px)}
+body.modo-site .home-duo #secSemana .post,body.modo-site .home-duo #secSemana .post-fixa{border:0!important;box-shadow:none!important;border-radius:0!important;background:transparent!important;padding:0!important}
+body.modo-site .home-duo #secSemana .post-fixa{margin-top:4px}
+body.modo-site .post-fixa-t{padding:0!important;margin:4px 0 14px!important;text-indent:0}
+body.modo-site .post-cmt{display:block}
+body.modo-site .post-cmt b{display:block;font:600 15px/1.3 var(--sans);margin-bottom:2px}
+body.modo-site #homeConvite{background:var(--terra-soft)}
+body.modo-site #homeConvite,body.modo-site .home-viz{margin-top:clamp(40px,6vw,72px)}
+body.modo-site .learn{margin-top:clamp(40px,6vw,72px)}
+body.modo-site .mesa-band{display:none!important}
+body.modo-site #secSemana .post .post-top,body.modo-site #secSemana .post .pub-title,body.modo-site #secSemana .post .post-text,body.modo-site #secSemana .post .post-cmts{padding-left:0;padding-right:0}
+body.modo-site #secSemana .post .post-acts{padding-left:0;padding-right:0}
+body.modo-site #secSemana .post .post-text{max-width:65ch}
+body.modo-site #secSemana .post .post-cmts,body.modo-site #secSemana .post .post-cmts>*{padding-left:0;padding-right:0;margin-left:0;margin-right:0}
+body.modo-site #secSemana .post .post-acts{margin-left:-8px;margin-right:-8px}
+body.modo-site #secSemana .post .post-cmts{padding-left:0!important;padding-right:0!important}
+body.modo-site #secSemana .post .post-cmts>*{padding-left:0!important}
+body.modo-site .post-contato-t{flex-basis:100%;margin:0 0 2px}
+@media(min-width:700px){body.modo-site .post-contato-t{flex-basis:auto;margin-right:6px}}
+@media(max-width:700px){body.modo-site .pill{font-size:9.5px;letter-spacing:.12em;padding:6px 12px}}
+
 </style>
 </head>
 <body>
@@ -2400,9 +2430,9 @@ body.modo-site .post-fixa .hint{color:var(--muted);font-size:14px;margin:16px 0 
             <a class="btn btn-wa" data-wa="Oi, Denny! Vim pelo site Café, Graça & Fralda e queria conversar." href="https://wa.me/5581992702353" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Chamar no WhatsApp</a>
           </div>
           <ul class="trio in" aria-label="O que o nome quer dizer">
-            <li><span class="trio-ic"><svg><use href="#i-cup"/></svg></span><div><b>Café</b><p>A pausa da madrugada e a conversa que ninguém queria ter.</p></div></li>
-            <li><span class="trio-ic"><svg><use href="#i-heart"/></svg></span><div><b>Graça</b><p>O que sustenta quando a força acaba: perdão e recomeço.</p></div></li>
-            <li><span class="trio-ic"><svg><use href="#i-diaper"/></svg></span><div><b>Fralda</b><p>A rotina de cuidar, onde a fé deixa de ser teoria.</p></div></li>
+            <li><span class="trio-ic"><svg><use href="#i-cup"/></svg></span><div><b>Café</b><p>Relaxar, conversar e respirar fundo. A pausa que faz bem para a casa inteira.</p></div></li>
+            <li><span class="trio-ic"><svg><use href="#i-heart"/></svg></span><div><b>Graça</b><p>Perdão e recomeço. O que sustenta a gente quando a força acaba.</p></div></li>
+            <li><span class="trio-ic"><svg><use href="#i-diaper"/></svg></span><div><b>Fralda</b><p>A rotina de cuidar dos filhos, onde a fé vira prática de todo dia.</p></div></li>
           </ul>
         </div>
         <div class="arch in">
@@ -2418,7 +2448,7 @@ body.modo-site .post-fixa .hint{color:var(--muted);font-size:14px;margin:16px 0 
           <div id="semanaBox" class="feed-list"></div>
         </section>
         <section class="site-only home-sec" id="secLivros">
-          <div class="sec-head"><span class="label">Leitura</span><h2>Livro em PDF</h2><p class="muted">Capítulos curtos, para ler com o café ainda quente. Leia aqui ou baixe o PDF.</p></div>
+          <div class="sec-head"><span class="label">Leitura</span><h2>Livro em PDF</h2><p class="muted">Leia no navegador ou baixe o PDF para ler no celular. É de graça.</p></div>
           <div id="livrosBox" class="feed-list"></div>
         </section>
         </div>
@@ -6159,13 +6189,24 @@ function ytId(url){
   return m ? m[1] : "";
 }
 // Modo site: espaço exclusivo da postagem da semana e dos livros
+var WA_NUM = "5581992702353", IG_URL = "https://www.instagram.com/denny___silva/";
+function contatoBotoes(){
+  var w = h("div", "post-contato");
+  var wa = h("a", "btn btn-wa btn-sm", "WhatsApp"); wa.href = "https://wa.me/" + WA_NUM + "?text=" + encodeURIComponent("Oi, Denny! Li a postagem da semana no Café, Graça & Fralda."); wa.target = "_blank"; wa.rel = "noopener";
+  var ig = h("a", "btn btn-ghost btn-sm", "Instagram"); ig.href = IG_URL; ig.target = "_blank"; ig.rel = "noopener";
+  var ic = function(a, id){ var s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), u = document.createElementNS("http://www.w3.org/2000/svg", "use"); u.setAttribute("href", "#" + id); s.appendChild(u); a.insertBefore(s, a.firstChild); };
+  ic(wa, "i-wa"); ic(ig, "i-ig");
+  w.append(h("span", "post-contato-t", "Fale com o autor"), wa, ig); return w;
+}
+function semRodape(t){ return String(t || "").replace(/\n*📲[^\n]*\s*$/, "").replace(/\n*Fale com o autor:[^\n]*\s*$/, ""); }
 function postaInicial(){
   var P = POSTA_INICIAL, el = h("article", "post oficial post-fixa");
   var top = h("div", "post-fixa-top"); top.append(h("b", null, "Café, Graça & Fralda"), h("small", null, "Postagem da semana · " + P.data));
   el.append(top, h("h3", "post-fixa-t", P.titulo));
-  P.texto.split("\n\n").forEach(function(par){ el.appendChild(h("p", "post-fixa-p", par)); });
+  semRodape(P.texto).split("\n\n").forEach(function(par){ el.appendChild(h("p", "post-fixa-p", par)); });
   var q = h("blockquote", "devo-verse", "“" + P.versiculo + "”"); q.appendChild(h("span", "ref", P.referencia)); el.appendChild(q);
-  el.appendChild(h("p", "hint", "Os comentários abrem quando a postagem da semana for publicada, toda quarta às 20h30."));
+  el.appendChild(contatoBotoes());
+  var cx = h("div", "post-cmt"); cx.append(h("b", null, "Conversa da semana"), h("p", "hint", "Os comentários abrem junto com a postagem publicada, toda quarta às 20h30. Quem quiser participar entra com o Google ou o e-mail; para só ler, é só continuar por aqui.")); el.appendChild(cx);
   return el;
 }
 function livroEstatico(){
@@ -6174,7 +6215,7 @@ function livroEstatico(){
   var b1 = h("a", "btn btn-terra", "Baixar o PDF"); b1.href = "livro/entre-o-cafe-e-a-fralda-tem-graca.pdf"; b1.setAttribute("download", "Entre-o-Cafe-e-a-Fralda-tem-Graca.pdf");
   var b2 = h("a", "btn btn-ghost", "Ler no navegador"); b2.href = "livro/entre-o-cafe-e-a-fralda-tem-graca.pdf"; b2.target = "_blank"; b2.rel = "noopener";
   var bt = h("div", "livro-btns"); bt.append(b1, b2);
-  tx.append(h("h3", null, "Entre o Café e a Fralda, tem Graça"), h("p", null, "16 capítulos curtos sobre criar filhos com fé, firmeza e ternura. Para ler com o café ainda quente."), bt, h("small", null, "PDF gratuito · 74 páginas"));
+  tx.append(h("h3", null, "Entre o Café e a Fralda, tem Graça"), h("p", null, "16 capítulos sobre criar filhos com fé, firmeza e ternura. Cada um tem uma tarefa para fazer em casa."), bt, h("small", null, "PDF gratuito · 74 páginas"));
   el.append(img, tx); return el;
 }
 function renderSecoes(){
@@ -6448,7 +6489,8 @@ function renderPub(p, prefix){
   if (menu.childNodes.length) { mb.addEventListener("click", function(e){ e.stopPropagation(); var open = menu.hidden; $$(".pmenu").forEach(function(m2){ m2.hidden = true; }); menu.hidden = !open; }); mw.append(mb, menu); top.appendChild(mw); }
   el.appendChild(top);
   if (p.titulo) el.appendChild(h("h3", "pub-title", p.titulo));
-  if (p.texto) { var ptx = h("p", "post-text"); var fr = richText(p.texto); ptx.appendChild(p.oficial ? linkify(fr) : fr); el.appendChild(ptx); }
+  if (p.texto) { var ptx = h("p", "post-text"); var fr = richText(prefix === "sem-" ? semRodape(p.texto) : p.texto); ptx.appendChild(p.oficial ? linkify(fr) : fr); el.appendChild(ptx); }
+  if (prefix === "sem-") el.appendChild(contatoBotoes());
   if (p.oficial && p.tipo === "parceiro") el.appendChild(h("p", "ad-note", "Indicação de parceiro (publicidade). Confira sempre antes de contratar."));
   var m = mediaOf(p); if (m) el.appendChild(m);
   extrasOf(p).forEach(function(x){ el.appendChild(x); });
