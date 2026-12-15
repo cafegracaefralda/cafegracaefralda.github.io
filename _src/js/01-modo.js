@@ -23,3 +23,6 @@ if (MODO === "site") {
 }
 // Início (site): "Indicar um profissional" abre a Vizinhança já com o seletor de assunto
 Array.prototype.forEach.call(document.querySelectorAll("[data-viz-indicar]"), function(a){ a.addEventListener("click", function(){ setTimeout(function(){ var n = document.getElementById("vizNova"); if (n) n.click(); }, 450); }); });
+// Site: o formulário de publicar fica escondido; a administração abre pelo menu da conta > "Publicar na Casa"
+(function(){ if (MODO !== "site") return; var mp = document.getElementById("menuPublicar"); if (!mp) return;
+  mp.addEventListener("click", function(e){ e.preventDefault(); document.body.classList.add("pub-on"); var m = document.getElementById("acctMenu"); if (m) m.hidden = true; if (typeof casaAbrir === "function") casaAbrir(); }); })();

@@ -114,3 +114,5 @@ Todo conteúdo novo (devocional, post, aviso, convite) precisa de uma versão pa
 - SITE TRADICIONAL (a partir de 14/12/2026, modo site): só Início (topo com foto, Livro em PDF e Postagem da semana) e Vizinhança. Mesa, Mensagens, Parceiros, anúncios, sininho, busca e o resto ficam guardados no código e voltam com `?modo=app` (links fora de #inicio, #indicacoes, #pub e #painel caem no Início; ver `js/01-modo.js`). Para o administrador publicar o livro: menu da conta > Publicar na Casa > tipo Livro.
 
 - Revisão editorial (branch `revisao-editorial`): no modo site, papel quente #FAF8F5, cartões brancos, linhas 1px rgba(0,0,0,.06), raio 16, terracota + sálvia; títulos em Fraunces e texto em Plus Jakarta Sans (fontes no `FONTS` do `build.py`); leitura a 65ch; esqueleto de carregamento (`.skel`); o título grande do início é um h2 e o único h1 é o `sr-only`. Sem modo escuro.
+
+- Site: o formulário de publicar do Início fica escondido; a administração abre pelo menu da conta > Publicar na Casa. A conversa já aparece aberta na postagem da semana (comentar exige login).

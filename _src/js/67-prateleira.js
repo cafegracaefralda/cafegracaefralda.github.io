@@ -18,6 +18,7 @@ function renderSecoes(){
   var s = semana.items.slice().sort(function(a, b){ return a.criado_em < b.criado_em ? 1 : -1; });
   if (!s.length) { var e = h("div", "empty card"); if (!semana.loaded) e.classList.add("skel"); e.append(h("h3", null, semana.loaded ? "O primeiro texto sai na próxima quarta" : "Carregando…"), h("p", null, semana.loaded ? "Às 20h30 ele chega aqui e no e-mail de quem quiser receber." : "")); sb1.appendChild(e); }
   else {
+    if (pub.open[s[0].id] === undefined) pub.open[s[0].id] = true;   // a conversa já fica aberta na postagem da semana
     sb1.appendChild(renderPub(s[0], "sem-"));
     if (s.length > 1) {
       sb1.appendChild(h("h3", "sec-sub", "Postagens anteriores"));

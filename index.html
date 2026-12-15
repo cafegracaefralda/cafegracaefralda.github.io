@@ -2247,6 +2247,8 @@ body.modo-site .home-viz h2{font-size:clamp(26px,2.8vw,36px);margin:6px 0 8px}
 body.modo-site .home-viz p{color:var(--muted);max-width:56ch;margin:0}
 body.modo-site .home-viz .viz-btns{display:flex;flex-wrap:wrap;gap:10px;flex-shrink:0}
 @media(max-width:820px){body.modo-site .home-viz{flex-direction:column;align-items:flex-start}}
+body.modo-site #casaForm{display:none!important}
+body.modo-site.pub-on #casaForm{display:block!important}
 
 </style>
 </head>
@@ -3439,6 +3441,9 @@ if (MODO === "site") {
 }
 // Início (site): "Indicar um profissional" abre a Vizinhança já com o seletor de assunto
 Array.prototype.forEach.call(document.querySelectorAll("[data-viz-indicar]"), function(a){ a.addEventListener("click", function(){ setTimeout(function(){ var n = document.getElementById("vizNova"); if (n) n.click(); }, 450); }); });
+// Site: o formulário de publicar fica escondido; a administração abre pelo menu da conta > "Publicar na Casa"
+(function(){ if (MODO !== "site") return; var mp = document.getElementById("menuPublicar"); if (!mp) return;
+  mp.addEventListener("click", function(e){ e.preventDefault(); document.body.classList.add("pub-on"); var m = document.getElementById("acctMenu"); if (m) m.hidden = true; if (typeof casaAbrir === "function") casaAbrir(); }); })();
 
 
 // Conteúdo do site: devocionais, indicações e calendário.
@@ -6131,6 +6136,7 @@ function renderSecoes(){
   var s = semana.items.slice().sort(function(a, b){ return a.criado_em < b.criado_em ? 1 : -1; });
   if (!s.length) { var e = h("div", "empty card"); if (!semana.loaded) e.classList.add("skel"); e.append(h("h3", null, semana.loaded ? "O primeiro texto sai na próxima quarta" : "Carregando…"), h("p", null, semana.loaded ? "Às 20h30 ele chega aqui e no e-mail de quem quiser receber." : "")); sb1.appendChild(e); }
   else {
+    if (pub.open[s[0].id] === undefined) pub.open[s[0].id] = true;   // a conversa já fica aberta na postagem da semana
     sb1.appendChild(renderPub(s[0], "sem-"));
     if (s.length > 1) {
       sb1.appendChild(h("h3", "sec-sub", "Postagens anteriores"));
