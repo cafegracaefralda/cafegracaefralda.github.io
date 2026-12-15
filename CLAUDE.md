@@ -116,3 +116,5 @@ Todo conteúdo novo (devocional, post, aviso, convite) precisa de uma versão pa
 - Revisão editorial (branch `revisao-editorial`): no modo site, papel quente #FAF8F5, cartões brancos, linhas 1px rgba(0,0,0,.06), raio 16, terracota + sálvia; títulos em Fraunces e texto em Plus Jakarta Sans (fontes no `FONTS` do `build.py`); leitura a 65ch; esqueleto de carregamento (`.skel`); o título grande do início é um h2 e o único h1 é o `sr-only`. Sem modo escuro.
 
 - Site: o formulário de publicar do Início fica escondido; a administração abre pelo menu da conta > Publicar na Casa. A conversa já aparece aberta na postagem da semana (comentar exige login).
+
+- `_docs/supabase-v35-publicar-semana-agora.sql`: publica já a postagem de 16/12 em A Casa (com comentários) e liga o e-mail desse dia a ela; rodar depois do v33 e v34.

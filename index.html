@@ -6206,7 +6206,7 @@ function postaInicial(){
   semRodape(P.texto).split("\n\n").forEach(function(par){ el.appendChild(h("p", "post-fixa-p", par)); });
   var q = h("blockquote", "devo-verse", "“" + P.versiculo + "”"); q.appendChild(h("span", "ref", P.referencia)); el.appendChild(q);
   el.appendChild(contatoBotoes());
-  var cx = h("div", "post-cmt"); cx.append(h("b", null, "Conversa da semana"), h("p", "hint", "Os comentários abrem junto com a postagem publicada, toda quarta às 20h30. Quem quiser participar entra com o Google ou o e-mail; para só ler, é só continuar por aqui.")); el.appendChild(cx);
+  var cx = h("div", "post-cmt"); cx.append(h("b", null, "Conversa da semana"), h("p", "hint", "Quer comentar? Entre com o Google ou o e-mail. Para só ler, é só continuar por aqui. Os comentários abrem aqui em instantes.")); el.appendChild(cx);
   return el;
 }
 function livroEstatico(){
