@@ -13,10 +13,29 @@ function ytId(url){
   return m ? m[1] : "";
 }
 // Modo site: espaço exclusivo da postagem da semana e dos livros
+function postaInicial(){
+  var P = POSTA_INICIAL, el = h("article", "post oficial post-fixa");
+  var top = h("div", "post-fixa-top"); top.append(h("b", null, "Café, Graça & Fralda"), h("small", null, "Postagem da semana · " + P.data));
+  el.append(top, h("h3", "post-fixa-t", P.titulo));
+  P.texto.split("\n\n").forEach(function(par){ el.appendChild(h("p", "post-fixa-p", par)); });
+  var q = h("blockquote", "devo-verse", "“" + P.versiculo + "”"); q.appendChild(h("span", "ref", P.referencia)); el.appendChild(q);
+  el.appendChild(h("p", "hint", "Os comentários abrem quando a postagem da semana for publicada, toda quarta às 20h30."));
+  return el;
+}
+function livroEstatico(){
+  var el = h("div", "livro-card"), img = h("img"); img.src = "livro/capa.jpg"; img.alt = "Capa do livro Entre o Café e a Fralda, tem Graça"; img.width = 220; img.height = 316; img.loading = "lazy";
+  var tx = h("div", "livro-info");
+  var b1 = h("a", "btn btn-terra", "Baixar o PDF"); b1.href = "livro/entre-o-cafe-e-a-fralda-tem-graca.pdf"; b1.setAttribute("download", "Entre-o-Cafe-e-a-Fralda-tem-Graca.pdf");
+  var b2 = h("a", "btn btn-ghost", "Ler no navegador"); b2.href = "livro/entre-o-cafe-e-a-fralda-tem-graca.pdf"; b2.target = "_blank"; b2.rel = "noopener";
+  var bt = h("div", "livro-btns"); bt.append(b1, b2);
+  tx.append(h("h3", null, "Entre o Café e a Fralda, tem Graça"), h("p", null, "16 capítulos curtos sobre criar filhos com fé, firmeza e ternura. Para ler com o café ainda quente."), bt, h("small", null, "PDF gratuito · 74 páginas"));
+  el.append(img, tx); return el;
+}
 function renderSecoes(){
   var sb1 = $("semanaBox"), lb = $("livrosBox"); if (!sb1 || !lb) return; sb1.innerHTML = ""; lb.innerHTML = "";
   var s = semana.items.slice().sort(function(a, b){ return a.criado_em < b.criado_em ? 1 : -1; });
-  if (!s.length) { var e = h("div", "empty card"); if (!semana.loaded) e.classList.add("skel"); e.append(h("h3", null, semana.loaded ? "O primeiro texto sai na próxima quarta" : "Carregando…"), h("p", null, semana.loaded ? "Às 20h30 ele chega aqui e no e-mail de quem quiser receber." : "")); sb1.appendChild(e); }
+  if (!s.length && semana.loaded && typeof POSTA_INICIAL !== "undefined") { sb1.appendChild(postaInicial()); }
+  else if (!s.length) { var e = h("div", "empty card"); if (!semana.loaded) e.classList.add("skel"); e.append(h("h3", null, semana.loaded ? "O primeiro texto sai na próxima quarta" : "Carregando…"), h("p", null, semana.loaded ? "Às 20h30 ele chega aqui e no e-mail de quem quiser receber." : "")); sb1.appendChild(e); }
   else {
     if (pub.open[s[0].id] === undefined) pub.open[s[0].id] = true;   // a conversa já fica aberta na postagem da semana
     sb1.appendChild(renderPub(s[0], "sem-"));
@@ -29,7 +48,8 @@ function renderSecoes(){
     }
   }
   var l = livros.items.slice().sort(function(a, b){ return a.criado_em < b.criado_em ? 1 : -1; });
-  if (!l.length) { var e2 = h("div", "empty card"); if (!livros.loaded) e2.classList.add("skel"); e2.append(h("h3", null, livros.loaded ? "O livro está quase pronto" : "Carregando…"), h("p", null, livros.loaded ? "Quando ele estiver pronto, você lê e baixa por aqui." : "")); lb.appendChild(e2); }
+  if (!l.length && livros.loaded) { lb.appendChild(livroEstatico()); }
+  else if (!l.length) { var e2 = h("div", "empty card"); if (!livros.loaded) e2.classList.add("skel"); e2.append(h("h3", null, livros.loaded ? "O livro está quase pronto" : "Carregando…"), h("p", null, livros.loaded ? "Quando ele estiver pronto, você lê e baixa por aqui." : "")); lb.appendChild(e2); }
   else l.forEach(function(p){ lb.appendChild(renderPub(p, "liv-")); });
 }
 function pubImgUrl(p){ var f = (p.fotos && p.fotos[0]) || (p.tipo === "foto" ? p.arquivo : ""); return f ? pubFileUrl(f) : ""; }
