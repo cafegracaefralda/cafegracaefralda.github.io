@@ -143,29 +143,29 @@ if ("serviceWorker" in navigator) {{
 
 # ---------- uma página para cada devocional ----------
 PAGE_CSS = """
-:root{--bg:#FAF8F5;--surface:#fff;--sand:#F3EEE7;--ink:#241E19;--muted:#6E655C;--terra:#B65B3A;--line:#E7E0D7;--wa:#25D366;
+:root{--bg:#FAF8F5;--surface:#fff;--sand:#F3EEE7;--ink:#241E19;--muted:#6E655F;--terra:#B25A3A;--line:rgba(40,30,20,.07);--border:1px solid rgba(40,30,20,.07);--shadow-card:0 2px 12px rgba(30,20,10,.03);--radius-card:16px;--radius-control:10px;--wa:#25D366;
 --serif:"Fraunces","Iowan Old Style",Georgia,serif;--sans:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;--mono:"DM Mono",ui-monospace,monospace}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.75;-webkit-font-smoothing:antialiased}
-a{color:inherit}.top{border-bottom:1px solid var(--line);background:var(--bg)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:inherit}.top{border-bottom:var(--border);background:var(--bg)}
 .top .in{max-width:1000px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .logo{display:flex;align-items:center;gap:12px;text-decoration:none;font-family:var(--serif);font-size:24px;font-weight:600}
 .mark{width:46px;height:46px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center}.mark svg{width:31px;height:31px}
 .back{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--muted)}
-main{max-width:720px;margin:0 auto;padding:56px 20px 88px}article p,.lede{max-width:65ch}
+main{max-width:680px;margin:0 auto;padding:56px 20px 88px}@media(max-width:600px){main{padding:36px 18px 64px}.verse,.pray{font-size:20px}}article p,.lede{max-width:65ch}
 .label{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--terra);margin:0}
 h1{font-family:var(--serif);font-weight:500;font-size:clamp(38px,6vw,58px);line-height:1.04;margin:10px 0 14px;letter-spacing:-.01em}
 .lede{font-size:19px;color:var(--muted);margin:0 0 26px}
-.verse{background:var(--sand);border-radius:14px;padding:20px 22px;margin:8px 0 24px;font-family:var(--serif);font-style:italic;font-size:22px;line-height:1.4}
+.verse{background:var(--sand);border-radius:var(--radius-card);padding:20px 22px;margin:8px 0 24px;font-family:var(--serif);font-style:italic;font-size:22px;line-height:1.4}
 .verse cite{display:block;margin-top:10px;font-family:var(--mono);font-style:normal;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--terra)}
-article p{margin:0 0 18px}.box{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:16px 18px;margin:0 0 14px}.box p{margin:6px 0 0;color:var(--muted)}
+article p{margin:0 0 18px}.box{border:var(--border);box-shadow:var(--shadow-card);background:var(--surface);border-radius:var(--radius-card);padding:18px 20px;margin:0 0 14px}.box p{margin:6px 0 0;color:var(--muted)}
 .pray{font-family:var(--serif);font-style:italic;font-size:22px;line-height:1.4;margin:8px 0 26px}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 30px}
-.btn{display:inline-flex;align-items:center;font-weight:600;font-size:14px;text-decoration:none;padding:12px 20px;border-radius:999px;border:1px solid var(--ink)}
+.btn{display:inline-flex;align-items:center;font-weight:600;font-size:14px;text-decoration:none;padding:12px 22px;min-height:44px;border-radius:9999px;border:1px solid var(--ink)}
 .btn.wa{background:var(--wa);border-color:var(--wa);color:#0B2E18}.btn.dark{background:var(--ink);color:var(--bg)}
 .sig{font-family:var(--serif);font-style:italic;font-size:24px}
-.more{border-top:1px solid var(--line);margin-top:34px;padding-top:22px}.more ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.more{border-top:var(--border);margin-top:34px;padding-top:22px}.more ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
 .more a{text-decoration:none;font-family:var(--serif);font-size:22px}.more a:hover{color:var(--terra)}
-footer{border-top:1px solid var(--line);padding:18px 20px;text-align:center;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+footer{border-top:var(--border);padding:18px 20px;text-align:center;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 """
 
 

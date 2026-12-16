@@ -22,12 +22,19 @@ function contatoBotoes(){
   ic(wa, "i-wa"); ic(ig, "i-ig");
   w.append(h("span", "post-contato-t", "Fale com o autor"), wa, ig); return w;
 }
-function semRodape(t){ return String(t || "").replace(/\n*📲[^\n]*\s*$/, "").replace(/\n*Fale com o autor:[^\n]*\s*$/, ""); }
+function semRodape(t){ return String(t || "").replace(/\n*📲[^\n]*\s*$/, "").replace(/\n*Fale com o autor:[^\n]*\s*$/, "").replace(/(^|\n)(?:🏠|💬|📍)\uFE0F?\s*/gu, "$1"); }
+// postagem da semana: mostra só o começo, com botão para ler inteira
+function colapsavel(el){
+  el.classList.add("colapsa");
+  var b = h("button", "link colapsa-btn", "Ler a postagem completa"); b.type = "button"; b.setAttribute("aria-expanded", "false");
+  b.addEventListener("click", function(){ var a = el.classList.toggle("aberto"); b.textContent = a ? "Mostrar menos" : "Ler a postagem completa"; b.setAttribute("aria-expanded", a ? "true" : "false"); });
+  return b;
+}
 function postaInicial(){
   var P = POSTA_INICIAL, el = h("article", "post oficial post-fixa");
   var top = h("div", "post-fixa-top"); top.append(h("b", null, "Café, Graça & Fralda"), h("small", null, "Postagem da semana · " + P.data));
   el.append(top, h("h3", "post-fixa-t", P.titulo));
-  semRodape(P.texto).split("\n\n").forEach(function(par){ el.appendChild(h("p", "post-fixa-p", par)); });
+  semRodape(P.texto).split("\n\n").forEach(function(par, i){ el.appendChild(h("p", "post-fixa-p", par)); if (i === 0) el.appendChild(colapsavel(el)); });
   var q = h("blockquote", "devo-verse", "“" + P.versiculo + "”"); q.appendChild(h("span", "ref", P.referencia)); el.appendChild(q);
   el.appendChild(contatoBotoes());
   var cx = h("div", "post-cmt"); cx.append(h("b", null, "Conversa da semana"), h("p", "hint", "Quer comentar? Entre com o Google ou o e-mail. Para só ler, é só continuar por aqui. Os comentários abrem aqui em instantes.")); el.appendChild(cx);
@@ -313,7 +320,7 @@ function renderPub(p, prefix){
   if (menu.childNodes.length) { mb.addEventListener("click", function(e){ e.stopPropagation(); var open = menu.hidden; $$(".pmenu").forEach(function(m2){ m2.hidden = true; }); menu.hidden = !open; }); mw.append(mb, menu); top.appendChild(mw); }
   el.appendChild(top);
   if (p.titulo) el.appendChild(h("h3", "pub-title", p.titulo));
-  if (p.texto) { var ptx = h("p", "post-text"); var fr = richText(prefix === "sem-" ? semRodape(p.texto) : p.texto); ptx.appendChild(p.oficial ? linkify(fr) : fr); el.appendChild(ptx); }
+  if (p.texto) { var ptx = h("p", "post-text"); var fr = richText(prefix === "sem-" ? semRodape(p.texto) : p.texto); ptx.appendChild(p.oficial ? linkify(fr) : fr); el.appendChild(ptx); if (prefix === "sem-") el.appendChild(colapsavel(el)); }
   if (prefix === "sem-") el.appendChild(contatoBotoes());
   if (p.oficial && p.tipo === "parceiro") el.appendChild(h("p", "ad-note", "Indicação de parceiro (publicidade). Confira sempre antes de contratar."));
   var m = mediaOf(p); if (m) el.appendChild(m);
